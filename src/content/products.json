@@ -4,11 +4,15 @@
     "bgColor": null,
     "boxContents": [
       "coliflor-avellanada",
-      "salchispatzle",
-      "calabaza-de-castilla-dahl",
+      "estofado-ingles",
+      "cebolla-caramelizada",
       "garbanzo-y-rabo",
       "mega-verde"
     ],
+    "boxSwapNote": {
+      "es": "Por ahora: Cebolla caramelizada en lugar de Calabaza dahl y Estofado inglés en lugar de Salchispätzle.",
+      "en": "For now: Caramelized onion instead of Pumpkin dahl, and English beef stew instead of Salchispätzle."
+    },
     "description": {
       "en": "The easiest way to meet Ondo. Five soups that cover everything we do: Mega Verde for the days you want to feel good, Coliflor Avellanada for effortless luxury, Pumpkin Dahl to show off, Garbanzo y Rabo for real hunger, and Salchispätzle because comfort doesn't ask permission. Stock the freezer and you're set for the week.",
       "es": "La forma más fácil de conocer Ondo. Cinco sopas que cubren todo lo que hacemos: Mega Verde para los días que quieres sentirte bien, Coliflor Avellanada cuando quieres lujo sin esfuerzo, Calabaza Dahl para presumir, Garbanzo y Rabo para el hambre de verdad, y Salchispätzle porque el confort no pide permiso. Llena el congelador y estás cubierto toda la semana."
@@ -291,7 +295,7 @@
       "en": "500 ml"
     },
     "slug": "calabaza-de-castilla-dahl",
-    "soldOut": false,
+    "soldOut": true,
     "stripePriceId": "price_1TQYLm3Xzew6cmN1ay3gk0gr",
     "stripeTestProductId": "prod_VWhGXhIYiCsPB8",
     "tagline": {
@@ -799,7 +803,7 @@
       "en": "500 ml"
     },
     "slug": "salchispatzle",
-    "soldOut": false,
+    "soldOut": true,
     "stripePriceId": "price_1TQYSc3Xzew6cmN1Vo1vxpNj",
     "stripeTestProductId": "prod_VWhGecC11zGsvJ",
     "tagline": {
