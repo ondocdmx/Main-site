@@ -62,8 +62,8 @@ export function giftMeta(lang: 'es' | 'en' = 'es'): PageMeta {
   return {
     title: lang === 'es' ? 'Regala sopa · Ondo' : 'Give soup · Ondo',
     description: lang === 'es'
-      ? '1, 2 o 3 meses de sopas congeladas, con envío incluido en CDMX. Pago único, no se renueva. Le mandas una tarjeta digital.'
-      : '1, 2 or 3 months of frozen soups, delivery included in Mexico City. One-time payment, it does not renew. You send a digital card.',
+      ? '1, 2 o 3 meses de sopas congeladas a domicilio en CDMX. Pago único, no se renueva. Le mandas una tarjeta digital.'
+      : '1, 2 or 3 months of frozen soups delivered in Mexico City. One-time payment, it does not renew. You send a digital card.',
     url: `${SITE_URL}/regala`,
     image: `${SITE_URL}/images/home/congelador-1000.webp`,
     type: 'website',

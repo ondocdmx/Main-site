@@ -5,7 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { COMMERCE } from '../../commerce/config';
 import { formatDeliveryDate, upcomingDeliveryDates } from '../../commerce/delivery';
-import { giftDeliveryDates, priceGift, type Frequency } from '../../commerce/plans';
+import { deliveriesPerCycle, giftDeliveryDates, priceGift, type Frequency } from '../../commerce/plans';
 import { imagesFor, productTags, SoupImage, TagChip } from '../shop/media';
 import { CTA, H2, INPUT, LABEL, Pills, checkPostal, type Lang } from './ClubParts';
 import { CLUB, makeT } from './clubCopy';
@@ -13,8 +13,6 @@ import { whatsappLink } from '../../commerce/whatsapp';
 
 const A = CLUB.activation;
 const S = CLUB.shared;
-// Cuántas entregas escoge en la página; las demás se coordinan por WhatsApp.
-const PICK_DELIVERIES = 2;
 
 // Regalo de ejemplo para la vista previa.
 type DemoGift = { recipient: string; giver: string; message: string; soups: number; frequency: Frequency; months: number; first: string; phone: string; postal: string };
@@ -38,7 +36,9 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
   const gift = useMemo(demoGift, []);
   const priced = priceGift(gift.frequency, gift.soups, gift.months);
   const dates = giftDeliveryDates(gift.first, gift.frequency, priced.deliveries);
-  const pickCount = Math.min(PICK_DELIVERIES, priced.deliveries);
+  // Escoge en la página las sopas de su primer mes (1 entrega si es mensual, 2 si es quincenal);
+  // las siguientes se coordinan por WhatsApp.
+  const pickCount = Math.min(deliveriesPerCycle(gift.frequency), priced.deliveries);
   const soups = products.filter(p => !p.isBox && !p.soldOut);
 
   const [code, setCode] = useState('');
@@ -146,7 +146,7 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
             {/* 1 · Sopas de las primeras entregas */}
             <h2 className={H2}>1. {t(A.stepSoups)}</h2>
             <p className="mt-2 font-body text-[16px] text-brand-ink/90">
-              {t(priced.deliveries > pickCount ? A.soupsIntro : A.soupsIntroAll, { sopas: String(gift.soups) })}
+              {t(priced.deliveries <= pickCount ? A.soupsIntroAll : pickCount === 1 ? A.soupsIntroOne : A.soupsIntroMonth, { sopas: String(gift.soups) })}
             </p>
             {picks.map((p, i) => {
               const left = gift.soups - total(p);

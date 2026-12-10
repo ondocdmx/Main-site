@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { formatMXN } from '../../commerce/cartCopy';
 import { formatDeliveryDate, upcomingDeliveryDates } from '../../commerce/delivery';
-import { GIFT_OPTIONS, findPlan, priceGift, type Frequency } from '../../commerce/plans';
+import { GIFT_OPTIONS, findPlan, priceGift, pricePlan, type Frequency } from '../../commerce/plans';
 import Faq, { type FaqItem } from '../home/Faq';
 import {
   BuilderStep, ChoiceCards, ClubHero, CrossSellBand, H2, HowItWorks, INPUT, LABEL, Pills, PostalField, PriceTable,
@@ -44,6 +44,11 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
   const [notice, setNotice] = useState('');
 
   const gift = priceGift(frequency, soups, months);
+  const perSoupLine = (f: Frequency, n: number) => {
+    const p = pricePlan(findPlan(f, n)!);
+    const precio = formatMXN(p.perSoup);
+    return p.shippingPerDelivery ? t(C.perSoupShipping, { precio }) : t(C.perSoupFree, { precio });
+  };
   const monthsLabel = (n: number) => `${n} ${n === 1 ? t(C.monthOne) : t(C.monthMany)}`;
   const deliveriesLabel = (n: number) => `${n} ${n === 1 ? t(C.deliveriesOne) : t(C.deliveriesMany)}`;
   const freqLabel = (f: Frequency) => t(f === 'mensual' ? S.mensual : S.quincenal);
@@ -61,7 +66,7 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
   const tableRows = (['mensual', 'quincenal'] as const).flatMap(f => GIFT_OPTIONS.soups
     .filter(n => findPlan(f, n))
     .map(n => [
-      t(C.tableRow, { sopas: String(n), frecuencia: freqLabel(f).toLowerCase() }),
+      `${t(C.tableRow, { sopas: String(n), frecuencia: freqLabel(f).toLowerCase() })}\n${t(C.tablePerSoup, { precio: formatMXN(pricePlan(findPlan(f, n)!).perSoup) })}${findPlan(f, n)!.shippingPerDelivery ? ` ${t(C.tablePlusShipping)}` : ''}`,
       ...GIFT_OPTIONS.months.map(m => formatMXN(priceGift(f, n, m).total)),
     ]));
 
@@ -159,7 +164,7 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
               <SummaryCard
                 kicker={t(C.summaryKicker)}
                 price={formatMXN(gift.total)}
-                unit={t(C.summaryUnit)}
+                unit={`${t(C.summaryUnit)} · ${perSoupLine(frequency, soups)}`}
                 rows={[
                   [t(C.rowSoups), String(soups)],
                   [t(C.rowFrequency), freqLabel(frequency)],

@@ -149,8 +149,8 @@
         "id": "congeladas",
         "pregunta": { "es": "Cuánto duran congeladas?", "en": "How long do they keep frozen?" },
         "respuesta": {
-          "es": "Hasta 3 meses. Descongelas en el refri o al chorro de agua fría y calientas a fuego lento.",
-          "en": "Up to 3 months. Thaw in the fridge or under cold running water and heat gently."
+          "es": "Nosotros recomendamos consumirlas dentro de los 3 meses. Descongelas en el refri o al chorro de agua fría y calientas a fuego lento.",
+          "en": "We recommend eating them within 3 months. Thaw in the fridge or under cold running water and heat gently."
         }
       },
       {
@@ -164,15 +164,15 @@
     ],
     "bandTitle": { "es": "Regala sopa.", "en": "Give soup." },
     "bandText": {
-      "es": "1, 2 o 3 meses de sopas apapachosas. Desde {desdeRegalo}, envío incluido. Le mandas una tarjeta digital y elige sus sopas por WhatsApp.",
-      "en": "1, 2 or 3 months of comforting soups. From {desdeRegalo}, delivery included. You send a digital card and they pick their soups on WhatsApp."
+      "es": "1, 2 o 3 meses de sopas apapachosas. Desde {desdeRegalo}. Le mandas una tarjeta digital y elige sus sopas por WhatsApp.",
+      "en": "1, 2 or 3 months of comforting soups. From {desdeRegalo}. You send a digital card and they pick their soups on WhatsApp."
     },
     "bandCta": { "es": "Regala sopa", "en": "Give soup" }
   },
   "gift": {
     "bar": {
-      "es": "Regala sopa desde **{desdeRegalo}** · Envío incluido · Tarjeta digital al instante",
-      "en": "Give soup from **{desdeRegalo}** · Delivery included · Instant digital card"
+      "es": "Regala sopa desde **{desdeRegalo}** · Envío gratis desde {sopasEnvioGratis} sopas por entrega · Tarjeta digital al instante",
+      "en": "Give soup from **{desdeRegalo}** · Free delivery from {sopasEnvioGratis} soups per delivery · Instant digital card"
     },
     "headerCta": { "es": "Arma tu regalo", "en": "Build your gift" },
     "kicker": { "es": "Club Ondo · Regala sopa", "en": "Club Ondo · Give soup" },
@@ -185,7 +185,7 @@
     "ctaSecondary": { "es": "Mejor para mí", "en": "Actually, for me" },
     "badgeTop": { "es": "desde", "en": "from" },
     "badgePrice": { "es": "{desdeRegalo}", "en": "{desdeRegalo}" },
-    "badgeUnit": { "es": "envío incluido", "en": "delivery included" },
+    "badgeUnit": { "es": "pago único", "en": "one-time payment" },
     "stepsTitle": { "es": "Así funciona", "en": "How it works" },
     "steps": [
       {
@@ -236,7 +236,9 @@
     "tastesPlaceholder": { "es": "Ej. es vegetariana, no come cerdo, le encantan las cremas", "en": "E.g. vegetarian, no pork, loves creamy soups" },
     "firstDelivery": { "es": "Primera entrega", "en": "First delivery" },
     "summaryKicker": { "es": "Tu regalo", "en": "Your gift" },
-    "summaryUnit": { "es": "pago único · envío incluido", "en": "one-time payment · delivery included" },
+    "summaryUnit": { "es": "pago único", "en": "one-time payment" },
+    "perSoupFree": { "es": "{precio} por sopa · envío gratis", "en": "{precio} per soup · free delivery" },
+    "perSoupShipping": { "es": "{precio} por sopa + {envio} de envío por entrega", "en": "{precio} per soup + {envio} delivery per delivery" },
     "rowSoups": { "es": "Sopas por entrega", "en": "Soups per delivery" },
     "rowFrequency": { "es": "Entregas", "en": "Deliveries" },
     "rowMonths": { "es": "Duración", "en": "Length" },
@@ -255,7 +257,12 @@
     "tableTitle": { "es": "Todos los regalos", "en": "All gifts" },
     "tableGift": { "es": "Regalo", "en": "Gift" },
     "tableRow": { "es": "{sopas} sopas, {frecuencia}", "en": "{sopas} soups, {frecuencia}" },
-    "tableNote": { "es": "Envío incluido en todas las entregas.", "en": "Delivery included on every delivery." },
+    "tableNote": {
+      "es": "Precio total del regalo, con el envío ya sumado. Envío gratis desde {sopasEnvioGratis} sopas por entrega; con 4 sopas, el envío es de {envio} por entrega.",
+      "en": "Total gift price, delivery already added. Free delivery from {sopasEnvioGratis} soups per delivery; with 4 soups, delivery is {envio} each time."
+    },
+    "tablePerSoup": { "es": "{precio} por sopa", "en": "{precio} per soup" },
+    "tablePlusShipping": { "es": "+ envío", "en": "+ delivery" },
     "faq": [
       {
         "id": "sorpresa",
@@ -301,8 +308,8 @@
         "id": "congeladas",
         "pregunta": { "es": "Cuánto duran congeladas?", "en": "How long do they keep frozen?" },
         "respuesta": {
-          "es": "Hasta 3 meses. Se descongelan en el refri o al chorro de agua fría y se calientan a fuego lento.",
-          "en": "Up to 3 months. Thaw them in the fridge or under cold running water and heat gently."
+          "es": "Nosotros recomendamos consumirlas dentro de los 3 meses. Se descongelan en el refri o al chorro de agua fría y se calientan a fuego lento.",
+          "en": "We recommend eating them within 3 months. Thaw them in the fridge or under cold running water and heat gently."
         }
       }
     ],
@@ -327,9 +334,13 @@
     "codePreviewHint": { "es": "Vista previa: cualquier código de 6 letras o más funciona.", "en": "Preview: any code of 6 or more characters works." },
     "messageFrom": { "es": "Mensaje de {de}", "en": "A message from {de}" },
     "stepSoups": { "es": "Escoge tus sopas", "en": "Pick your soups" },
-    "soupsIntro": {
-      "es": "Elige {sopas} sopas para cada una de tus primeras entregas. Para las demás te escribimos por WhatsApp antes de cada una.",
-      "en": "Choose {sopas} soups for each of your first deliveries. For the rest, we'll message you on WhatsApp before each one."
+    "soupsIntroOne": {
+      "es": "Elige {sopas} sopas para tu primera entrega. Para las siguientes te escribimos por WhatsApp antes de cada una.",
+      "en": "Choose {sopas} soups for your first delivery. For the next ones, we'll message you on WhatsApp before each."
+    },
+    "soupsIntroMonth": {
+      "es": "Elige {sopas} sopas para cada entrega de tu primer mes. Para las siguientes te escribimos por WhatsApp antes de cada una.",
+      "en": "Choose {sopas} soups for each delivery in your first month. For the next ones, we'll message you on WhatsApp before each."
     },
     "soupsIntroAll": {
       "es": "Elige {sopas} sopas para cada entrega.",

@@ -241,7 +241,9 @@ export function PriceTable({ title, head, rows, note, highlight }: {
             {rows.map((r, i) => (
               <tr key={i} className="border-t border-brand-ink/10">
                 {r.map((cell, j) => j === 0
-                  ? <th key={j} scope="row" className="px-3 md:px-4 py-3 text-left font-semibold">{cell}</th>
+                  ? <th key={j} scope="row" className="px-3 md:px-4 py-3 text-left font-semibold">
+                      {cell.split('\n').map((line, k) => k === 0 ? line : <span key={k} className="block font-normal text-[13px] text-brand-ink/80">{line}</span>)}
+                    </th>
                   : <td key={j} className={`px-3 md:px-4 py-3 ${highlight && highlight[0] === i && highlight[1] === j ? 'font-bold text-brand-cta' : ''}`}>{cell}</td>)}
               </tr>
             ))}
