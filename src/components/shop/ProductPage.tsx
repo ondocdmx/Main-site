@@ -152,7 +152,7 @@ export default function ProductPage({ product, products, lang, resolveText, heat
               <div className="flex flex-wrap gap-1.5 mb-3">
                 {product.onlySubscriptions && (
                   <span className="bg-brand-light-orange text-brand-ink font-body font-semibold text-[12px] px-2 py-1 rounded-md">
-                    {es ? 'Solo Soup-scripción' : 'Soup-scription only'}
+                    {es ? 'Solo Soupscripción' : 'Soupscription only'}
                   </span>
                 )}
                 {productTags(product).map(tag => <React.Fragment key={tag.slug.current}><TagChip tag={tag} lang={lang} /></React.Fragment>)}
@@ -197,7 +197,7 @@ export default function ProductPage({ product, products, lang, resolveText, heat
                 </div>
               ) : product.onlySubscriptions ? (
                 <button type="button" onClick={onOpenFunnel} className="min-h-[56px] w-full rounded-xl bg-brand-cta text-white font-title font-bold text-[18px]">
-                  {es ? 'Conocer la Soup-scripción' : 'Discover the Soup-scription'}
+                  {es ? 'Conocer la Soupscripción' : 'Discover the Soupscription'}
                 </button>
               ) : (
                 <div className="flex gap-3">

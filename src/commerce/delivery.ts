@@ -79,3 +79,14 @@ export function cutoffFor(iso: string, lang: 'es' | 'en' = 'es', config: Commerc
   const d = new Date(fromIso(iso).getTime() - config.orderCutoff.daysBefore * DAY_MS);
   return { day: (lang === 'es' ? DAYS_ES : DAYS_EN)[d.getUTCDay()], time: config.orderCutoff.time };
 }
+
+// Próximos `count` días de reparto, empezando por el primero cuyo corte no ha pasado ('AAAA-MM-DD').
+// Lo usa el regalo para elegir la primera entrega.
+export function upcomingDeliveryDates(count: number, now: Date = new Date(), config: CommerceConfig = COMMERCE): string[] {
+  const dates: string[] = [];
+  let day = fromIso(nextDeliveryDate(now, config)).getTime();
+  for (let guard = 0; dates.length < count && guard < count * 7 + 7; guard++, day += DAY_MS) {
+    if (config.deliveryDays.includes(WEEKDAYS[new Date(day).getUTCDay()])) dates.push(toIso(new Date(day)));
+  }
+  return dates;
+}

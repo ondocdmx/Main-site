@@ -38,7 +38,7 @@ export default function ProductCard({ product, lang, resolveText, price, quantit
         )}
         {!product.soldOut && product.onlySubscriptions && (
           <span className="absolute top-2 left-2 bg-brand-light-orange text-brand-ink font-body font-semibold text-[12px] px-2 py-1 rounded-md">
-            {es ? 'Solo Soup-scripción' : 'Soup-scription only'}
+            {es ? 'Solo Soupscripción' : 'Soupscription only'}
           </span>
         )}
       </a>
@@ -78,7 +78,7 @@ export default function ProductCard({ product, lang, resolveText, price, quantit
             </a>
           ) : product.onlySubscriptions ? (
             <button type="button" onClick={onOpenFunnel} className="min-h-[44px] w-full font-body font-semibold text-[14px] text-brand-deep underline underline-offset-4 text-left">
-              {es ? 'Conocer la Soup-scripción' : 'Discover the Soup-scription'}
+              {es ? 'Conocer la Soupscripción' : 'Discover the Soupscription'}
             </button>
           ) : (
             <QuantityStepper quantity={quantity} onAdd={onAdd} onRemove={onRemove} lang={lang} name={name} />

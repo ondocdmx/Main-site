@@ -510,12 +510,12 @@
     "en": "See the menu"
   },
   "homeWay2Title": {
-    "es": "Soup-scripción",
-    "en": "Soup-scription"
+    "es": "Soupscripción",
+    "en": "Soupscription"
   },
   "homeWay2Desc": {
-    "es": "4, 6 o 10 sopas cada quincena o cada mes, con envío incluido. Desde {porSopa} por sopa; el plan se renueva cada 3 meses.",
-    "en": "4, 6 or 10 soups every two weeks or every month, delivery included. From {porSopa} per soup; the plan renews every 3 months."
+    "es": "4, 6 u 8 sopas cada mes o cada quince días. Desde {porSopa} por sopa. Pausas o cancelas cuando quieras.",
+    "en": "4, 6 or 8 soups every month or every two weeks. From {porSopa} per soup. Pause or cancel whenever you like."
   },
   "homeWay2Link": {
     "es": "Conocer planes",
@@ -526,12 +526,12 @@
     "en": "Give soup"
   },
   "homeWay3Desc": {
-    "es": "Muy pronto podrás regalar 1, 2 o 3 meses de sopa. ¿Quieres regalar ya? Escríbenos y lo armamos.",
-    "en": "Soon you’ll be able to give 1, 2 or 3 months of soup. Want to give some now? Message us and we’ll put it together."
+    "es": "1, 2 o 3 meses de sopas apapachosas, con envío incluido. Pago único y una tarjeta digital para dársela cuando quieras.",
+    "en": "1, 2 or 3 months of comforting soups, delivery included. One-time payment and a digital card to give whenever you like."
   },
   "homeWay3Link": {
-    "es": "Escríbenos por WhatsApp",
-    "en": "Message us on WhatsApp"
+    "es": "Arma tu regalo",
+    "en": "Build your gift"
   },
   "homeWay3Message": {
     "es": "Hola Ondo, quiero regalar sopa.",
@@ -576,5 +576,67 @@
   "shopClubText": {
     "es": "¡Únete a nuestro soup-er club! Recibe sopa cada quincena o cada mes desde {porSopa} c/u con nuestra soup-scripción.",
     "en": "Join our soup-er club! Get soups delivered every fortnight or monthly from {porSopa} each with our soup-scription."
+  },
+  "subscriptionPlans": [
+    {
+      "id": "mensual4",
+      "frequency": "mensual",
+      "soups": 4,
+      "pricePerSoup": 120,
+      "shippingPerDelivery": 50
+    },
+    {
+      "id": "mensual6",
+      "frequency": "mensual",
+      "soups": 6,
+      "pricePerSoup": 118,
+      "shippingPerDelivery": 0
+    },
+    {
+      "id": "mensual8",
+      "frequency": "mensual",
+      "soups": 8,
+      "pricePerSoup": 115,
+      "shippingPerDelivery": 0
+    },
+    {
+      "id": "quincenal4",
+      "frequency": "quincenal",
+      "soups": 4,
+      "pricePerSoup": 115,
+      "shippingPerDelivery": 50
+    },
+    {
+      "id": "quincenal6",
+      "frequency": "quincenal",
+      "soups": 6,
+      "pricePerSoup": 112,
+      "shippingPerDelivery": 0
+    },
+    {
+      "id": "quincenal8",
+      "frequency": "quincenal",
+      "soups": 8,
+      "pricePerSoup": 110,
+      "shippingPerDelivery": 0
+    }
+  ],
+  "subscriptionCycleWeeks": 4,
+  "giftOptions": {
+    "soups": [
+      4,
+      6
+    ],
+    "months": [
+      1,
+      2,
+      3
+    ],
+    "firstDeliveryChoices": 5,
+    "messageMaxLength": 280
+  },
+  "giftTerms": {
+    "es": "Pago único, no se renueva. Todas las entregas deben hacerse dentro de [PLAZO] desde la compra.",
+    "en": "One-time payment, it does not renew. All deliveries must happen within [PLAZO] of purchase."
   }
 }

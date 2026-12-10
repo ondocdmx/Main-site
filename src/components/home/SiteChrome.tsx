@@ -20,10 +20,11 @@ export function useNextDelivery(): string {
   return iso;
 }
 
-export function AnnouncementBar({ deliveryIso, lang }: { deliveryIso: string; lang: Lang }) {
+// `children` reemplaza el texto de la próxima entrega (las páginas del club tienen el suyo).
+export function AnnouncementBar({ deliveryIso, lang, children }: { deliveryIso: string; lang: Lang; children?: React.ReactNode }) {
   return (
     <p className="bg-brand-deep text-brand-cream text-center font-body font-semibold text-[14px] leading-snug px-4 py-2">
-      {announcementText(deliveryIso, lang)}
+      {children ?? announcementText(deliveryIso, lang)}
     </p>
   );
 }
@@ -55,13 +56,15 @@ function LangSwitch({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void 
   );
 }
 
-export function SiteHeader({ lang, setLang, links, cartCount, onOpenCart, onNavigate }: {
+export function SiteHeader({ lang, setLang, links, cartCount, onOpenCart, onNavigate, active, cta }: {
   lang: Lang;
   setLang: (l: Lang) => void;
   links: NavLink[];
   cartCount: number;
   onOpenCart: () => void;
   onNavigate: (href: string) => void;
+  active?: string; // href del enlace de la página actual (se marca en naranja)
+  cta?: { label: string; href: string; onClick: () => void }; // botón a la derecha (páginas del club)
 }) {
   const es = lang === 'es';
   const [open, setOpen] = useState(false);
@@ -89,7 +92,8 @@ export function SiteHeader({ lang, setLang, links, cartCount, onOpenCart, onNavi
           </button>
           <nav className="hidden md:flex items-center gap-6 font-title font-bold text-[17px] text-brand-ink" aria-label={es ? 'Principal' : 'Main'}>
             {links.map(l => (
-              <a key={l.href} href={l.href} onClick={internalClick(onNavigate, l.href)} className="min-h-[44px] flex items-center hover:underline underline-offset-4">{l.label}</a>
+              <a key={l.href} href={l.href} onClick={internalClick(onNavigate, l.href)} aria-current={active === l.href ? 'page' : undefined}
+                className={`min-h-[44px] flex items-center hover:underline underline-offset-4 ${active === l.href ? 'text-brand-cta' : ''}`}>{l.label}</a>
             ))}
           </nav>
         </div>
@@ -100,6 +104,12 @@ export function SiteHeader({ lang, setLang, links, cartCount, onOpenCart, onNavi
 
         <div className="flex items-center justify-end gap-1 md:gap-3">
           <div className="hidden md:block"><LangSwitch lang={lang} setLang={setLang} /></div>
+          {cta && (
+            <a href={cta.href} onClick={(e) => { e.preventDefault(); cta.onClick(); }}
+              className="hidden lg:inline-flex min-h-[44px] px-5 items-center rounded-xl bg-brand-cta text-white font-title font-bold text-[16px] order-last">
+              {cta.label}
+            </a>
+          )}
           <button
             type="button"
             onClick={onOpenCart}
@@ -121,7 +131,8 @@ export function SiteHeader({ lang, setLang, links, cartCount, onOpenCart, onNavi
           <ul className="font-title font-bold text-[20px] text-brand-ink">
             {links.map(l => (
               <li key={l.href} className="border-b border-brand-ink/10">
-                <a href={l.href} onClick={internalClick(onNavigate, l.href, close)} className="min-h-[52px] flex items-center">{l.label}</a>
+                <a href={l.href} onClick={internalClick(onNavigate, l.href, close)} aria-current={active === l.href ? 'page' : undefined}
+                  className={`min-h-[52px] flex items-center ${active === l.href ? 'text-brand-cta' : ''}`}>{l.label}</a>
               </li>
             ))}
             <li className="border-b border-brand-ink/10">

@@ -9,6 +9,8 @@
   "rewrites": [
     { "source": "/tienda", "destination": "/tienda/index.html" },
     { "source": "/sopas/:path*", "destination": "/index.html" },
-    { "source": "/soupscripciones", "destination": "/index.html" }
+    { "source": "/soupscripciones", "destination": "/soupscripciones/index.html" },
+    { "source": "/regala", "destination": "/regala/index.html" },
+    { "source": "/regala/activar", "destination": "/index.html" }
   ]
 }

@@ -7,16 +7,10 @@ import { formatMXN } from '../../commerce/cartCopy';
 
 type Lang = 'es' | 'en';
 
-// Precio por sopa más bajo de los planes de soup-scripción (amount* = lo que se cobra por 3 meses).
-// Quincenal = 6 entregas en 3 meses; mensual = 3. Hoy: quincenal 10 → $5400 / 60 = $90.
+// Precio por sopa más bajo de los planes de soupscripción (settings.json → subscriptionPlans).
+// Hoy: quincenal 8 → $110.
 export function minPricePerSoup(settings: Record<string, any>): number {
-  const perSoup: number[] = [];
-  for (const [freq, deliveries] of [['Quincenal', 6], ['Mensual', 3]] as const) {
-    for (const soups of [4, 6, 10]) {
-      const amount = Number(settings[`amount${freq}${soups}`]);
-      if (amount > 0) perSoup.push(amount / (soups * deliveries));
-    }
-  }
+  const perSoup = (settings.subscriptionPlans || []).map((p: any) => Number(p.pricePerSoup)).filter((n: number) => n > 0);
   return perSoup.length ? Math.min(...perSoup) : 0;
 }
 

@@ -45,6 +45,31 @@ export function shopMeta(lang: 'es' | 'en' = 'es'): PageMeta {
   };
 }
 
+// /soupscripciones y /regala: para buscadores y para compartir el enlace por WhatsApp.
+export function soupscriptionMeta(lang: 'es' | 'en' = 'es'): PageMeta {
+  return {
+    title: lang === 'es' ? 'Soupscripción · Sopas Ondo cada mes o cada quince días' : 'Soupscription · Ondo soups every month or every two weeks',
+    description: lang === 'es'
+      ? '4, 6 u 8 sopas congeladas, cada mes o cada quince días, a domicilio en CDMX. Tú eliges cuáles. Pausas o cancelas cuando quieras.'
+      : '4, 6 or 8 frozen soups, every month or every two weeks, delivered in Mexico City. You choose which. Pause or cancel whenever you like.',
+    url: `${SITE_URL}/soupscripciones`,
+    image: `${SITE_URL}/images/home/hero-1400.webp`,
+    type: 'website',
+  };
+}
+
+export function giftMeta(lang: 'es' | 'en' = 'es'): PageMeta {
+  return {
+    title: lang === 'es' ? 'Regala sopa · Ondo' : 'Give soup · Ondo',
+    description: lang === 'es'
+      ? '1, 2 o 3 meses de sopas congeladas, con envío incluido en CDMX. Pago único, no se renueva. Le mandas una tarjeta digital.'
+      : '1, 2 or 3 months of frozen soups, delivery included in Mexico City. One-time payment, it does not renew. You send a digital card.',
+    url: `${SITE_URL}/regala`,
+    image: `${SITE_URL}/images/home/congelador-1000.webp`,
+    type: 'website',
+  };
+}
+
 const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 // Reemplaza en el index.html del build las etiquetas de la home por las de la ficha.

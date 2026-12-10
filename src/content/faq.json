@@ -53,8 +53,8 @@
       "id": "pagos",
       "pregunta": { "es": "¿Cómo puedo pagar?", "en": "How can I pay?" },
       "respuesta": {
-        "es": "Con tarjeta de crédito o débito, en la página de pago segura de Stripe. Las soup-scripciones se cobran con tarjeta y se renuevan cada 3 meses.",
-        "en": "By credit or debit card, on Stripe's secure checkout page. Soup-scriptions are charged to your card and renew every 3 months."
+        "es": "Con tarjeta de crédito o débito, en la página de pago segura de Stripe. Las soupscripciones se cobran con tarjeta cada 4 semanas.",
+        "en": "By credit or debit card, on Stripe's secure checkout page. Soupscriptions are charged to your card every 4 weeks."
       }
     },
     {

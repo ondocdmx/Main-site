@@ -18,7 +18,7 @@ const H2 = 'font-title font-bold text-[32px] md:text-[44px] leading-tight text-b
 const LINK = 'min-h-[44px] inline-flex items-center font-title font-bold text-[17px] underline underline-offset-4';
 
 // Foto de la home (public/images/home/, scripts/build-home-images.mjs): lazy salvo el hero.
-function HomeImage({ name, widths, ratio, alt, sizes, eager = false, className = '' }: {
+export function HomeImage({ name, widths, ratio, alt, sizes, eager = false, className = '' }: {
   name: string; widths: number[]; ratio: number; alt: string; sizes: string; eager?: boolean; className?: string;
 }) {
   const largest = widths[widths.length - 1];
@@ -224,7 +224,7 @@ export default function HomePage({
             <li className="rounded-2xl bg-brand-card p-6">
               <h3 className="font-title font-bold text-[22px] text-brand-ink">{text('homeWay3Title')}</h3>
               <p className="mt-2 font-body text-[16px] leading-relaxed text-brand-ink/85">{text('homeWay3Desc')}</p>
-              <a href={whatsappLink(text('homeWay3Message'))} target="_blank" rel="noopener noreferrer" className={`${LINK} mt-2 text-brand-deep`}>{text('homeWay3Link')}</a>
+              <a href="/regala" onClick={go('/regala')} className={`${LINK} mt-2 text-brand-deep`}>{text('homeWay3Link')}</a>
             </li>
           </ul>
           {/* Pop-ups: invitación a colaborar (homePopup* en settings.json; texto vacío = no se muestra) */}

@@ -1,0 +1,387 @@
+{
+  "_ayuda": "Textos de /soupscripciones, /regala y /regala/activar. Los precios NO se escriben aquí: salen de settings.json (subscriptionPlans, giftOptions). Lo que va entre llaves se llena solo: {porSopa} (precio por sopa más bajo), {sopasEnvioGratis}, {envio}, {desdeRegalo}, {nombre}, {de}... Lo que va entre **dobles asteriscos** sale en negritas. Sin rayas largas (em-dash) en la copy de Ondo.",
+  "shared": {
+    "producersTitle": {
+      "es": "Trabajamos con productores mexicanos que conocemos por nombre.",
+      "en": "We work with Mexican growers we know by name."
+    },
+    "producers": ["Vale Verde", "Arca Tierra", "La Recua", "Lahui Agroecológicos", "Tamoa", "Vida Gallina", "Amanenn", "Rallado Quesería", "Alma Tierra", "Kusa"],
+    "builderKicker": { "es": "Todo en una página", "en": "All on one page" },
+    "soupsLabel": { "es": "sopas", "en": "soups" },
+    "stepSoups": { "es": "Sopas por entrega", "en": "Soups per delivery" },
+    "stepFrequency": { "es": "Cada cuándo", "en": "How often" },
+    "mensual": { "es": "Cada mes", "en": "Every month" },
+    "mensualHint": { "es": "1 entrega al mes", "en": "1 delivery a month" },
+    "quincenal": { "es": "Cada quince días", "en": "Every two weeks" },
+    "quincenalHint": { "es": "2 entregas al mes", "en": "2 deliveries a month" },
+    "postalCheck": { "es": "Revisar", "en": "Check" },
+    "postalInvalid": { "es": "Escribe un código postal de 5 dígitos.", "en": "Enter a 5-digit postal code." },
+    "faqTitle": { "es": "Preguntas frecuentes", "en": "Questions" },
+    "previewNotice": {
+      "es": "Vista previa: el pago todavía no está conectado. Aquí se abriría el pago seguro de Stripe.",
+      "en": "Preview: payment isn't connected yet. Stripe's secure checkout would open here."
+    },
+    "postalFirst": {
+      "es": "Revisa el código postal antes de ir al pago.",
+      "en": "Check the postal code before going to payment."
+    }
+  },
+  "soupscription": {
+    "bar": {
+      "es": "Soupscripción desde **{porSopa} por sopa** · Envío gratis desde {sopasEnvioGratis} sopas por entrega",
+      "en": "Soupscription from **{porSopa} per soup** · Free delivery from {sopasEnvioGratis} soups per delivery"
+    },
+    "headerCta": { "es": "Arma la tuya", "en": "Build yours" },
+    "kicker": { "es": "Club Ondo · Soupscripción", "en": "Club Ondo · Soupscription" },
+    "title": { "es": "Come bien. Con calma y sin lata.", "en": "Eat well. Calmly, no fuss." },
+    "body": {
+      "es": "4, 6 u 8 sopas congeladas, cada mes o cada quince días. Tú eliges cuáles. Pausas o cancelas cuando quieras.",
+      "en": "4, 6 or 8 frozen soups, every month or every two weeks. You choose which. Pause or cancel whenever you like."
+    },
+    "ctaPrimary": { "es": "Arma tu soupscripción", "en": "Build your soupscription" },
+    "ctaSecondary": { "es": "Regala sopa", "en": "Give soup" },
+    "badgeTop": { "es": "desde", "en": "from" },
+    "badgePrice": { "es": "{porSopa}", "en": "{porSopa}" },
+    "badgeUnit": { "es": "por sopa", "en": "per soup" },
+    "stepsTitle": { "es": "Así funciona", "en": "How it works" },
+    "steps": [
+      {
+        "title": { "es": "Elige cuántas y cada cuándo", "en": "Choose how many and how often" },
+        "desc": {
+          "es": "4, 6 u 8 sopas por entrega. Cada mes o cada quince días. Entre más sopas al mes, menos pagas por cada una.",
+          "en": "4, 6 or 8 soups per delivery. Every month or every two weeks. The more soups a month, the less you pay for each."
+        }
+      },
+      {
+        "title": { "es": "Escoge tus sopas por WhatsApp", "en": "Pick your soups on WhatsApp" },
+        "desc": {
+          "es": "Antes de cada entrega te escribimos con las sopas de la temporada. Si no contestas, te mandamos nuestra selección según lo que te gusta.",
+          "en": "Before each delivery we message you with the season's soups. If you don't reply, we send our pick based on what you like."
+        }
+      },
+      {
+        "title": { "es": "Llegan congeladas a tu puerta", "en": "They arrive frozen at your door" },
+        "desc": {
+          "es": "Cuando ocupas alguito más para la comida, andas en friega o los días que no da la vida, descongelas, calientas y comes bien.",
+          "en": "When lunch needs a little something, when you're swamped, or on the days life gets in the way: thaw, heat and eat well."
+        }
+      }
+    ],
+    "builderTitle": { "es": "Arma tu soupscripción", "en": "Build your soupscription" },
+    "stepTaste": { "es": "Qué te gusta", "en": "What you like" },
+    "tastes": [
+      { "id": "todo", "label": { "es": "De todo", "en": "Everything" } },
+      { "id": "vegetariano", "label": { "es": "Solo vegetariano o vegano", "en": "Vegetarian or vegan only" } },
+      { "id": "sorprendeme", "label": { "es": "Sorpréndeme", "en": "Surprise me" } }
+    ],
+    "tasteOther": { "es": "+ Otras restricciones", "en": "+ Other restrictions" },
+    "tasteOtherLabel": { "es": "Otras restricciones o alergias", "en": "Other restrictions or allergies" },
+    "tasteOtherPlaceholder": { "es": "Ej. no como cerdo, alergia a la nuez", "en": "E.g. no pork, nut allergy" },
+    "tasteHint": {
+      "es": "Escoges tus sopas por WhatsApp antes de cada entrega. Si no contestas, elegimos por ti según esto.",
+      "en": "You pick your soups on WhatsApp before each delivery. If you don't reply, we choose for you based on this."
+    },
+    "stepPostal": { "es": "Tu código postal", "en": "Your postal code" },
+    "postalOk": { "es": "Sí llegamos a tu zona.", "en": "We deliver to your area." },
+    "postalNo": {
+      "es": "Todavía no llegamos a ese código postal. Escríbenos por WhatsApp y te avisamos cuando lleguemos.",
+      "en": "We don't deliver to that postal code yet. Message us on WhatsApp and we'll let you know when we do."
+    },
+    "summaryKicker": { "es": "Tu soupscripción", "en": "Your soupscription" },
+    "summaryUnitFree": { "es": "por sopa · envío incluido", "en": "per soup · delivery included" },
+    "summaryUnitShipping": { "es": "por sopa + {envio} de envío por entrega", "en": "per soup + {envio} delivery per delivery" },
+    "rowSoups": { "es": "Sopas por entrega", "en": "Soups per delivery" },
+    "rowFrequency": { "es": "Entregas", "en": "Deliveries" },
+    "rowPerMonth": { "es": "Sopas al mes", "en": "Soups a month" },
+    "rowPerDelivery": { "es": "Por entrega", "en": "Per delivery" },
+    "rowCycle": { "es": "Cobro cada 4 semanas", "en": "Charged every 4 weeks" },
+    "upgrade": {
+      "es": "Con {sopas} sopas pagas {extra} más por entrega: {masSopas} sopas más y envío gratis.",
+      "en": "With {sopas} soups you pay {extra} more per delivery: {masSopas} more soups and free delivery."
+    },
+    "upgradeCta": { "es": "Cambiar a {sopas} sopas", "en": "Switch to {sopas} soups" },
+    "pay": { "es": "Apapáchate: ir al pago", "en": "Treat yourself: go to payment" },
+    "payNote": {
+      "es": "Cancelas o pausas antes del siguiente cobro. Sin plazos forzosos.",
+      "en": "Cancel or pause before the next charge. No lock-in."
+    },
+    "tableTitle": { "es": "Todos los planes, precio por sopa", "en": "All plans, price per soup" },
+    "tableSoups": { "es": "Sopas por entrega", "en": "Soups per delivery" },
+    "tablePlusShipping": { "es": "+ envío", "en": "+ delivery" },
+    "tableNote": {
+      "es": "Envío gratis desde {sopasEnvioGratis} sopas por entrega. Con 4 sopas, el envío es de {envio} por entrega.",
+      "en": "Free delivery from {sopasEnvioGratis} soups per delivery. With 4 soups, delivery is {envio} each time."
+    },
+    "faq": [
+      {
+        "id": "pausar",
+        "pregunta": { "es": "Puedo pausar o saltarme una entrega?", "en": "Can I pause or skip a delivery?" },
+        "respuesta": {
+          "es": "Sí. Avísanos antes del cierre de pedidos y movemos tu entrega. Si te vas de viaje, pausas sin perder tu plan.",
+          "en": "Yes. Tell us before the order cutoff and we move your delivery. Going on a trip? Pause without losing your plan."
+        }
+      },
+      {
+        "id": "cancelar",
+        "pregunta": { "es": "Puedo cancelar?", "en": "Can I cancel?" },
+        "respuesta": {
+          "es": "Cuando quieras, antes del siguiente cobro. Sin plazos forzosos.",
+          "en": "Whenever you like, before the next charge. No lock-in."
+        }
+      },
+      {
+        "id": "zonas",
+        "pregunta": { "es": "A dónde entregan?", "en": "Where do you deliver?" },
+        "respuesta": {
+          "es": "Revisa tu código postal arriba. Si no llegamos todavía, escríbenos por WhatsApp.",
+          "en": "Check your postal code above. If we don't deliver there yet, message us on WhatsApp."
+        }
+      },
+      {
+        "id": "cobro",
+        "pregunta": { "es": "Cómo y cuándo me cobran?", "en": "How and when am I charged?" },
+        "respuesta": {
+          "es": "Cada 4 semanas, con tarjeta. Cada mes es una entrega por cobro; cada quince días, dos.",
+          "en": "Every 4 weeks, by card. Monthly is one delivery per charge; every two weeks, two."
+        }
+      },
+      {
+        "id": "congeladas",
+        "pregunta": { "es": "Cuánto duran congeladas?", "en": "How long do they keep frozen?" },
+        "respuesta": {
+          "es": "Hasta 3 meses. Descongelas en el refri o al chorro de agua fría y calientas a fuego lento.",
+          "en": "Up to 3 months. Thaw in the fridge or under cold running water and heat gently."
+        }
+      },
+      {
+        "id": "cambiar",
+        "pregunta": { "es": "Puedo cambiar de plan?", "en": "Can I change my plan?" },
+        "respuesta": {
+          "es": "Sí. El cambio aplica desde tu siguiente cobro.",
+          "en": "Yes. The change applies from your next charge."
+        }
+      }
+    ],
+    "bandTitle": { "es": "Regala sopa.", "en": "Give soup." },
+    "bandText": {
+      "es": "1, 2 o 3 meses de sopas apapachosas. Desde {desdeRegalo}, envío incluido. Le mandas una tarjeta digital y elige sus sopas por WhatsApp.",
+      "en": "1, 2 or 3 months of comforting soups. From {desdeRegalo}, delivery included. You send a digital card and they pick their soups on WhatsApp."
+    },
+    "bandCta": { "es": "Regala sopa", "en": "Give soup" }
+  },
+  "gift": {
+    "bar": {
+      "es": "Regala sopa desde **{desdeRegalo}** · Envío incluido · Tarjeta digital al instante",
+      "en": "Give soup from **{desdeRegalo}** · Delivery included · Instant digital card"
+    },
+    "headerCta": { "es": "Arma tu regalo", "en": "Build your gift" },
+    "kicker": { "es": "Club Ondo · Regala sopa", "en": "Club Ondo · Give soup" },
+    "title": { "es": "Regala comer bien. Con calma y sin lata.", "en": "Give the gift of eating well. Calmly, no fuss." },
+    "body": {
+      "es": "1, 2 o 3 meses de sopas congeladas. Tú eliges cuántas y cada cuándo. La persona escoge sus sopas por WhatsApp. Pago único, no se renueva.",
+      "en": "1, 2 or 3 months of frozen soups. You choose how many and how often. They pick their soups on WhatsApp. One-time payment, it doesn't renew."
+    },
+    "ctaPrimary": { "es": "Arma tu regalo", "en": "Build your gift" },
+    "ctaSecondary": { "es": "Mejor para mí", "en": "Actually, for me" },
+    "badgeTop": { "es": "desde", "en": "from" },
+    "badgePrice": { "es": "{desdeRegalo}", "en": "{desdeRegalo}" },
+    "badgeUnit": { "es": "envío incluido", "en": "delivery included" },
+    "stepsTitle": { "es": "Así funciona", "en": "How it works" },
+    "steps": [
+      {
+        "title": { "es": "Arma el regalo", "en": "Build the gift" },
+        "desc": {
+          "es": "4 o 6 sopas por entrega, cada mes o cada quince días, por 1, 2 o 3 meses. Pagas una vez.",
+          "en": "4 or 6 soups per delivery, every month or every two weeks, for 1, 2 or 3 months. You pay once."
+        }
+      },
+      {
+        "title": { "es": "Te llega una tarjeta digital", "en": "You get a digital card" },
+        "desc": {
+          "es": "Con tu mensaje y un código para activar el regalo. Se la das cuando quieras, así no se arruina la sorpresa.",
+          "en": "With your message and a code to activate the gift. Hand it over whenever you like, so the surprise isn't spoiled."
+        }
+      },
+      {
+        "title": { "es": "Escoge sus sopas por WhatsApp", "en": "They pick their soups on WhatsApp" },
+        "desc": {
+          "es": "Antes de cada entrega le escribimos con las sopas de la temporada. Le llegan congeladas a su puerta.",
+          "en": "Before each delivery we message them with the season's soups. They arrive frozen at their door."
+        }
+      }
+    ],
+    "builderTitle": { "es": "Arma tu regalo", "en": "Build your gift" },
+    "stepMonths": { "es": "Por cuánto tiempo", "en": "For how long" },
+    "monthOne": { "es": "mes", "en": "month" },
+    "monthMany": { "es": "meses", "en": "months" },
+    "stepRecipient": { "es": "Para quién es", "en": "Who it's for" },
+    "recipientName": { "es": "Su nombre", "en": "Their name" },
+    "recipientNamePlaceholder": { "es": "Carolina", "en": "Carolina" },
+    "recipientPhone": { "es": "Su WhatsApp", "en": "Their WhatsApp" },
+    "recipientPhonePlaceholder": { "es": "55 1234 5678", "en": "55 1234 5678" },
+    "recipientPostal": { "es": "Su código postal", "en": "Their postal code" },
+    "postalOk": { "es": "Sí llegamos a su zona.", "en": "We deliver to their area." },
+    "postalNo": {
+      "es": "Todavía no llegamos a ese código postal, así que no podemos cobrarte este regalo. Escríbenos por WhatsApp y vemos cómo hacerle.",
+      "en": "We don't deliver to that postal code yet, so we can't charge you for this gift. Message us on WhatsApp and we'll figure it out."
+    },
+    "recipientNote": {
+      "es": "No le escribimos hasta que active su regalo, o la semana antes de su primera entrega.",
+      "en": "We won't contact them until they activate the gift, or the week before their first delivery."
+    },
+    "stepMessage": { "es": "Tu mensaje y la primera entrega", "en": "Your message and the first delivery" },
+    "messageLabel": { "es": "Mensaje para la tarjeta (opcional)", "en": "Message for the card (optional)" },
+    "messagePlaceholder": { "es": "Para los días que no da la vida. Te quiero.", "en": "For the days when life gets in the way. Love you." },
+    "tastesLabel": { "es": "Algo que debamos saber de sus gustos (opcional)", "en": "Anything we should know about their tastes (optional)" },
+    "tastesPlaceholder": { "es": "Ej. es vegetariana, no come cerdo, le encantan las cremas", "en": "E.g. vegetarian, no pork, loves creamy soups" },
+    "firstDelivery": { "es": "Primera entrega", "en": "First delivery" },
+    "summaryKicker": { "es": "Tu regalo", "en": "Your gift" },
+    "summaryUnit": { "es": "pago único · envío incluido", "en": "one-time payment · delivery included" },
+    "rowSoups": { "es": "Sopas por entrega", "en": "Soups per delivery" },
+    "rowFrequency": { "es": "Entregas", "en": "Deliveries" },
+    "rowMonths": { "es": "Duración", "en": "Length" },
+    "rowFirst": { "es": "Primera entrega", "en": "First delivery" },
+    "deliveriesOne": { "es": "entrega", "en": "delivery" },
+    "deliveriesMany": { "es": "entregas", "en": "deliveries" },
+    "pay": { "es": "Apapáchale: ir al pago", "en": "Treat them: go to payment" },
+    "payNote": {
+      "es": "Pago único, no se renueva. Al pagar te mandamos la tarjeta digital por correo.",
+      "en": "One-time payment, it doesn't renew. Once you pay, we email you the digital card."
+    },
+    "recipientFirst": {
+      "es": "Escribe su nombre, su WhatsApp y revisa su código postal antes de ir al pago.",
+      "en": "Add their name and WhatsApp and check their postal code before going to payment."
+    },
+    "tableTitle": { "es": "Todos los regalos", "en": "All gifts" },
+    "tableGift": { "es": "Regalo", "en": "Gift" },
+    "tableRow": { "es": "{sopas} sopas, {frecuencia}", "en": "{sopas} soups, {frecuencia}" },
+    "tableNote": { "es": "Envío incluido en todas las entregas.", "en": "Delivery included on every delivery." },
+    "faq": [
+      {
+        "id": "sorpresa",
+        "pregunta": { "es": "Se entera antes de que se lo dé?", "en": "Will they find out before I give it to them?" },
+        "respuesta": {
+          "es": "No. A ti te llega la tarjeta digital y tú decides cuándo dársela. Nosotros le escribimos cuando la active, o la semana antes de su primera entrega.",
+          "en": "No. You get the digital card and decide when to give it. We contact them once they activate it, or the week before their first delivery."
+        }
+      },
+      {
+        "id": "renueva",
+        "pregunta": { "es": "Se renueva?", "en": "Does it renew?" },
+        "respuesta": {
+          "es": "No. Es un pago único. Al terminar, le ofrecemos seguir con su propia soupscripción.",
+          "en": "No. It's a one-time payment. When it ends, we offer them their own soupscription."
+        }
+      },
+      {
+        "id": "zona",
+        "pregunta": { "es": "Y si vive fuera de la zona de entrega?", "en": "What if they live outside the delivery area?" },
+        "respuesta": {
+          "es": "Revisamos su código postal antes de cobrarte. Si no llegamos, no te dejamos pagar.",
+          "en": "We check their postal code before charging you. If we don't deliver there, we won't let you pay."
+        }
+      },
+      {
+        "id": "escoge",
+        "pregunta": { "es": "Quién escoge las sopas?", "en": "Who picks the soups?" },
+        "respuesta": {
+          "es": "La persona, por WhatsApp, antes de cada entrega. Si no contesta, le mandamos nuestra selección según sus gustos y la nota que nos dejes.",
+          "en": "They do, on WhatsApp, before each delivery. If they don't reply, we send our pick based on their tastes and the note you leave us."
+        }
+      },
+      {
+        "id": "pausar",
+        "pregunta": { "es": "Puede pausar una entrega?", "en": "Can they pause a delivery?" },
+        "respuesta": {
+          "es": "Sí, avisándonos antes del cierre de pedidos. Todas las entregas deben hacerse dentro de [PLAZO] desde la compra.",
+          "en": "Yes, by telling us before the order cutoff. All deliveries must happen within [PLAZO] of purchase."
+        }
+      },
+      {
+        "id": "congeladas",
+        "pregunta": { "es": "Cuánto duran congeladas?", "en": "How long do they keep frozen?" },
+        "respuesta": {
+          "es": "Hasta 3 meses. Se descongelan en el refri o al chorro de agua fría y se calientan a fuego lento.",
+          "en": "Up to 3 months. Thaw them in the fridge or under cold running water and heat gently."
+        }
+      }
+    ],
+    "bandTitle": { "es": "Y para ti, una soupscripción.", "en": "And for you, a soupscription." },
+    "bandText": {
+      "es": "4, 6 u 8 sopas cada mes o cada quince días. Desde {porSopa} por sopa. Pausas o cancelas cuando quieras.",
+      "en": "4, 6 or 8 soups every month or every two weeks. From {porSopa} per soup. Pause or cancel whenever you like."
+    },
+    "bandCta": { "es": "Arma tu soupscripción", "en": "Build your soupscription" }
+  },
+  "activation": {
+    "kicker": { "es": "Club Ondo · Tu regalo", "en": "Club Ondo · Your gift" },
+    "title": { "es": "Hola, {nombre}. Alguien te quiere mucho.", "en": "Hi {nombre}. Someone really cares about you." },
+    "body": {
+      "es": "{de} te regaló {sopas} sopas {frecuencia} por {duracion}. Activa tu regalo, escoge tus primeras sopas y dinos a dónde te las llevamos.",
+      "en": "{de} gave you {sopas} soups {frecuencia} for {duracion}. Activate your gift, pick your first soups and tell us where to bring them."
+    },
+    "codeLabel": { "es": "El código de tu tarjeta", "en": "The code on your card" },
+    "codePlaceholder": { "es": "Ej. SOPA-7K2Q", "en": "E.g. SOPA-7K2Q" },
+    "codeCta": { "es": "Activar mi regalo", "en": "Activate my gift" },
+    "codeInvalid": { "es": "Escribe el código tal como viene en tu tarjeta.", "en": "Enter the code exactly as it appears on your card." },
+    "codePreviewHint": { "es": "Vista previa: cualquier código de 6 letras o más funciona.", "en": "Preview: any code of 6 or more characters works." },
+    "messageFrom": { "es": "Mensaje de {de}", "en": "A message from {de}" },
+    "stepSoups": { "es": "Escoge tus sopas", "en": "Pick your soups" },
+    "soupsIntro": {
+      "es": "Elige {sopas} sopas para cada una de tus primeras entregas. Para las demás te escribimos por WhatsApp antes de cada una.",
+      "en": "Choose {sopas} soups for each of your first deliveries. For the rest, we'll message you on WhatsApp before each one."
+    },
+    "soupsIntroAll": {
+      "es": "Elige {sopas} sopas para cada entrega.",
+      "en": "Choose {sopas} soups for each delivery."
+    },
+    "deliveryN": { "es": "Entrega {n}", "en": "Delivery {n}" },
+    "remaining": { "es": "Te faltan {n}", "en": "{n} to go" },
+    "complete": { "es": "Lista", "en": "Done" },
+    "sameAsFirst": { "es": "Igual que la entrega 1", "en": "Same as delivery 1" },
+    "ondoChooses": { "es": "Que Ondo escoja por mí", "en": "Let Ondo choose for me" },
+    "add": { "es": "Agregar {sopa}", "en": "Add {sopa}" },
+    "remove": { "es": "Quitar {sopa}", "en": "Remove {sopa}" },
+    "stepTastes": { "es": "Qué te gusta", "en": "What you like" },
+    "tastes": [
+      { "id": "todo", "label": { "es": "De todo", "en": "Everything" } },
+      { "id": "vegetariano", "label": { "es": "Solo vegetariano o vegano", "en": "Vegetarian or vegan only" } }
+    ],
+    "allergiesLabel": { "es": "Alergias o cosas que no comes (opcional)", "en": "Allergies or things you don't eat (optional)" },
+    "allergiesPlaceholder": { "es": "Ej. no como cerdo, alergia a la nuez", "en": "E.g. no pork, nut allergy" },
+    "stepAddress": { "es": "A dónde te las llevamos", "en": "Where we bring them" },
+    "fullName": { "es": "Tu nombre completo", "en": "Your full name" },
+    "phone": { "es": "Tu WhatsApp", "en": "Your WhatsApp" },
+    "street": { "es": "Calle y número", "en": "Street and number" },
+    "neighborhood": { "es": "Colonia", "en": "Neighborhood" },
+    "postal": { "es": "Código postal", "en": "Postal code" },
+    "postalNo": {
+      "es": "Ese código postal está fuera de nuestra zona. Escríbenos por WhatsApp y lo resolvemos.",
+      "en": "That postal code is outside our area. Message us on WhatsApp and we'll sort it out."
+    },
+    "notes": { "es": "Indicaciones para la entrega (opcional)", "en": "Delivery notes (optional)" },
+    "notesPlaceholder": { "es": "Ej. interior 3, dejar con el portero", "en": "E.g. apt 3, leave with the doorman" },
+    "slot": { "es": "Horario de entrega", "en": "Delivery window" },
+    "whatsappOptIn": {
+      "es": "Acepto que Ondo me escriba por WhatsApp para coordinar mis entregas.",
+      "en": "I agree that Ondo can message me on WhatsApp to arrange my deliveries."
+    },
+    "confirm": { "es": "Confirmar mi regalo", "en": "Confirm my gift" },
+    "missing": {
+      "es": "Te falta: {campos}.",
+      "en": "Still missing: {campos}."
+    },
+    "missingSoups": { "es": "escoger tus sopas", "en": "picking your soups" },
+    "missingAddress": { "es": "tu nombre, WhatsApp y dirección", "en": "your name, WhatsApp and address" },
+    "missingOptIn": { "es": "aceptar los mensajes de WhatsApp", "en": "agreeing to WhatsApp messages" },
+    "doneTitle": { "es": "Listo, {nombre}. Tu regalo está activado.", "en": "Done, {nombre}. Your gift is active." },
+    "doneBody": {
+      "es": "Tu primera entrega llega el {fecha}. Antes de cada entrega te escribimos por WhatsApp.",
+      "en": "Your first delivery arrives on {fecha}. We'll message you on WhatsApp before each delivery."
+    },
+    "donePreview": {
+      "es": "Vista previa: no se mandó nada. Cuando esté conectado, aquí nos llegan tus datos.",
+      "en": "Preview: nothing was sent. Once connected, your details reach us here."
+    }
+  }
+}

@@ -6,7 +6,10 @@ import { fillTokens } from './homeCopy';
 type Lang = 'es' | 'en';
 export type FaqItem = { id: string; pregunta: { es: string; en: string }; respuesta: { es: string; en: string } };
 
-export default function Faq({ title, items, lang, tokens }: { title: string; items: FaqItem[]; lang: Lang; tokens: Record<string, string> }) {
+// `columns={2}`: en escritorio, la primera mitad a la izquierda y la segunda a la derecha (páginas del club).
+export default function Faq({ title, items, lang, tokens, columns = 1, id = 'preguntas' }: {
+  title: string; items: FaqItem[]; lang: Lang; tokens: Record<string, string>; columns?: 1 | 2; id?: string;
+}) {
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const toggle = (id: string) => setOpen(prev => {
     const next = new Set(prev);
@@ -15,11 +18,13 @@ export default function Faq({ title, items, lang, tokens }: { title: string; ite
   });
 
   return (
-    <section id="preguntas" aria-labelledby="preguntas-title" className="bg-brand-cream px-4 md:px-6 py-12 md:py-20 scroll-mt-16 md:scroll-mt-24">
-      <div className="max-w-3xl mx-auto">
-        <h2 id="preguntas-title" className="font-title font-bold text-[32px] md:text-[44px] leading-tight text-brand-ink">{title}</h2>
-        <div className="mt-6 border-t border-brand-ink/15">
-          {items.map(item => {
+    <section id={id} aria-labelledby={`${id}-title`} className="bg-brand-cream px-4 md:px-6 py-12 md:py-20 scroll-mt-16 md:scroll-mt-24">
+      <div className={columns === 2 ? 'max-w-7xl mx-auto' : 'max-w-3xl mx-auto'}>
+        <h2 id={`${id}-title`} className="font-title font-bold text-[32px] md:text-[44px] leading-tight text-brand-ink">{title}</h2>
+        <div className={`mt-6 ${columns === 2 ? 'md:grid md:grid-cols-2 md:gap-x-12' : ''}`}>
+        {(columns === 2 ? [items.slice(0, Math.ceil(items.length / 2)), items.slice(Math.ceil(items.length / 2))] : [items]).map((col, c) => (
+        <div key={c} className={`border-t border-brand-ink/15 ${c > 0 ? 'max-md:border-t-0' : ''}`}>
+          {col.map(item => {
             const expanded = open.has(item.id);
             return (
               <div key={item.id} id={`faq-${item.id}`} className="border-b border-brand-ink/15">
@@ -48,6 +53,8 @@ export default function Faq({ title, items, lang, tokens }: { title: string; ite
               </div>
             );
           })}
+        </div>
+        ))}
         </div>
       </div>
     </section>
