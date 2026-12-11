@@ -39,11 +39,12 @@ describe('progressMessage', () => {
     expect(progressMessage(cart(5))).toBe('Agrega 1 sopa más y tu envío es gratis');
     expect(progressMessage(cart(0, 1))).toBe('Agrega 1 sopa más y tu envío es gratis');
   });
-  it('con envío gratis, camino a la sopa de regalo (la caja no cuenta)', () => {
+  it('con envío gratis, camino a la sopa de regalo (la caja cuenta como 1)', () => {
     expect(progressMessage(cart(8))).toBe('Ya tienes envío gratis. Te faltan 3 para una sopa de regalo');
     expect(progressMessage(cart(10))).toBe('Ya tienes envío gratis. Te falta 1 para una sopa de regalo');
-    expect(progressMessage(cart(2, 1))).toBe('Ya tienes envío gratis. Te faltan 9 para una sopa de regalo');
-    expect(progressMessage(cart(10, 1))).toBe('Ya tienes envío gratis. Te falta 1 para una sopa de regalo');
+    expect(progressMessage(cart(2, 1))).toBe('Ya tienes envío gratis. Te faltan 8 para una sopa de regalo');
+    expect(progressMessage(cart(9, 1))).toBe('Ya tienes envío gratis. Te falta 1 para una sopa de regalo');
+    expect(progressMessage(cart(10, 1))).toBe('Tienes envío gratis y 1 sopa de regalo');
   });
   it('envío gratis y sopa de regalo', () => {
     expect(progressMessage(cart(11))).toBe('Tienes envío gratis y 1 sopa de regalo');

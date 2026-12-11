@@ -94,15 +94,20 @@ describe('priceCart: envío gratis desde $725 (antes de descuentos)', () => {
     expect(priceCart([boxes(), soups(2)])).toMatchObject({ itemCount: 3, subtotal: 85000, shipping: 0, total: 85000 });
   });
 
-  it('caja + 10 sopas: la caja no cuenta para las 11, sin regalo', () => {
-    expect(priceCart([boxes(), soups(10)])).toMatchObject({ itemCount: 11, soupCount: 10, discountType: null, discountAmount: 0, soupsToFreeSoup: 1 });
+  it('caja + 9 sopas: 10 artículos, aún sin regalo', () => {
+    expect(priceCart([boxes(), soups(9)])).toMatchObject({ itemCount: 10, discountType: null, discountAmount: 0, soupsToFreeSoup: 1 });
   });
 
-  it('caja + 11 sopas: la de regalo es una sopa, nunca la caja', () => {
-    const r = priceCart([boxes(), soups(11)]);
+  it('caja + 10 sopas: la caja cuenta como 1 → 11 artículos; la de regalo es una sopa, nunca la caja', () => {
+    const r = priceCart([boxes(), soups(10)]);
     expect(r.discountType).toBe('freeSoup');
     expect(r.lines.find(l => l.productId === 'box')).toMatchObject({ lineDiscount: 0, lineTotal: 60000 });
-    expect(r).toMatchObject({ subtotal: 197500, discountAmount: 12500, shipping: 0, total: 185000 });
+    expect(r).toMatchObject({ subtotal: 185000, freeSoups: 1, discountAmount: 12500, shipping: 0, total: 172500 });
+  });
+
+  it('solo cajas: nunca hay regalo, aunque sean 11', () => {
+    expect(priceCart([boxes(11)])).toMatchObject({ freeSoups: 0, discountType: null, discountAmount: 0 });
+    expect(priceCart([boxes(11), soups(1)])).toMatchObject({ freeSoups: 1, discountAmount: 12500 });
   });
 });
 
@@ -159,7 +164,7 @@ describe('cartNudge (aviso en la tienda: a 1 sopa del envío gratis)', () => {
     expect(cartNudge(priceCart([soups(11)]))).toBeNull();
     expect(cartNudge(priceCart([soups(19)]))).toEqual({ type: 'freeSoup', count: 3 });
   });
-  it('la caja no cuenta: caja + 8 sopas avisa de 3', () => {
-    expect(cartNudge(priceCart([boxes(), soups(8)]))).toEqual({ type: 'freeSoup', count: 3 });
+  it('la caja cuenta como 1: caja + 8 sopas avisa de 2', () => {
+    expect(cartNudge(priceCart([boxes(), soups(8)]))).toEqual({ type: 'freeSoup', count: 2 });
   });
 });

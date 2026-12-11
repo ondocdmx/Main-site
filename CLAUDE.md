@@ -80,11 +80,11 @@ Where things live:
 * No pickup (owner decision 28 Oct 2026): Ondo does not do pickups, and the site has no pickup option.
   Orders are saved with `delivery_type: home_delivery` and `free_shipping_reason` (`minAmount` or empty).
 * Discounts ("Lleva 11, paga 10", replaced the 20% on the branch claude/awesome-knuth-l2ft6y, Dec 2026, awaiting
-  Omar's approval to merge): `cartFreeSoupEvery` (11) in `settings.json`. For every 11 individual soups, the cheapest
-  soup is free (floor(soups / 11), always the cheapest ones). The box never counts toward the 11 and is never the free
-  one. Shown in pesos ("Sopa de regalo −$125"), never as a %. The server creates an amount-off Stripe coupon
+  Omar's approval to merge): `cartFreeSoupEvery` (11) in `settings.json`. For every 11 items, the cheapest individual
+  soup is free (floor(items / 11), always the cheapest ones). The box counts as 1 item toward the 11 but is never the
+  free one. Shown in pesos ("Sopa de regalo −$125"), never as a %. The server creates an amount-off Stripe coupon
   (`api/_lib/catalog.ts`, id `ondo_free_soup_<cents>_<hash>`) that applies to individual soups only. Nudge from 8 to 10
-  soups: "Agrega X sopas más y una va por nuestra cuenta". `cartDiscount*` keys are gone.
+  items: "Agrega X sopas más y una va por nuestra cuenta". `cartDiscount*` keys are gone.
 * Promo codes: when no volume discount applies, the cart checkout shows Stripe's promo-code field.
   The subscription checkout always shows it. ONDOFIRST exists in Stripe since 28 Oct 2026: customers type
   the promotion code `ONDOFIRST` (`promo_1UVPzV3Xzew6cmN1P0h1dkh7`); the coupon behind it is `ggW569cH`
@@ -146,14 +146,14 @@ Rules:
 * Caja de bienvenida (5-soup box): $600 MXN + shipping (owner, 28 Oct 2026, confirmed 30 Oct: the box alone does NOT ship free).
 * Shipping: $50 MXN. Free when the subtotal before discounts is $725 or more (box + 1 soup, 6 veggie or
   5 meat soups). The shop shows "free shipping" hints when one more soup would get there.
-* "Lleva 11, paga 10" (Dec 2026, replaces the 20%): for every 11 individual soups, the cheapest is free.
-  The box does not count toward the 11 and is never the free one.
+* "Lleva 11, paga 10" (Dec 2026, replaces the 20%): for every 11 items, the cheapest soup is free.
+  The box counts as 1 item toward the 11 and is never the free one.
 * Welcome offer (Phase 4): code ONDOFIRST, 10% off the customer's first order. Allowed on one-time orders
   and on subscriptions. Not allowed for a returning customer, e.g. someone who cancels a subscription
   and signs up again to reuse it. How "first order" is enforced is decided in the Phase 4 build.
   It applies to the box too (e.g. a first order that is just one box).
   It combines with free shipping (free shipping is not a discount).
-* Only ONE discount per order. If an order gets a free soup (11+ soups), ONDOFIRST does not apply.
+* Only ONE discount per order. If an order gets a free soup (11+ items), ONDOFIRST does not apply.
 * All free shipping applies only inside the delivery zone.
 * Delivery: Mondays, three slots (9–13 h, 13–17 h, 17–21 h). Order cutoff: Sunday 23:59 (Mexico City
   time) for the next day's delivery. Enforced on the server, and the delivery date saved on every order.

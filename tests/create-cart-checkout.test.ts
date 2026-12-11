@@ -167,11 +167,11 @@ describe('api/create-cart-checkout', () => {
     expect(p.metadata.discount_type).toBe('free_soup');
   });
 
-  it('caja + 11 sopas: el regalo es una sopa; la caja no cuenta para las 11', async () => {
-    await call({ items: [{ id: BOX, quantity: 1 }, { id: VEG, quantity: 10 }] });
+  it('caja + 10 sopas: la caja cuenta como 1 para las 11; el regalo es una sopa', async () => {
+    await call({ items: [{ id: BOX, quantity: 1 }, { id: VEG, quantity: 9 }] });
     expect(couponsCreate).not.toHaveBeenCalled();
     create.mockClear();
-    await call({ items: [{ id: BOX, quantity: 1 }, { id: VEG, quantity: 11 }] });
+    await call({ items: [{ id: BOX, quantity: 1 }, { id: VEG, quantity: 10 }] });
     expect(couponsCreate.mock.calls[0][0]).toMatchObject({ amount_off: 12500 });
   });
 

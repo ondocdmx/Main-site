@@ -40,7 +40,7 @@ export interface CartPricing {
   freeShippingReason: FreeShippingReason;
   amountToFreeShipping: number; // centavos que faltan (subtotal antes de descuentos)
   freeSoups: number; // sopas de regalo en este carrito ("Lleva 11, paga 10")
-  soupsToFreeSoup: number; // sopas individuales que faltan para la siguiente sopa de regalo (0 = apagado)
+  soupsToFreeSoup: number; // artículos que faltan para la siguiente sopa de regalo (0 = apagado)
 }
 
 // Porcentaje que recibe un producto según el descuento del pedido: solo la bienvenida es un %
@@ -69,10 +69,10 @@ export function priceCart(
   const boxCount = filled.reduce((n, i) => n + (i.product.isBox ? i.quantity : 0), 0);
   const itemCount = soupCount + boxCount;
 
-  // "Lleva 11, paga 10": por cada 11 sopas individuales, la más barata va gratis (floor(sopas / 11)).
-  // La caja no cuenta para las 11 y nunca es la de regalo.
+  // "Lleva 11, paga 10": por cada 11 artículos, la sopa individual más barata va gratis
+  // (floor(artículos / 11)). La caja cuenta como 1 artículo, pero nunca es la de regalo.
   const every = config.freeSoupEvery;
-  const freeSoups = every > 0 ? Math.floor(soupCount / every) : 0;
+  const freeSoups = every > 0 ? Math.min(Math.floor(itemCount / every), soupCount) : 0;
   // Un solo descuento por pedido: la sopa de regalo gana a la bienvenida.
   const code = (options.welcomeCode || '').trim().toUpperCase();
   const welcomeApplies = freeSoups === 0 && itemCount > 0 && code !== '' && code === config.welcomeCode.toUpperCase();
@@ -117,19 +117,19 @@ export function priceCart(
     freeShippingReason,
     amountToFreeShipping: Math.max(0, config.freeShippingMinAmount - subtotal),
     freeSoups,
-    soupsToFreeSoup: every > 0 ? every - (soupCount % every) : 0,
+    soupsToFreeSoup: every > 0 ? every - (itemCount % every) : 0,
   };
 }
 
 export type CartNudge = { type: 'freeShipping' | 'freeSoup'; count: number } | null;
 
 // Aviso en la tienda cuando falta poco para un beneficio: envío gratis cuando cualquier sopa
-// cierra la diferencia (1 sopa de distancia); la sopa de regalo desde 8 sopas (faltan 1 a 3).
+// cierra la diferencia (1 sopa de distancia); la sopa de regalo desde 8 artículos (faltan 1 a 3).
 export function cartNudge(pricing: CartPricing, config: CommerceConfig = COMMERCE): CartNudge {
   if (pricing.itemCount > 0 && pricing.amountToFreeShipping > 0 && pricing.amountToFreeShipping <= config.cheapestSoupPrice) {
     return { type: 'freeShipping', count: 1 };
   }
   const toFree = pricing.soupsToFreeSoup;
-  if (pricing.soupCount > 0 && toFree >= 1 && toFree <= 3) return { type: 'freeSoup', count: toFree };
+  if (pricing.itemCount > 0 && toFree >= 1 && toFree <= 3) return { type: 'freeSoup', count: toFree };
   return null;
 }

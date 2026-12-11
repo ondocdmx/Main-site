@@ -115,12 +115,12 @@ export default function CartDrawer({ isOpen, onClose, onBrowse, cart, pricing, l
     if (slot && !postalValid) document.getElementById('cart-postal')?.focus({ preventScroll: true });
   }
 
-  // Barra en dos tramos: hasta el envío gratis cuenta pesos; después cuenta sopas hacia la de regalo.
+  // Barra en dos tramos: hasta el envío gratis cuenta pesos; después cuenta artículos (la caja = 1) hacia la sopa de regalo.
   const every = COMMERCE.freeSoupEvery;
   const towardShipping = !pricing.freeShippingReason;
   const barFill = towardShipping
     ? Math.min(pricing.subtotal / COMMERCE.freeShippingMinAmount, 1) * 100
-    : every ? Math.min(pricing.soupCount / every, 1) * 100 : 100;
+    : every ? Math.min(pricing.itemCount / every, 1) * 100 : 100;
   const barGoal = towardShipping
     ? `${formatMXN(COMMERCE.freeShippingMinAmount)} · ${es ? 'envío gratis' : 'free shipping'}`
     : every ? (es ? `Lleva ${every}, paga ${every - 1}` : `Buy ${every}, pay for ${every - 1}`) : '';
