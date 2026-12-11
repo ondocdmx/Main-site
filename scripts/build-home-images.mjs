@@ -16,7 +16,7 @@ const IMAGES = {
   especias: ['public/images/cms/step2image.webp', 4 / 3, [640, 1000]],
   fundadores: ['public/images/cms/panel3illustrationimage.webp', 3 / 2, [640, 1000], '#E8711F'],
   // Hero de /soupscripciones y /regala (fotos verticales, 4:5)
-  'club-soupscripcion': ['public/images/cms/club-soupscripcion.webp', 4 / 5, [640, 960, 1200]], // hombre comiendo sopa
+  'club-soupscripcion': ['public/images/cms/club-soupscripcion.webp', 4 / 5, [640, 960, 1200]], // mujer comiendo sopa verde
   'club-regalo': ['public/images/cms/club-regalo.webp', 4 / 5, [640, 960, 1200]], // bolsa de Mega verde
 };
 
