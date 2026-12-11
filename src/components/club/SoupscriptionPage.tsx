@@ -63,6 +63,7 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute }: {
         primary={{ label: t(C.ctaPrimary), href: `#${BUILDER_ID}`, onClick: scrollToBuilder }}
         link={{ label: t(C.giftLink), href: giftRoute, onClick: () => onNavigate(giftRoute) }}
         badge={{ top: t(C.badgeTop), price: t(C.badgePrice), unit: t(C.badgeUnit) }}
+        image={{ name: 'club-soupscripcion', position: '50% 18%', alt: lang === 'es' ? 'Un hombre sonríe mientras toma una cucharada de sopa' : 'A man smiles as he takes a spoonful of soup' }}
       />
       <HowItWorks title={t(C.stepsTitle)} steps={C.steps.map(s => ({ title: t(s.title), desc: t(s.desc) }))} />
 

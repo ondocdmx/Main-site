@@ -18,8 +18,8 @@ const H2 = 'font-title font-bold text-[32px] md:text-[44px] leading-tight text-b
 const LINK = 'min-h-[44px] inline-flex items-center font-title font-bold text-[17px] underline underline-offset-4';
 
 // Foto de la home (public/images/home/, scripts/build-home-images.mjs): lazy salvo el hero.
-export function HomeImage({ name, widths, ratio, alt, sizes, eager = false, className = '' }: {
-  name: string; widths: number[]; ratio: number; alt: string; sizes: string; eager?: boolean; className?: string;
+export function HomeImage({ name, widths, ratio, alt, sizes, eager = false, className = '', style }: {
+  name: string; widths: number[]; ratio: number; alt: string; sizes: string; eager?: boolean; className?: string; style?: React.CSSProperties;
 }) {
   const largest = widths[widths.length - 1];
   return (
@@ -34,6 +34,7 @@ export function HomeImage({ name, widths, ratio, alt, sizes, eager = false, clas
       fetchPriority={eager ? 'high' : 'auto'}
       decoding={eager ? 'sync' : 'async'}
       className={`w-full h-full object-cover ${className}`}
+      style={style}
     />
   );
 }

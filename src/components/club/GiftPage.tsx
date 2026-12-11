@@ -89,6 +89,7 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
         body={t(C.body)}
         primary={{ label: t(C.ctaPrimary), href: `#${GIFT_BUILDER_ID}`, onClick: scrollToBuilder }}
         badge={{ top: t(C.badgeTop), price: t(C.badgePrice), unit: t(C.badgeUnit) }}
+        image={{ name: 'club-regalo', position: '50% 20%', alt: lang === 'es' ? 'Una persona sostiene una bolsa de sopa Mega verde de Ondo' : 'Someone holds a pouch of Ondo Mega verde soup' }}
       />
       <HowItWorks title={t(C.stepsTitle)} steps={C.steps.map(s => ({ title: t(s.title), desc: t(s.desc) }))} />
 

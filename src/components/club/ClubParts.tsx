@@ -3,7 +3,7 @@
 // Textos en src/content/club.json; precios en settings.json vía src/commerce/plans.ts.
 import React, { useId } from 'react';
 import { CheckCircle, MessageCircle, Motorbike } from 'lucide-react';
-import { HomeImage, HERO_SIZES, HERO_WIDTHS } from '../home/HomePage';
+import { HomeImage, HERO_SIZES } from '../home/HomePage';
 import { isPostalInZone, isValidPostal, normalizePostal } from '../../commerce/delivery';
 import { whatsappLink } from '../../commerce/whatsapp';
 
@@ -21,12 +21,15 @@ export function Rich({ text }: { text: string }) {
 }
 
 // ── Hero: texto a la izquierda, foto a la derecha con la etiqueta de precio ──
-export function ClubHero({ kicker, title, body, primary, link, badge }: {
+export function ClubHero({ kicker, title, body, primary, link, badge, image }: {
   kicker: string; title: string; body: string;
   primary: { label: string; onClick: () => void; href: string };
   link?: { label: string; onClick: () => void; href: string }; // enlace de texto bajo el botón
 
   badge: { top: string; price: string; unit: string };
+  // Foto vertical 4:5 de public/images/home/ (scripts/build-home-images.mjs). `position`: qué parte se ve
+  // en el recorte cuadrado del celular (CSS object-position).
+  image: { name: string; alt: string; position: string };
 }) {
   const click = (fn: () => void) => (e: React.MouseEvent) => { e.preventDefault(); fn(); };
   return (
@@ -46,8 +49,9 @@ export function ClubHero({ kicker, title, body, primary, link, badge }: {
             )}
           </div>
         </div>
-        <div className="relative aspect-[4/3] md:aspect-square md:rounded-2xl overflow-hidden">
-          <HomeImage name="hero" widths={HERO_WIDTHS} ratio={4 / 3} eager sizes={HERO_SIZES} alt="" />
+        <div className="relative aspect-square md:aspect-[4/5] md:w-full md:max-w-[544px] md:mx-auto md:rounded-2xl overflow-hidden">
+          <HomeImage name={image.name} widths={[640, 960, 1200]} ratio={4 / 5} eager sizes={HERO_SIZES} alt={image.alt}
+            className="[object-position:var(--pos)] md:[object-position:50%_50%]" style={{ '--pos': image.position } as React.CSSProperties} />
           <p className="absolute left-4 bottom-4 rounded-xl bg-brand-card px-4 py-2.5 text-brand-ink shadow-sm">
             <span className="block font-body text-[13px]">{badge.top}</span>
             <span className="font-title font-extrabold text-[28px] leading-none">{badge.price}</span>{' '}
