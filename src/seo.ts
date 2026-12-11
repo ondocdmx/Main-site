@@ -48,9 +48,9 @@ export function shopMeta(lang: 'es' | 'en' = 'es'): PageMeta {
 // /soupscripciones y /regala: para buscadores y para compartir el enlace por WhatsApp.
 export function soupscriptionMeta(lang: 'es' | 'en' = 'es'): PageMeta {
   return {
-    title: lang === 'es' ? 'Soupscripción · Sopas Ondo cada mes o cada quince días' : 'Soupscription · Ondo soups every month or every two weeks',
+    title: lang === 'es' ? 'Soupscripción · Sopas Ondo cada mes o cada quincena' : 'Soupscription · Ondo soups every month or every two weeks',
     description: lang === 'es'
-      ? '4, 6 u 8 sopas congeladas, cada mes o cada quince días, a domicilio en CDMX. Tú eliges cuáles. Pausas o cancelas cuando quieras.'
+      ? '4, 6 u 8 sopas congeladas, cada mes o cada quincena, a domicilio en CDMX. Tú eliges cuáles. Pausas o cancelas cuando quieras.'
       : '4, 6 or 8 frozen soups, every month or every two weeks, delivered in Mexico City. You choose which. Pause or cancel whenever you like.',
     url: `${SITE_URL}/soupscripciones`,
     image: `${SITE_URL}/images/home/hero-1400.webp`,

@@ -18,7 +18,7 @@ const S = CLUB.shared;
 type DemoGift = { recipient: string; giver: string; message: string; soups: number; frequency: Frequency; months: number; first: string; phone: string; postal: string };
 function demoGift(): DemoGift {
   return {
-    recipient: 'Carolina', giver: 'Ana', message: 'Para los días que no da la vida. Te quiero.',
+    recipient: 'Carolina', giver: 'Ana', message: CLUB.gift.messageDefault.es,
     soups: 6, frequency: 'quincenal', months: 3, first: upcomingDeliveryDates(2)[1], phone: '55 1234 5678', postal: '06700',
   };
 }
@@ -35,7 +35,13 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
   const t = makeT(lang);
   const gift = useMemo(demoGift, []);
   const priced = priceGift(gift.frequency, gift.soups, gift.months);
-  const dates = giftDeliveryDates(gift.first, gift.frequency, priced.deliveries);
+  // La persona puede cambiar el día que eligió quien regaló (quizá no está esa semana).
+  const [first, setFirst] = useState(gift.first);
+  const firstOptions = useMemo(() => {
+    const next = upcomingDeliveryDates(6);
+    return next.includes(gift.first) ? next : [gift.first, ...next].sort();
+  }, [gift.first]);
+  const dates = giftDeliveryDates(first, gift.frequency, priced.deliveries);
   // Escoge en la página las sopas de su primer mes (1 entrega si es mensual, 2 si es quincenal);
   // las siguientes se coordinan por WhatsApp.
   const pickCount = Math.min(deliveriesPerCycle(gift.frequency), priced.deliveries);
@@ -143,8 +149,16 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
       {unlocked && (
         <form onSubmit={confirm} noValidate className="px-4 md:px-6 pb-16 md:pb-24">
           <div className="max-w-3xl mx-auto">
-            {/* 1 · Sopas de las primeras entregas */}
-            <h2 className={H2}>1. {t(A.stepSoups)}</h2>
+            {/* 1 · Primera entrega */}
+            <fieldset>
+              <legend className={H2}>1. {t(A.stepFirst)}</legend>
+              <p className="mt-2 mb-4 font-body text-[16px] text-brand-ink/90">{t(A.firstIntro, { de: gift.giver, fecha: longDate(gift.first) })}</p>
+              <Pills name="primera-entrega" value={first} onChange={setFirst}
+                options={firstOptions.map(d => ({ value: d, label: formatDeliveryDate(d, lang, true) }))} />
+            </fieldset>
+
+            {/* 2 · Sopas del primer mes */}
+            <h2 className={`${H2} mt-12`}>2. {t(A.stepSoups)}</h2>
             <p className="mt-2 font-body text-[16px] text-brand-ink/90">
               {t(priced.deliveries <= pickCount ? A.soupsIntroAll : pickCount === 1 ? A.soupsIntroOne : A.soupsIntroMonth, { sopas: String(gift.soups) })}
             </p>
@@ -202,7 +216,7 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
 
             {/* 2 · Gustos */}
             <fieldset className="mt-12">
-              <legend className={H2}>2. {t(A.stepTastes)}</legend>
+              <legend className={H2}>3. {t(A.stepTastes)}</legend>
               <div className="mt-4">
                 <Pills name="gustos-regalo" value={taste} onChange={setTaste} options={A.tastes.map(o => ({ value: o.id, label: t(o.label) }))} />
               </div>
@@ -212,7 +226,7 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
 
             {/* 3 · Dirección */}
             <fieldset className="mt-12">
-              <legend className={H2}>3. {t(A.stepAddress)}</legend>
+              <legend className={H2}>4. {t(A.stepAddress)}</legend>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <Field id="nombre" label={t(A.fullName)} value={fullName} onChange={setFullName} autoComplete="name" />
                 <Field id="whatsapp" label={t(A.phone)} value={phone} onChange={setPhone} autoComplete="tel" type="tel" />

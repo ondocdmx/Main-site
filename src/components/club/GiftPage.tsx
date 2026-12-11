@@ -10,6 +10,7 @@ import {
   Producers, SummaryCard, checkPostal, type Lang, type PostalStatus,
 } from './ClubParts';
 import { CLUB, makeT } from './clubCopy';
+import { whatsappLink } from '../../commerce/whatsapp';
 
 const C = CLUB.gift;
 const S = CLUB.shared;
@@ -36,9 +37,10 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
   const [months, setMonths] = useState(defaultMonths);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [postal, setPostal] = useState('');
   const [postalStatus, setPostalStatus] = useState<PostalStatus>('idle');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(() => t(C.messageDefault));
   const [tastes, setTastes] = useState('');
   const [first, setFirst] = useState(firstDates[0]);
   const [notice, setNotice] = useState('');
@@ -86,7 +88,6 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
         title={t(C.title)}
         body={t(C.body)}
         primary={{ label: t(C.ctaPrimary), href: `#${GIFT_BUILDER_ID}`, onClick: scrollToBuilder }}
-        secondary={{ label: t(C.ctaSecondary), href: subscriptionRoute, onClick: () => onNavigate(subscriptionRoute) }}
         badge={{ top: t(C.badgeTop), price: t(C.badgePrice), unit: t(C.badgeUnit) }}
       />
       <HowItWorks title={t(C.stepsTitle)} steps={C.steps.map(s => ({ title: t(s.title), desc: t(s.desc) }))} />
@@ -128,6 +129,11 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
                   </div>
                 </div>
                 <div className="mt-4">
+                  <label htmlFor="regalo-correo" className={LABEL}>{t(C.recipientEmail)}</label>
+                  <input id="regalo-correo" type="email" inputMode="email" autoComplete="off" value={email}
+                    onChange={(e) => setEmail(e.target.value.slice(0, 120))} placeholder={t(C.recipientEmailPlaceholder)} className={INPUT} />
+                </div>
+                <div className="mt-4">
                   <PostalField
                     label={t(C.recipientPostal)} value={postal} status={postalStatus}
                     onChange={(v) => { setPostal(v); setPostalStatus('idle'); setNotice(''); }}
@@ -142,7 +148,7 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
                 <label htmlFor="regalo-mensaje" className={LABEL}>{t(C.messageLabel)}</label>
                 <textarea id="regalo-mensaje" rows={3} value={message} maxLength={GIFT_OPTIONS.messageMaxLength}
                   onChange={(e) => setMessage(e.target.value.slice(0, GIFT_OPTIONS.messageMaxLength))}
-                  placeholder={t(C.messagePlaceholder)} aria-describedby="regalo-mensaje-cuenta"
+                  aria-describedby="regalo-mensaje-cuenta"
                   className={`${INPUT} py-3 resize-y`} />
                 <p id="regalo-mensaje-cuenta" className="mt-1 text-right font-body text-[13px] text-brand-ink/80">
                   {message.length}/{GIFT_OPTIONS.messageMaxLength}
@@ -154,6 +160,7 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
                   <legend className={LABEL}>{t(C.firstDelivery)}</legend>
                   <Pills name="primera-entrega" value={first} onChange={setFirst}
                     options={firstDates.map(d => ({ value: d, label: shortMonday(d, lang) }))} />
+                  <p className="mt-2 font-body text-[15px] text-brand-ink/85">{t(C.firstDeliveryHint)}</p>
                 </fieldset>
               </BuilderStep>
 
@@ -188,7 +195,7 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
       <Producers title={t(S.producersTitle)} names={S.producers} lang={lang} />
       <Faq id="preguntas-regalo" columns={2} title={t(S.faqTitle)} items={C.faq as FaqItem[]} lang={lang} tokens={{}} />
       <CrossSellBand lang={lang} title={t(C.bandTitle)} text={t(C.bandText)}
-        cta={{ label: t(C.bandCta), href: subscriptionRoute, onClick: () => onNavigate(subscriptionRoute) }} />
+        cta={{ label: t(C.bandCta), href: whatsappLink(t(C.bandMessage)) }} />
     </main>
   );
 }

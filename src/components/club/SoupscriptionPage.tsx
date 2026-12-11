@@ -61,7 +61,7 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute }: {
         title={t(C.title)}
         body={t(C.body)}
         primary={{ label: t(C.ctaPrimary), href: `#${BUILDER_ID}`, onClick: scrollToBuilder }}
-        secondary={{ label: t(C.ctaSecondary), href: giftRoute, onClick: () => onNavigate(giftRoute) }}
+        link={{ label: t(C.giftLink), href: giftRoute, onClick: () => onNavigate(giftRoute) }}
         badge={{ top: t(C.badgeTop), price: t(C.badgePrice), unit: t(C.badgeUnit) }}
       />
       <HowItWorks title={t(C.stepsTitle)} steps={C.steps.map(s => ({ title: t(s.title), desc: t(s.desc) }))} />
@@ -75,7 +75,11 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute }: {
             <div>
               <BuilderStep n={1} title={t(S.stepSoups)}>
                 <ChoiceCards name="sopas" columns={3} value={soups} onChange={setSoups}
-                  options={SOUP_SIZES.map(n => ({ value: n, big: String(n), small: t(S.soupsLabel) }))} />
+                  options={SOUP_SIZES.map(n => ({
+                    value: n, big: String(n), small: t(S.soupsLabel),
+                    badge: PLANS.filter(p => p.soups === n).every(p => p.shippingPerDelivery === 0)
+                      ? { text: t(C.freeBadge), label: t(C.freeBadgeLabel) } : undefined,
+                  }))} />
               </BuilderStep>
               <BuilderStep n={2} title={t(S.stepFrequency)}>
                 <ChoiceCards name="frecuencia" columns={2} value={frequency} onChange={setFrequency}

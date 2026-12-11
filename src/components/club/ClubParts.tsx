@@ -2,7 +2,7 @@
 // con estos mismos componentes y solo cambia el contenido (spec "Regala sopa", 10 dic 2026).
 // Textos en src/content/club.json; precios en settings.json vía src/commerce/plans.ts.
 import React, { useId } from 'react';
-import { CheckCircle, MessageCircle } from 'lucide-react';
+import { CheckCircle, MessageCircle, Motorbike } from 'lucide-react';
 import { HomeImage, HERO_SIZES, HERO_WIDTHS } from '../home/HomePage';
 import { isPostalInZone, isValidPostal, normalizePostal } from '../../commerce/delivery';
 import { whatsappLink } from '../../commerce/whatsapp';
@@ -12,7 +12,6 @@ export type Bilingual = { es: string; en: string };
 
 export const H2 = 'font-title font-bold text-[32px] md:text-[44px] leading-tight text-brand-ink';
 export const CTA = 'min-h-[52px] px-8 inline-flex items-center justify-center rounded-xl bg-brand-cta text-white font-title font-bold text-[18px]';
-export const OUTLINE = 'min-h-[52px] px-8 inline-flex items-center justify-center rounded-xl border-2 border-brand-ink text-brand-ink font-title font-bold text-[18px]';
 export const INPUT = 'w-full min-h-[48px] rounded-xl border border-brand-ink/30 bg-brand-card px-4 font-body text-[16px] text-brand-ink placeholder:text-brand-ink/50 focus:outline-none focus:ring-2 focus:ring-brand-deep';
 export const LABEL = 'block mb-1.5 font-body font-semibold text-[15px] text-brand-ink';
 
@@ -22,10 +21,11 @@ export function Rich({ text }: { text: string }) {
 }
 
 // ── Hero: texto a la izquierda, foto a la derecha con la etiqueta de precio ──
-export function ClubHero({ kicker, title, body, primary, secondary, badge }: {
+export function ClubHero({ kicker, title, body, primary, link, badge }: {
   kicker: string; title: string; body: string;
   primary: { label: string; onClick: () => void; href: string };
-  secondary: { label: string; onClick: () => void; href: string };
+  link?: { label: string; onClick: () => void; href: string }; // enlace de texto bajo el botón
+
   badge: { top: string; price: string; unit: string };
 }) {
   const click = (fn: () => void) => (e: React.MouseEvent) => { e.preventDefault(); fn(); };
@@ -36,9 +36,14 @@ export function ClubHero({ kicker, title, body, primary, secondary, badge }: {
           <p className="font-body font-semibold text-[14px] tracking-[0.12em] uppercase text-brand-deep">{kicker}</p>
           <h1 id="club-title" className="mt-3 font-title font-extrabold text-[44px] md:text-[64px] leading-[1.02] tracking-tight text-brand-ink">{title}</h1>
           <p className="mt-4 font-body text-[18px] leading-relaxed text-brand-ink/90 max-w-xl">{body}</p>
-          <div className="mt-6 flex flex-col sm:flex-row gap-3">
+          <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-2">
             <a href={primary.href} onClick={click(primary.onClick)} className={CTA}>{primary.label}</a>
-            <a href={secondary.href} onClick={click(secondary.onClick)} className={OUTLINE}>{secondary.label}</a>
+            {link && (
+              <a href={link.href} onClick={click(link.onClick)}
+                className="min-h-[44px] self-center sm:self-auto inline-flex items-center font-body font-semibold text-[17px] text-brand-ink underline underline-offset-4">
+                {link.label}
+              </a>
+            )}
           </div>
         </div>
         <div className="relative aspect-[4/3] md:aspect-square md:rounded-2xl overflow-hidden">
@@ -91,7 +96,7 @@ export function BuilderStep({ n, title, children, as = 'fieldset' }: { n: number
 // ── Tarjetas de opción (radio): sopas, frecuencia, meses ──
 export function ChoiceCards<T extends string | number>({ name, options, value, onChange, columns }: {
   name: string;
-  options: { value: T; big: string; small: string }[];
+  options: { value: T; big: string; small: string; badge?: { text: string; label: string } }[];
   value: T;
   onChange: (v: T) => void;
   columns: 2 | 3;
@@ -103,9 +108,17 @@ export function ChoiceCards<T extends string | number>({ name, options, value, o
         return (
           <label key={String(o.value)} className="cursor-pointer">
             <input type="radio" name={name} className="peer sr-only" checked={checked} onChange={() => onChange(o.value)} />
-            <span className={`block h-full min-h-[64px] rounded-xl border px-4 py-3 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-brand-cta ${checked ? 'bg-brand-deep border-brand-deep text-white' : 'bg-brand-card border-brand-ink/25 text-brand-ink hover:border-brand-ink'}`}>
+            <span className={`relative block h-full min-h-[64px] rounded-xl border px-4 py-3 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-brand-cta ${checked ? 'bg-brand-deep border-brand-deep text-white' : 'bg-brand-card border-brand-ink/25 text-brand-ink hover:border-brand-ink'}`}>
               <span className={`block font-title font-extrabold leading-tight ${o.big.length > 3 ? 'text-[18px]' : 'text-[30px]'}`}>{o.big}</span>
               <span className={`block font-body text-[14px] ${checked ? 'text-white/90' : 'text-brand-ink/80'}`}>{o.small}</span>
+              {o.badge && (
+                // Moto + "gratis" arriba a la derecha (envío gratis con ese número de sopas).
+                <span className={`absolute top-2 right-2.5 flex flex-col items-center leading-none ${checked ? 'text-white' : 'text-brand-deep'}`}>
+                  <Motorbike className="w-6 h-6" aria-hidden="true" />
+                  <span aria-hidden="true" className="mt-0.5 font-body font-bold text-[12px]">{o.badge.text}</span>
+                  <span className="sr-only">{o.badge.label}</span>
+                </span>
+              )}
             </span>
           </label>
         );
@@ -276,7 +289,10 @@ export function Producers({ title, names, lang }: { title: string; names: string
 }
 
 // ── Banda verde con la foto del congelador: lleva a la otra página ──
-export function CrossSellBand({ title, text, cta, lang }: { title: string; text: string; cta: { label: string; href: string; onClick: () => void }; lang: Lang }) {
+export function CrossSellBand({ title, text, cta, lang }: {
+  title: string; text: string; lang: Lang;
+  cta: { label: string; href: string; onClick?: () => void }; // sin onClick = enlace externo (WhatsApp), en otra pestaña
+}) {
   return (
     <section className="bg-brand-deep text-brand-cream md:grid md:grid-cols-2" aria-labelledby="club-banda">
       <div className="aspect-[3/2] md:aspect-auto md:min-h-[400px]">
@@ -286,7 +302,9 @@ export function CrossSellBand({ title, text, cta, lang }: { title: string; text:
       <div className="px-4 md:px-12 py-10 md:py-16 flex flex-col justify-center items-start">
         <h2 id="club-banda" className="font-title font-bold text-[32px] md:text-[40px] leading-tight">{title}</h2>
         <p className="mt-3 font-body text-[17px] leading-relaxed text-brand-cream/95 max-w-xl">{text}</p>
-        <a href={cta.href} onClick={(e) => { e.preventDefault(); cta.onClick(); }} className={`${CTA} mt-6`}>{cta.label}</a>
+        {cta.onClick
+          ? <a href={cta.href} onClick={(e) => { e.preventDefault(); cta.onClick!(); }} className={`${CTA} mt-6`}>{cta.label}</a>
+          : <a href={cta.href} target="_blank" rel="noopener noreferrer" className={`${CTA} mt-6 gap-2`}><MessageCircle className="w-5 h-5" aria-hidden="true" />{cta.label}</a>}
       </div>
     </section>
   );
