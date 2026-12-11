@@ -15,8 +15,7 @@ export interface CommerceConfig {
   shippingFee: number;
   freeShippingMinAmount: number; // subtotal antes de descuentos
   cheapestSoupPrice: number; // sopa individual más barata a la venta (para "agrega 1 sopa más")
-  bulkDiscountMinItems: number;
-  bulkDiscountPercent: number;
+  freeSoupEvery: number; // "Lleva 11, paga 10": cada cuántas sopas individuales una va gratis (0 = apagado)
   welcomeCode: string;
   welcomePercent: number;
   allowedPostalCodes: string[];
@@ -40,10 +39,9 @@ export const COMMERCE: CommerceConfig = {
   cheapestSoupPrice: Math.min(...products
     .filter(p => !(p as any).isBox && !p.soldOut && !p.onlySubscriptions)
     .map(p => toCents(p.price))),
-  // Descuento por volumen: un solo escalón (cartDiscount2*). Percent vacío/0 = desactivado.
-  // El cupón de Stripe lo crea el servidor (api/_lib/catalog.ts).
-  bulkDiscountMinItems: settings.cartDiscount2Min,
-  bulkDiscountPercent: Number(settings.cartDiscount2Percent) || 0,
+  // "Lleva 11, paga 10" (cartFreeSoupEvery). Vacío/0 = apagado. El cupón de Stripe (en pesos)
+  // lo crea el servidor (api/_lib/catalog.ts).
+  freeSoupEvery: Number(settings.cartFreeSoupEvery) || 0,
   welcomeCode: settings.welcomeCode,
   welcomePercent: settings.welcomePercent,
   allowedPostalCodes: deliveryZones.allowedPostalCodes,

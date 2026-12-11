@@ -103,10 +103,10 @@ hero/pasos; < 300 KB). Al añadir fotos, optimizarlas igual.
   `src/commerce/config.ts`. Tests: `npm test`.
 - **Carrito** (`api/create-cart-checkout.ts`): compras únicas. El navegador
   manda solo `_id` + cantidad; la API recalcula con `priceCart()` y decide el
-  cupón y el envío. Un solo escalón de volumen: `cartDiscount2*` (`Min`,
-  `Percent`, `CouponId`; `Percent` vacío/0 = desactivado).
+  cupón y el envío. "Lleva 11, paga 10": `cartFreeSoupEvery` (11; 0 = apagado),
+  la sopa más barata va gratis por cada 11 sopas (la caja no cuenta); cupón en pesos.
   **Stripe no permite `discounts` + `allow_promotion_codes` juntos**: si no
-  hay descuento por volumen se habilita `allow_promotion_codes` (códigos
+  hay sopa de regalo se habilita `allow_promotion_codes` (códigos
   tipo ONDOFIRST); si lo hay, el cupón automático va solo.
 - **Suscripción** (`api/create-checkout-session.ts`): funnel quincenal/mensual
   × 4/6/10 sopas. Price IDs y montos en `settings.json` (`productId*`,
@@ -147,7 +147,7 @@ hero/pasos; < 300 KB). Al añadir fotos, optimizarlas igual.
   `npm run images` (corre solo antes de dev/build) genera las versiones webp cuadradas y
   `src/content/productImages.json`, que es lo que leen tienda y ficha. No editar ese JSON a mano.
 - Textos comunes de la ficha en `settings.json`: `productHeating`, `productStorage`, `boxBadge`.
-- `isBox` → la caja: cuenta como 1 artículo para el 20% pero nunca lo recibe. Sola paga envío.
+- `isBox` → la caja: no cuenta para "Lleva 11, paga 10" y nunca es la de regalo. Sola paga envío.
 - `soldOut` → overlay AGOTADO, bloquea compra.
 - `purchaseType` → single/subscription; el carrito no permite mezclar.
 

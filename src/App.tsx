@@ -439,7 +439,7 @@ export default function App() {
   // Precios, descuento y envío del carrito: siempre desde el motor (src/commerce/priceCart.ts),
   // el mismo que usa el servidor al crear el pago. Aquí no se hacen cuentas de dinero.
   const pricing = priceCart(cart);
-  // % que recibe el producto con el carrito actual (0 = sin descuento). La caja nunca recibe el 20%.
+  // % que recibe el producto con el carrito actual (0 = sin descuento). Solo la bienvenida es un %.
   const productDiscountPct = (product: any) => discountPercentFor(product, pricing);
   const productUnitPrice = (product: any) => applyPercent(toCents(product.price), productDiscountPct(product));
   // Precio de tarjeta y ficha: con el % del carrito actual si aplica (tachado el de lista).

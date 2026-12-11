@@ -30,7 +30,7 @@ Part 3 is where we are going: it is NOT built. Never treat Part 3 as a descripti
 * Subscriptions are sold by price per soup, never by a savings percentage (decision 28 Oct 2026).
   The site says "desde $90 por sopa" (every 2 weeks, 10 soups: $5400 / 60 soups). If an `amount*`
   changes, update that copy too. The funnel calculates each plan's price per soup in `App.tsx`.
-  The only percentage on the site is the cart's real volume discount (`cartDiscount2Percent`).
+  The site shows no discount percentages (ONDOFIRST is typed on Stripe's page).
 * All customer-facing Spanish must have correct accents (tú, más, métete, decides) and use "tú".
 * Mobile first: design and test at 390px width first, then desktop.
 * Accessibility: real <button>/<a> elements, labels on inputs, touch targets ≥ 44px, text contrast ≥ 4.5:1.
@@ -74,23 +74,23 @@ Where things live:
   Free when the cart subtotal before discounts reaches `freeShippingMinAmount` ($725, owner decision 28 Oct 2026):
   6 veggie soups, 5 meat soups, or the box + 1 soup. The box alone pays shipping (owner, confirmed 30 Oct 2026);
   its card and page say "+ envío, o gratis si agregas 1 sopa". The free-shipping zone is not checked on the server yet.
-  "Te falta poco" prompts (`cartNudge()` + `nudgeMessage()`): 1 soup from free shipping, or 1–2 items from the 20%;
+  "Te falta poco" prompts (`cartNudge()` + `nudgeMessage()`): 1 soup from free shipping, or 1–3 soups from a free soup;
   shown above the grid and in the "Agregada" toast. The cart suggests up to 5 soups not yet in it (tap = +1) while it
   has fewer than 4 different soups, until it has 5 (`cartSuggestions()` in `src/components/shop/shopList.ts`).
 * No pickup (owner decision 28 Oct 2026): Ondo does not do pickups, and the site has no pickup option.
   Orders are saved with `delivery_type: home_delivery` and `free_shipping_reason` (`minAmount` or empty).
-* Discounts: one volume tier, `cartDiscount2*` in `settings.json`: 10+ items in the cart → 20%. The server
-  creates the Stripe coupon itself (`api/_lib/catalog.ts`, id `ondo_bulk_20_<hash>`) for every individual
-  soup, never the box (shipping is never discounted: it's a shipping option). A new soup or a new % gives a
-  new coupon automatically; nothing to do by hand. `cartDiscount1` is no longer read. Items with `isBox: true`
-  count as 1 item toward the 10 but never get the 20%. ADDING A NEW SOUP: give it a `stripePriceId` (live) and
-  run `scripts/stripe-test-catalog.mjs` for test mode.
+* Discounts ("Lleva 11, paga 10", replaced the 20% on the branch claude/awesome-knuth-l2ft6y, Dec 2026, awaiting
+  Omar's approval to merge): `cartFreeSoupEvery` (11) in `settings.json`. For every 11 individual soups, the cheapest
+  soup is free (floor(soups / 11), always the cheapest ones). The box never counts toward the 11 and is never the free
+  one. Shown in pesos ("Sopa de regalo −$125"), never as a %. The server creates an amount-off Stripe coupon
+  (`api/_lib/catalog.ts`, id `ondo_free_soup_<cents>_<hash>`) that applies to individual soups only. Nudge from 8 to 10
+  soups: "Agrega X sopas más y una va por nuestra cuenta". `cartDiscount*` keys are gone.
 * Promo codes: when no volume discount applies, the cart checkout shows Stripe's promo-code field.
   The subscription checkout always shows it. ONDOFIRST exists in Stripe since 28 Oct 2026: customers type
   the promotion code `ONDOFIRST` (`promo_1UVPzV3Xzew6cmN1P0h1dkh7`); the coupon behind it is `ggW569cH`
   (10%, duration "Once", so subscription renewals are not discounted). Stripe's "first-time order only"
-  is ticked on the promotion code. It works wherever the code field shows (carts under 10 items,
-  subscriptions) and can't stack with the 20%. `welcomeCode`/`welcomePercent` in settings.json mirror it
+  is ticked on the promotion code. It works wherever the code field shows (carts without a free soup,
+  subscriptions) and can't stack with the free soup. `welcomeCode`/`welcomePercent` in settings.json mirror it
   for `priceCart()`, but the cart has no code field yet: Stripe applies ONDOFIRST on its own page. Since Phase 1.2
   shipping is a Stripe shipping option, so coupons (ONDOFIRST included) no longer discount it. The site doesn't advertise it yet. Stripe's first-order check doesn't
   catch a returning customer with a new email; stricter enforcement is Phase 4.
@@ -146,16 +146,14 @@ Rules:
 * Caja de bienvenida (5-soup box): $600 MXN + shipping (owner, 28 Oct 2026, confirmed 30 Oct: the box alone does NOT ship free).
 * Shipping: $50 MXN. Free when the subtotal before discounts is $725 or more (box + 1 soup, 6 veggie or
   5 meat soups). The shop shows "free shipping" hints when one more soup would get there.
-* 10+ items: 20% off AND free shipping. The box counts as ONE item toward the 10, never as 5.
-  The 20% applies to individual soups only, never to the box's price (it already has a discount
-  built in). Example: 9 soups + 1 box = 10 items → 20% off the 9 soups, box at full $600.
-  (20% stays for now; the owner may lower it later to offset free shipping.)
+* "Lleva 11, paga 10" (Dec 2026, replaces the 20%): for every 11 individual soups, the cheapest is free.
+  The box does not count toward the 11 and is never the free one.
 * Welcome offer (Phase 4): code ONDOFIRST, 10% off the customer's first order. Allowed on one-time orders
   and on subscriptions. Not allowed for a returning customer, e.g. someone who cancels a subscription
   and signs up again to reuse it. How "first order" is enforced is decided in the Phase 4 build.
   It applies to the box too (e.g. a first order that is just one box).
   It combines with free shipping (free shipping is not a discount).
-* Only ONE discount per order. If an order qualifies for 20% (10+ items), the 20% applies and ONDOFIRST does not.
+* Only ONE discount per order. If an order gets a free soup (11+ soups), ONDOFIRST does not apply.
 * All free shipping applies only inside the delivery zone.
 * Delivery: Mondays, three slots (9–13 h, 13–17 h, 17–21 h). Order cutoff: Sunday 23:59 (Mexico City
   time) for the next day's delivery. Enforced on the server, and the delivery date saved on every order.
@@ -167,7 +165,7 @@ Decisions already made:
   Session line items), calculated on the server from products.json, never from prices sent by the
   browser. Each line points at the soup's existing Stripe Product (`price_data.product`), so sales keep
   rolling up per soup in Stripe's reports. Test mode uses its own copy of the catalog, with the IDs
-  chosen by an environment variable. Coupons (e.g. the 20% volume coupon) also need test-mode copies.
+  chosen by an environment variable. Coupons (e.g. the free-soup coupon) are created by the server in each mode.
   Subscriptions keep their Price IDs until Phase 5.
 * Business rules live in the existing `settings.json`, `products.json` and `deliveryZones.json`.
   Do not create a new config file.

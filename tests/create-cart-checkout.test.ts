@@ -145,23 +145,38 @@ describe('api/create-cart-checkout', () => {
     expect(shippingAmount()).toBe(0);
   });
 
-  it('10 sopas: el servidor crea el cupón del 20% (solo sopas, sin la caja) y lo aplica', async () => {
+  it('10 sopas: sin sopa de regalo, se puede escribir un código', async () => {
     await call({ items: [{ id: VEG, quantity: 10 }] });
+    expect(couponsCreate).not.toHaveBeenCalled();
+    expect(params().allow_promotion_codes).toBe(true);
+  });
+
+  it('11 sopas: el servidor crea el cupón de la sopa de regalo (en pesos, solo sopas) y lo aplica', async () => {
+    await call({ items: [{ id: VEG, quantity: 11 }] });
     const p = params();
     const coupon = couponsCreate.mock.calls[0][0];
-    expect(coupon).toMatchObject({ percent_off: 20, duration: 'once' });
-    expect(coupon.id).toMatch(/^ondo_bulk_20_[0-9a-f]{10}$/);
+    expect(coupon).toMatchObject({ amount_off: 12500, currency: 'mxn', duration: 'once', name: 'Sopa de regalo' });
+    expect(coupon.percent_off).toBeUndefined();
+    expect(coupon.id).toMatch(/^ondo_free_soup_12500_[0-9a-f]{10}$/);
     const box = products.find(x => x._id === BOX);
     const soups = products.filter(x => !x.isBox && !x.onlySubscriptions);
     expect(coupon.applies_to.products).toHaveLength(new Set(soups.map(x => x.stripePriceId)).size);
     expect(coupon.applies_to.products).not.toContain(`prod_${box.stripePriceId}`);
     expect(p.discounts).toEqual([{ coupon: coupon.id }]);
     expect(p.allow_promotion_codes).toBeUndefined();
-    expect(p.metadata.discount_type).toBe('bulk');
+    expect(p.metadata.discount_type).toBe('free_soup');
   });
 
-  it('el cupón del 20% ya existe: no se vuelve a crear; mismo catálogo = mismo ID', async () => {
-    await call({ items: [{ id: VEG, quantity: 10 }] });
+  it('caja + 11 sopas: el regalo es una sopa; la caja no cuenta para las 11', async () => {
+    await call({ items: [{ id: BOX, quantity: 1 }, { id: VEG, quantity: 10 }] });
+    expect(couponsCreate).not.toHaveBeenCalled();
+    create.mockClear();
+    await call({ items: [{ id: BOX, quantity: 1 }, { id: VEG, quantity: 11 }] });
+    expect(couponsCreate.mock.calls[0][0]).toMatchObject({ amount_off: 12500 });
+  });
+
+  it('el cupón ya existe: no se vuelve a crear; mismo importe y catálogo = mismo ID', async () => {
+    await call({ items: [{ id: VEG, quantity: 11 }] });
     const firstId = couponsCreate.mock.calls[0][0].id;
     resetCatalogCache();
     couponsRetrieve.mockResolvedValue({ id: firstId });

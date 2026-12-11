@@ -4,14 +4,14 @@ import productsContent from '../src/content/products.json' with { type: 'json' }
 import { priceCart } from '../src/commerce/priceCart.js';
 import { COMMERCE } from '../src/commerce/config.js';
 import { deliveryLabel, findSlot, isPostalInZone, nextDeliveryDate } from '../src/commerce/delivery.js';
-import { PREVIEW_LIVE_KEY_ERROR, bulkCouponId, isLiveKeyOnPreview, stripeProductId } from './_lib/catalog.js';
+import { PREVIEW_LIVE_KEY_ERROR, freeSoupCouponId, isLiveKeyOnPreview, stripeProductId } from './_lib/catalog.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2024-06-20' as any,
 });
 
 const productsById = new Map(productsContent.map(p => [p._id, p]));
-// Sopas que entran en el cupón del 20%: todas las individuales que se venden en el carrito.
+// Sopas que entran en el cupón de la sopa de regalo: todas las individuales que se venden en el carrito.
 const soupsForCoupon = productsContent.filter(p => !(p as any).isBox && !p.onlySubscriptions);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -73,7 +73,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     delivery_date: date,
     delivery_slot: slot.id,
     delivery_postal: postal,
-    discount_type: pricing.discountType || '',
+    discount_type: pricing.discountType === 'freeSoup' ? 'free_soup' : pricing.discountType || '',
     free_shipping_reason: pricing.freeShippingReason || '',
   };
 
@@ -112,12 +112,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       payment_intent_data: { metadata },
     };
 
-    if (pricing.discountType === 'bulk') {
-      // 20% por volumen: cupón creado por el servidor, solo para las sopas individuales.
-      // Stripe no permite `discounts` + `allow_promotion_codes` en la misma sesión.
-      sessionParams.discounts = [{ coupon: await bulkCouponId(stripe, soupsForCoupon, pricing.discountPercent) }];
+    if (pricing.discountType === 'freeSoup') {
+      // "Lleva 11, paga 10": cupón en pesos creado por el servidor, solo para las sopas individuales.
+      // Stripe no permite `discounts` + `allow_promotion_codes` en la misma sesión: con sopa de regalo
+      // no hay ONDOFIRST (no se suman).
+      sessionParams.discounts = [{ coupon: await freeSoupCouponId(stripe, soupsForCoupon, pricing.discountAmount, pricing.freeSoups) }];
     } else {
-      // Sin 20%: el cliente puede escribir ONDOFIRST en Stripe (Stripe revisa que sea su primer pedido).
+      // Sin sopa de regalo: el cliente puede escribir ONDOFIRST en Stripe (Stripe revisa que sea su primer pedido).
       // Se quita en la Fase 4, cuando el 10% de bienvenida lo aplique el servidor.
       sessionParams.allow_promotion_codes = true;
     }

@@ -1,4 +1,4 @@
-// Catálogo de Stripe para el carrito: a qué Product de Stripe apunta cada sopa y el cupón del 20%.
+// Catálogo de Stripe para el carrito: a qué Product de Stripe apunta cada sopa y el cupón de la sopa de regalo.
 // Vercel no publica los archivos de api/ que empiezan con "_": esto no es una ruta.
 import { createHash } from 'node:crypto';
 import type Stripe from 'stripe';
@@ -60,15 +60,17 @@ export async function ensureCoupon(stripe: Stripe, id: string, params: Stripe.Co
   return id;
 }
 
-// 20% por volumen: aplica a todas las sopas individuales y nunca a la caja ni al envío
-// (los cupones no tocan las opciones de envío). Al añadir una sopa nueva, el cupón se rehace solo.
-export async function bulkCouponId(stripe: Stripe, soups: CatalogProduct[], percent: number): Promise<string> {
+// "Lleva 11, paga 10": cupón en pesos por el precio de la(s) sopa(s) de regalo (lo calcula priceCart).
+// Solo aplica a las sopas individuales: nunca a la caja ni al envío (los cupones no tocan las
+// opciones de envío). Mismo importe y catálogo = mismo cupón; una sopa nueva lo rehace solo.
+export async function freeSoupCouponId(stripe: Stripe, soups: CatalogProduct[], amountCents: number, freeSoups: number): Promise<string> {
   const productIds = [...new Set(await Promise.all(soups.filter(p => !p.isBox).map(p => stripeProductId(stripe, p))))].sort();
-  const hash = createHash('sha256').update(`${percent}|${productIds.join(',')}`).digest('hex').slice(0, 10);
-  return ensureCoupon(stripe, `ondo_bulk_${percent}_${hash}`, {
-    percent_off: percent,
+  const hash = createHash('sha256').update(`${amountCents}|${freeSoups}|${productIds.join(',')}`).digest('hex').slice(0, 10);
+  return ensureCoupon(stripe, `ondo_free_soup_${amountCents}_${hash}`, {
+    amount_off: amountCents,
+    currency: 'mxn',
     duration: 'once',
-    name: `${percent}% desde 10 sopas`,
+    name: freeSoups === 1 ? 'Sopa de regalo' : `${freeSoups} sopas de regalo`,
     applies_to: { products: productIds },
   });
 }

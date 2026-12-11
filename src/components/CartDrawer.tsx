@@ -5,7 +5,7 @@ import { Check, Minus, Plus, X } from 'lucide-react';
 import type { CartPricing } from '../commerce/priceCart';
 import { COMMERCE } from '../commerce/config';
 import { whatsappLink } from '../commerce/whatsapp';
-import { blockerMessage, cartTitle, checkoutBlocker, formatMXN, progressMessage } from '../commerce/cartCopy';
+import { blockerMessage, cartTitle, checkoutBlocker, formatMXN, freeSoupLabel, progressMessage } from '../commerce/cartCopy';
 import { formatDeliveryDate, isPostalInZone, isValidPostal, nextDeliveryDate, normalizePostal } from '../commerce/delivery';
 import { productToItem, pushEcommerce } from '../analytics';
 import { SoupImage, imagesFor } from './shop/media';
@@ -115,15 +115,15 @@ export default function CartDrawer({ isOpen, onClose, onBrowse, cart, pricing, l
     if (slot && !postalValid) document.getElementById('cart-postal')?.focus({ preventScroll: true });
   }
 
-  // Barra en dos tramos: hasta el envío gratis cuenta pesos; después cuenta artículos hacia el 20%.
-  const bulkOn = COMMERCE.bulkDiscountPercent > 0;
+  // Barra en dos tramos: hasta el envío gratis cuenta pesos; después cuenta sopas hacia la de regalo.
+  const every = COMMERCE.freeSoupEvery;
   const towardShipping = !pricing.freeShippingReason;
   const barFill = towardShipping
     ? Math.min(pricing.subtotal / COMMERCE.freeShippingMinAmount, 1) * 100
-    : bulkOn ? Math.min(pricing.itemCount / COMMERCE.bulkDiscountMinItems, 1) * 100 : 100;
+    : every ? Math.min(pricing.soupCount / every, 1) * 100 : 100;
   const barGoal = towardShipping
     ? `${formatMXN(COMMERCE.freeShippingMinAmount)} · ${es ? 'envío gratis' : 'free shipping'}`
-    : bulkOn ? `${COMMERCE.bulkDiscountMinItems} ${es ? 'sopas' : 'soups'} · ${COMMERCE.bulkDiscountPercent}% ${es ? 'menos' : 'off'}` : '';
+    : every ? (es ? `Lleva ${every}, paga ${every - 1}` : `Buy ${every}, pay for ${every - 1}`) : '';
   const dateText = formatDeliveryDate(deliveryDate, lang);
 
   // "Agrega otra sopa": regla en shopList.ts (cartSuggestions)
@@ -158,7 +158,7 @@ export default function CartDrawer({ isOpen, onClose, onBrowse, cart, pricing, l
           </div>
         ) : (
           <>
-            {/* Barra: envío gratis por monto, luego 20% por artículos */}
+            {/* Barra: envío gratis por monto, luego "Lleva 11, paga 10" */}
             <div className="px-4 pb-4 border-b border-brand-ink/10">
               <p className="font-body font-semibold text-[15px] mb-2" aria-live="polite">{progressMessage(pricing, lang)}</p>
               <div className="h-2.5 rounded-full bg-brand-cream">
@@ -193,6 +193,11 @@ export default function CartDrawer({ isOpen, onClose, onBrowse, cart, pricing, l
                             <span className="block font-body text-[12px] text-brand-ink/60 line-through">{formatMXN(line.lineSubtotal)}</span>
                           ) : null}
                           <span className="font-title font-bold text-[16px]">{formatMXN(line?.lineTotal ?? 0)}</span>
+                          {pricing.discountType === 'freeSoup' && line?.lineDiscount ? (
+                            <span className="block font-body font-semibold text-[12px] text-brand-mid">
+                              {es ? `${line.lineDiscount / line.unitPrice} de regalo` : `${line.lineDiscount / line.unitPrice} free`}
+                            </span>
+                          ) : null}
                         </div>
                       </div>
                       {tagline && <p className="font-body text-[14px] text-brand-ink/75 truncate">{tagline}</p>}
@@ -324,7 +329,9 @@ export default function CartDrawer({ isOpen, onClose, onBrowse, cart, pricing, l
                 <div className="flex justify-between py-0.5"><dt>Subtotal</dt><dd>{formatMXN(pricing.subtotal)}</dd></div>
                 {pricing.discountAmount > 0 && (
                   <div className="flex justify-between py-0.5 text-brand-mid font-semibold">
-                    <dt>{es ? `Descuento ${pricing.discountPercent}%` : `${pricing.discountPercent}% discount`}</dt>
+                    <dt>{pricing.discountType === 'freeSoup'
+                      ? (es ? freeSoupLabel(pricing.freeSoups).replace(/^1 sopa/, 'Sopa') : freeSoupLabel(pricing.freeSoups, 'en').replace(/^1 free/, 'Free'))
+                      : (es ? `Descuento ${pricing.discountPercent}%` : `${pricing.discountPercent}% discount`)}</dt>
                     <dd>−{formatMXN(pricing.discountAmount)}</dd>
                   </div>
                 )}

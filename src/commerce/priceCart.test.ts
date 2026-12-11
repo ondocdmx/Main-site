@@ -13,8 +13,7 @@ describe('config (settings.json)', () => {
     expect(COMMERCE.shippingFee).toBe(5000);
     expect(COMMERCE.freeShippingMinAmount).toBe(72500);
     expect(COMMERCE.cheapestSoupPrice).toBe(12500);
-    expect(COMMERCE.bulkDiscountMinItems).toBe(10);
-    expect(COMMERCE.bulkDiscountPercent).toBe(20);
+    expect(COMMERCE.freeSoupEvery).toBe(11);
     expect(COMMERCE.welcomeCode).toBe('ONDOFIRST');
     expect(COMMERCE.welcomePercent).toBe(10);
   });
@@ -24,12 +23,12 @@ describe('priceCart: envío gratis desde $725 (antes de descuentos)', () => {
   it('carrito vacío: todo en cero, sin envío', () => {
     expect(priceCart([])).toMatchObject({
       soupCount: 0, subtotal: 0, discountType: null, discountAmount: 0, shipping: 0, total: 0,
-      freeShippingReason: null, amountToFreeShipping: 72500, soupsToBulkDiscount: 10,
+      freeShippingReason: null, amountToFreeShipping: 72500, freeSoups: 0, soupsToFreeSoup: 11,
     });
   });
 
   it('1 sopa: paga envío', () => {
-    expect(priceCart([soups(1)])).toMatchObject({ subtotal: 12500, shipping: 5000, total: 17500, amountToFreeShipping: 60000, soupsToBulkDiscount: 9 });
+    expect(priceCart([soups(1)])).toMatchObject({ subtotal: 12500, shipping: 5000, total: 17500, amountToFreeShipping: 60000, soupsToFreeSoup: 10 });
   });
 
   it('5 vegetarianas ($625): paga envío, faltan $100', () => {
@@ -41,7 +40,7 @@ describe('priceCart: envío gratis desde $725 (antes de descuentos)', () => {
   });
 
   it('7 sopas: envío gratis', () => {
-    expect(priceCart([soups(7)])).toMatchObject({ subtotal: 87500, discountType: null, shipping: 0, total: 87500, soupsToBulkDiscount: 3 });
+    expect(priceCart([soups(7)])).toMatchObject({ subtotal: 87500, discountType: null, shipping: 0, total: 87500, soupsToFreeSoup: 4 });
   });
 
   it('carne: 4 ($600) paga envío, 5 ($750) no', () => {
@@ -54,16 +53,33 @@ describe('priceCart: envío gratis desde $725 (antes de descuentos)', () => {
     expect(priceCart([soups(3, meat), soups(2)])).toMatchObject({ subtotal: 70000, shipping: 5000, amountToFreeShipping: 2500 });
   });
 
-  it('9 sopas: envío gratis, sin 20%', () => {
-    expect(priceCart([soups(5), soups(4, meat)])).toMatchObject({ subtotal: 122500, discountType: null, shipping: 0, total: 122500, soupsToBulkDiscount: 1 });
+  it('10 sopas: envío gratis, aún sin sopa de regalo', () => {
+    expect(priceCart([soups(5), soups(5, meat)])).toMatchObject({ subtotal: 137500, discountType: null, discountAmount: 0, shipping: 0, total: 137500, soupsToFreeSoup: 1 });
   });
 
-  it('10 sopas: 20% y envío gratis', () => {
-    expect(priceCart([soups(10)])).toMatchObject({ subtotal: 125000, discountType: 'bulk', discountPercent: 20, discountAmount: 25000, shipping: 0, total: 100000 });
+  it('11 vegetarianas: lleva 11, paga 10', () => {
+    expect(priceCart([soups(11)])).toMatchObject({
+      subtotal: 137500, discountType: 'freeSoup', discountPercent: 0, freeSoups: 1, discountAmount: 12500, shipping: 0, total: 125000, soupsToFreeSoup: 11,
+    });
   });
 
-  it('12 sopas mixtas: 20% sobre todas', () => {
-    expect(priceCart([soups(6), soups(6, meat)])).toMatchObject({ subtotal: 165000, discountType: 'bulk', discountAmount: 33000, shipping: 0, total: 132000 });
+  it('11 mixtas: la de regalo es la más barata, aunque vaya después en el carrito', () => {
+    const r = priceCart([soups(10, meat), soups(1)]);
+    expect(r).toMatchObject({ subtotal: 162500, freeSoups: 1, discountAmount: 12500, total: 150000 });
+    expect(r.lines.find(l => l.productId === 'meat')).toMatchObject({ lineDiscount: 0 });
+    expect(r.lines.find(l => l.productId === 'veg')).toMatchObject({ lineDiscount: 12500, lineTotal: 0 });
+  });
+
+  it('11 de carne: regala una de $150', () => {
+    expect(priceCart([soups(11, meat)])).toMatchObject({ freeSoups: 1, discountAmount: 15000, total: 150000 });
+  });
+
+  it('21 sopas: 1 de regalo; 22: 2 de regalo (las 2 más baratas)', () => {
+    expect(priceCart([soups(21)])).toMatchObject({ freeSoups: 1, discountAmount: 12500, soupsToFreeSoup: 1 });
+    const r = priceCart([soups(20, meat), soups(1)]);
+    expect(r).toMatchObject({ freeSoups: 1 });
+    const r2 = priceCart([soups(21, meat), soups(1)]);
+    expect(r2).toMatchObject({ freeSoups: 2, discountAmount: 27500 }); // 1 vegetariana + 1 de carne
   });
 
   it('caja sola ($600): paga envío, faltan $125', () => {
@@ -78,15 +94,15 @@ describe('priceCart: envío gratis desde $725 (antes de descuentos)', () => {
     expect(priceCart([boxes(), soups(2)])).toMatchObject({ itemCount: 3, subtotal: 85000, shipping: 0, total: 85000 });
   });
 
-  it('caja + 5 sopas: la caja cuenta como 1 → 6 artículos, sin 20%', () => {
-    expect(priceCart([boxes(), soups(5)])).toMatchObject({ itemCount: 6, subtotal: 122500, discountType: null, shipping: 0, soupsToBulkDiscount: 4 });
+  it('caja + 10 sopas: la caja no cuenta para las 11, sin regalo', () => {
+    expect(priceCart([boxes(), soups(10)])).toMatchObject({ itemCount: 11, soupCount: 10, discountType: null, discountAmount: 0, soupsToFreeSoup: 1 });
   });
 
-  it('caja + 9 sopas: 20% solo a las sopas, caja a $600', () => {
-    const r = priceCart([boxes(), soups(9)]);
-    expect(r.discountType).toBe('bulk');
+  it('caja + 11 sopas: la de regalo es una sopa, nunca la caja', () => {
+    const r = priceCart([boxes(), soups(11)]);
+    expect(r.discountType).toBe('freeSoup');
     expect(r.lines.find(l => l.productId === 'box')).toMatchObject({ lineDiscount: 0, lineTotal: 60000 });
-    expect(r).toMatchObject({ subtotal: 172500, discountAmount: 22500, shipping: 0, total: 150000 });
+    expect(r).toMatchObject({ subtotal: 197500, discountAmount: 12500, shipping: 0, total: 185000 });
   });
 });
 
@@ -101,8 +117,12 @@ describe('priceCart: ONDOFIRST (10%)', () => {
     expect(priceCart([soups(6)], { welcomeCode: 'ONDOFIRST' })).toMatchObject({ subtotal: 75000, discountAmount: 7500, shipping: 0, total: 67500 });
   });
 
-  it('10 sopas: gana el 20%, no se suman', () => {
-    expect(priceCart([soups(10)], { welcomeCode: 'ONDOFIRST' })).toMatchObject({ discountType: 'bulk', discountPercent: 20, discountAmount: 25000, total: 100000 });
+  it('10 sopas: aún aplica el 10%', () => {
+    expect(priceCart([soups(10)], { welcomeCode: 'ONDOFIRST' })).toMatchObject({ discountType: 'welcome', discountAmount: 12500, total: 112500 });
+  });
+
+  it('11 sopas: gana la sopa de regalo, no se suman', () => {
+    expect(priceCart([soups(11)], { welcomeCode: 'ONDOFIRST' })).toMatchObject({ discountType: 'freeSoup', discountPercent: 0, discountAmount: 12500, total: 125000 });
   });
 
   it('caja sola: 10% a la caja, envío se cobra', () => {
@@ -130,10 +150,16 @@ describe('cartNudge (aviso en la tienda: a 1 sopa del envío gratis)', () => {
     expect(cartNudge(priceCart([soups(4, meat)]))).toEqual({ type: 'freeShipping', count: 1 }); // faltan $125
     expect(cartNudge(priceCart([boxes()]))).toEqual({ type: 'freeShipping', count: 1 }); // caja sola
   });
-  it('con envío gratis: sin aviso hasta que faltan 2 para el 20%', () => {
+  it('con envío gratis: avisa de la sopa de regalo de 8 a 10 sopas', () => {
     expect(cartNudge(priceCart([soups(6)]))).toBeNull();
     expect(cartNudge(priceCart([soups(7)]))).toBeNull();
-    expect(cartNudge(priceCart([soups(8)]))).toEqual({ type: 'bulk', count: 2 });
-    expect(cartNudge(priceCart([soups(9)]))).toEqual({ type: 'bulk', count: 1 });
+    expect(cartNudge(priceCart([soups(8)]))).toEqual({ type: 'freeSoup', count: 3 });
+    expect(cartNudge(priceCart([soups(9)]))).toEqual({ type: 'freeSoup', count: 2 });
+    expect(cartNudge(priceCart([soups(10)]))).toEqual({ type: 'freeSoup', count: 1 });
+    expect(cartNudge(priceCart([soups(11)]))).toBeNull();
+    expect(cartNudge(priceCart([soups(19)]))).toEqual({ type: 'freeSoup', count: 3 });
+  });
+  it('la caja no cuenta: caja + 8 sopas avisa de 3', () => {
+    expect(cartNudge(priceCart([boxes(), soups(8)]))).toEqual({ type: 'freeSoup', count: 3 });
   });
 });

@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Preguntas frecuentes de la home, en el orden en que se muestran. Para añadir una, copia un bloque {pregunta, respuesta} con es y en. Lo que va entre llaves se llena solo desde settings.json: {entrega} próxima fecha de entrega, {dias} días de reparto, {franjas} horarios, {corteDia} y {corteHora} corte de pedidos, {envio} costo de envío, {envioGratis} mínimo para envío gratis, {minVolumen} y {descuento} descuento por volumen. Si falta un dato, escríbelo entre corchetes, ej. [DATO], y se verá así en la web hasta que lo cambies. Las colonias salen de los códigos postales de deliveryZones.json (SEPOMEX): si cambias los códigos, actualiza también esta lista.",
+  "_ayuda": "Preguntas frecuentes de la home, en el orden en que se muestran. Para añadir una, copia un bloque {pregunta, respuesta} con es y en. Lo que va entre llaves se llena solo desde settings.json: {entrega} próxima fecha de entrega, {dias} días de reparto, {franjas} horarios, {corteDia} y {corteHora} corte de pedidos, {envio} costo de envío, {envioGratis} mínimo para envío gratis, {llevas} y {pagas} el \"Lleva 11, paga 10\". Si falta un dato, escríbelo entre corchetes, ej. [DATO], y se verá así en la web hasta que lo cambies. Las colonias salen de los códigos postales de deliveryZones.json (SEPOMEX): si cambias los códigos, actualiza también esta lista.",
   "preguntas": [
     {
       "id": "zonas",
@@ -21,8 +21,8 @@
       "id": "envio",
       "pregunta": { "es": "¿Cuánto cuesta el envío?", "en": "How much is shipping?" },
       "respuesta": {
-        "es": "El envío cuesta {envio}. Es gratis si tu pedido suma {envioGratis} o más (por ejemplo, la Caja de bienvenida y 1 sopa). Desde {minVolumen} sopas, además, tienes {descuento}% de descuento automático.",
-        "en": "Shipping is {envio}. It's free when your order adds up to {envioGratis} or more (for example, the Welcome box plus 1 soup). From {minVolumen} soups you also get {descuento}% off automatically."
+        "es": "El envío cuesta {envio}. Es gratis si tu pedido suma {envioGratis} o más (por ejemplo, la Caja de bienvenida y 1 sopa). Y si llevas {llevas} sopas, pagas {pagas}: la más barata va de regalo.",
+        "en": "Shipping is {envio}. It's free when your order adds up to {envioGratis} or more (for example, the Welcome box plus 1 soup). And buy {llevas} soups, pay for {pagas}: the cheapest one is on us."
       }
     },
     {

@@ -1,5 +1,5 @@
 // Datos que la copy de la home (settings.json, faq.json) toma de la configuración, para que nunca se desfase:
-// {entrega}, {dias}, {franjas}, {corteDia}, {corteHora}, {envio}, {envioGratis}, {minVolumen}, {descuento}, {porSopa}.
+// {entrega}, {dias}, {franjas}, {corteDia}, {corteHora}, {envio}, {envioGratis}, {llevas}, {pagas}, {porSopa}.
 // Puro, para poder probarlo (homeCopy.test.ts).
 import { COMMERCE, toCents, type CommerceConfig } from '../../commerce/config';
 import { cutoffFor, deliveryWeekdays, formatDeliveryDate } from '../../commerce/delivery';
@@ -28,8 +28,8 @@ export function homeTokens(deliveryIso: string, lang: Lang, settings: Record<str
     corteHora: time,
     envio: formatMXN(config.shippingFee),
     envioGratis: formatMXN(config.freeShippingMinAmount),
-    minVolumen: String(config.bulkDiscountMinItems),
-    descuento: String(config.bulkDiscountPercent),
+    llevas: String(config.freeSoupEvery),
+    pagas: String(config.freeSoupEvery - 1),
     porSopa: perSoup ? formatMXN(toCents(perSoup)) : '[PRECIO]',
   };
 }

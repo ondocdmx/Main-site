@@ -28,33 +28,36 @@ export function cartTitle(p: Pick<CartPricing, 'soupCount' | 'itemCount'>, lang:
   return `${lang === 'es' ? 'Tu carrito' : 'Your cart'} · ${cartCountLabel(p, lang)}`;
 }
 
-// Mensaje sobre la barra de progreso: primero el envío gratis (por monto), luego el 20% (por artículos).
+// "1 sopa de regalo" / "2 sopas de regalo" (carrito y totales)
+export function freeSoupLabel(n: number, lang: Lang = 'es'): string {
+  return lang === 'es' ? `${plural(n, 'sopa', 'sopas')} de regalo` : `${plural(n, 'free soup', 'free soups')}`;
+}
+
+// Mensaje sobre la barra de progreso: primero el envío gratis (por monto), luego "Lleva 11, paga 10".
 export function progressMessage(p: CartPricing, lang: Lang = 'es'): string {
-  const pct = COMMERCE.bulkDiscountPercent;
-  const bulkDone = pct > 0 && p.discountType === 'bulk';
-  const toBulk = pct > 0 && !bulkDone ? p.soupsToBulkDiscount : 0;
+  const on = COMMERCE.freeSoupEvery > 0;
   if (!p.freeShippingReason) {
     const oneSoup = p.itemCount > 0 && p.amountToFreeShipping <= COMMERCE.cheapestSoupPrice;
     if (lang === 'en') return oneSoup ? 'Add 1 more soup for free shipping' : `${formatMXN(p.amountToFreeShipping)} to go for free shipping`;
     return oneSoup ? 'Agrega 1 sopa más y tu envío es gratis' : `Te faltan ${formatMXN(p.amountToFreeShipping)} para envío gratis`;
   }
-  if (lang === 'en') {
-    if (bulkDone) return `You have free shipping and ${pct}% off`;
-    return toBulk ? `You have free shipping. ${toBulk} more for ${pct}% off` : 'You have free shipping';
+  if (p.freeSoups > 0) {
+    return lang === 'es' ? `Tienes envío gratis y ${freeSoupLabel(p.freeSoups)}` : `You have free shipping and ${freeSoupLabel(p.freeSoups, 'en')}`;
   }
-  if (bulkDone) return `Tienes envío gratis y ${pct}% menos`;
-  if (!toBulk) return 'Ya tienes envío gratis';
-  return `Ya tienes envío gratis. ${toBulk === 1 ? 'Te falta 1' : `Te faltan ${toBulk}`} para ${pct}% menos`;
+  const toFree = on ? p.soupsToFreeSoup : 0;
+  if (lang === 'en') return toFree ? `You have free shipping. ${toFree} more and one soup is on us` : 'You have free shipping';
+  if (!toFree) return 'Ya tienes envío gratis';
+  return `Ya tienes envío gratis. ${toFree === 1 ? 'Te falta 1' : `Te faltan ${toFree}`} para una sopa de regalo`;
 }
 
-// Aviso "te falta poco" (tienda y aviso al agregar): "¡Agrega 1 sopa más y tu envío es gratis!"
+// Aviso "te falta poco" (tienda y aviso al agregar): "Agrega 1 sopa más y tu envío es gratis"
 export function nudgeMessage(nudge: CartNudge, lang: Lang = 'es'): string {
   if (!nudge) return '';
-  if (nudge.type === 'freeShipping') return lang === 'es' ? '¡Agrega 1 sopa más y tu envío es gratis!' : 'Add 1 more soup for free shipping!';
-  const pct = COMMERCE.bulkDiscountPercent;
+  if (nudge.type === 'freeShipping') return lang === 'es' ? 'Agrega 1 sopa más y tu envío es gratis' : 'Add 1 more soup for free shipping';
+  const n = nudge.count;
   return lang === 'es'
-    ? `¡Agrega ${nudge.count} más y tienes ${pct}% de descuento!`
-    : `Add ${nudge.count} more for ${pct}% off!`;
+    ? `Agrega ${n === 1 ? '1 sopa más' : `${n} sopas más`} y una va por nuestra cuenta`
+    : `Add ${n === 1 ? '1 more soup' : `${n} more soups`} and one's on us`;
 }
 
 // Línea bajo el precio de la caja: "+ envío, o gratis si agregas 1 sopa". Vacío si la caja sola ya llega.
@@ -109,12 +112,12 @@ export function announcementText(iso: string, lang: Lang = 'es'): string {
   return `${deliveryPromise(iso, lang, true)} · ${lang === 'es' ? `Envío gratis desde ${ship}` : `Free shipping from ${ship}`}`;
 }
 
-// Ficha de producto: "Envío gratis desde $725 · 20% menos desde 10 sopas" (de settings.json)
+// Ficha de producto: "Envío gratis desde $725 · Lleva 11, paga 10" (de settings.json)
 export function offerLine(lang: Lang = 'es'): string {
   const ship = formatMXN(COMMERCE.freeShippingMinAmount);
-  const { bulkDiscountPercent: pct, bulkDiscountMinItems: min } = COMMERCE;
+  const every = COMMERCE.freeSoupEvery;
   const es = lang === 'es';
   const parts = [es ? `Envío gratis desde ${ship}` : `Free shipping from ${ship}`];
-  if (pct) parts.push(es ? `${pct}% menos desde ${min} sopas` : `${pct}% off from ${min} soups`);
+  if (every) parts.push(es ? `Lleva ${every}, paga ${every - 1}` : `Buy ${every}, pay for ${every - 1}`);
   return parts.join(' · ');
 }

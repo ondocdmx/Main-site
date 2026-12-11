@@ -14,7 +14,8 @@ export interface CartItem {
   quantity: number;
 }
 
-export type DiscountType = 'bulk' | 'welcome' | null;
+// freeSoup = "Lleva 11, paga 10"; welcome = ONDOFIRST (10%). Nunca los dos.
+export type DiscountType = 'freeSoup' | 'welcome' | null;
 export type FreeShippingReason = 'minAmount' | null;
 
 export interface PricedLine {
@@ -28,7 +29,7 @@ export interface PricedLine {
 
 export interface CartPricing {
   soupCount: number; // sopas individuales (sin cajas)
-  itemCount: number; // artículos para el 20%: cada caja cuenta como 1
+  itemCount: number; // sopas + cajas (cada caja cuenta como 1)
   lines: PricedLine[];
   subtotal: number;
   discountType: DiscountType;
@@ -38,14 +39,14 @@ export interface CartPricing {
   total: number;
   freeShippingReason: FreeShippingReason;
   amountToFreeShipping: number; // centavos que faltan (subtotal antes de descuentos)
-  soupsToBulkDiscount: number;
+  freeSoups: number; // sopas de regalo en este carrito ("Lleva 11, paga 10")
+  soupsToFreeSoup: number; // sopas individuales que faltan para la siguiente sopa de regalo (0 = apagado)
 }
 
-// Porcentaje que recibe un producto según el descuento del pedido.
-// El 20% por volumen nunca aplica a la caja (ya trae su descuento); la bienvenida sí.
-export function discountPercentFor(product: PricedProduct, pricing: Pick<CartPricing, 'discountType' | 'discountPercent'>): number {
-  if (pricing.discountType === 'bulk' && product.isBox) return 0;
-  return pricing.discountType ? pricing.discountPercent : 0;
+// Porcentaje que recibe un producto según el descuento del pedido: solo la bienvenida es un %
+// (aplica a todo, la caja incluida). La sopa de regalo no es un %: va en pesos, en su línea.
+export function discountPercentFor(_product: PricedProduct, pricing: Pick<CartPricing, 'discountType' | 'discountPercent'>): number {
+  return pricing.discountType === 'welcome' ? pricing.discountPercent : 0;
 }
 
 export function applyPercent(amount: number, percent: number): number {
@@ -68,18 +69,31 @@ export function priceCart(
   const boxCount = filled.reduce((n, i) => n + (i.product.isBox ? i.quantity : 0), 0);
   const itemCount = soupCount + boxCount;
 
-  // Un solo descuento por pedido: el 20% por volumen gana a la bienvenida.
-  const bulkOn = config.bulkDiscountPercent > 0;
-  const bulkApplies = bulkOn && itemCount >= config.bulkDiscountMinItems && soupCount > 0;
+  // "Lleva 11, paga 10": por cada 11 sopas individuales, la más barata va gratis (floor(sopas / 11)).
+  // La caja no cuenta para las 11 y nunca es la de regalo.
+  const every = config.freeSoupEvery;
+  const freeSoups = every > 0 ? Math.floor(soupCount / every) : 0;
+  // Un solo descuento por pedido: la sopa de regalo gana a la bienvenida.
   const code = (options.welcomeCode || '').trim().toUpperCase();
-  const welcomeApplies = !bulkApplies && itemCount > 0 && code !== '' && code === config.welcomeCode.toUpperCase();
-  const discountType: DiscountType = bulkApplies ? 'bulk' : welcomeApplies ? 'welcome' : null;
-  const discountPercent = bulkApplies ? config.bulkDiscountPercent : welcomeApplies ? config.welcomePercent : 0;
+  const welcomeApplies = freeSoups === 0 && itemCount > 0 && code !== '' && code === config.welcomeCode.toUpperCase();
+  const discountType: DiscountType = freeSoups > 0 ? 'freeSoup' : welcomeApplies ? 'welcome' : null;
+  const discountPercent = welcomeApplies ? config.welcomePercent : 0;
+
+  // Sopas de regalo: a las líneas más baratas primero (a igual precio, en el orden del carrito).
+  const freeUnits = new Map<string, number>();
+  let left = freeSoups;
+  for (const { product, quantity } of filled.filter(i => !i.product.isBox).sort((a, b) => a.product.price - b.product.price)) {
+    if (left === 0) break;
+    const n = Math.min(left, quantity);
+    freeUnits.set(product._id, (freeUnits.get(product._id) || 0) + n);
+    left -= n;
+  }
 
   const lines: PricedLine[] = filled.map(({ product, quantity }) => {
     const unitPrice = toCents(product.price);
     const lineSubtotal = unitPrice * quantity;
-    const lineTotal = applyPercent(lineSubtotal, discountPercentFor(product, { discountType, discountPercent }));
+    const afterFree = lineSubtotal - unitPrice * (freeUnits.get(product._id) || 0);
+    const lineTotal = applyPercent(afterFree, discountPercentFor(product, { discountType, discountPercent }));
     return { productId: product._id, quantity, unitPrice, lineSubtotal, lineDiscount: lineSubtotal - lineTotal, lineTotal };
   });
 
@@ -102,19 +116,20 @@ export function priceCart(
     total: subtotal - discountAmount + shipping,
     freeShippingReason,
     amountToFreeShipping: Math.max(0, config.freeShippingMinAmount - subtotal),
-    soupsToBulkDiscount: bulkOn ? Math.max(0, config.bulkDiscountMinItems - itemCount) : 0,
+    freeSoups,
+    soupsToFreeSoup: every > 0 ? every - (soupCount % every) : 0,
   };
 }
 
-export type CartNudge = { type: 'freeShipping' | 'bulk'; count: number } | null;
+export type CartNudge = { type: 'freeShipping' | 'freeSoup'; count: number } | null;
 
 // Aviso en la tienda cuando falta poco para un beneficio: envío gratis cuando cualquier sopa
-// cierra la diferencia (1 sopa de distancia); el 20% cuando faltan 1 o 2 artículos.
+// cierra la diferencia (1 sopa de distancia); la sopa de regalo desde 8 sopas (faltan 1 a 3).
 export function cartNudge(pricing: CartPricing, config: CommerceConfig = COMMERCE): CartNudge {
   if (pricing.itemCount > 0 && pricing.amountToFreeShipping > 0 && pricing.amountToFreeShipping <= config.cheapestSoupPrice) {
     return { type: 'freeShipping', count: 1 };
   }
-  const toBulk = pricing.soupsToBulkDiscount;
-  if (pricing.itemCount > 0 && toBulk >= 1 && toBulk <= 2) return { type: 'bulk', count: toBulk };
+  const toFree = pricing.soupsToFreeSoup;
+  if (pricing.soupCount > 0 && toFree >= 1 && toFree <= 3) return { type: 'freeSoup', count: toFree };
   return null;
 }

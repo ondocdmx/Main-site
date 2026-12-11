@@ -39,23 +39,26 @@ describe('progressMessage', () => {
     expect(progressMessage(cart(5))).toBe('Agrega 1 sopa más y tu envío es gratis');
     expect(progressMessage(cart(0, 1))).toBe('Agrega 1 sopa más y tu envío es gratis');
   });
-  it('con envío gratis, camino al 20%', () => {
-    expect(progressMessage(cart(8))).toBe('Ya tienes envío gratis. Te faltan 2 para 20% menos');
-    expect(progressMessage(cart(9))).toBe('Ya tienes envío gratis. Te falta 1 para 20% menos');
-    expect(progressMessage(cart(2, 1))).toBe('Ya tienes envío gratis. Te faltan 7 para 20% menos');
+  it('con envío gratis, camino a la sopa de regalo (la caja no cuenta)', () => {
+    expect(progressMessage(cart(8))).toBe('Ya tienes envío gratis. Te faltan 3 para una sopa de regalo');
+    expect(progressMessage(cart(10))).toBe('Ya tienes envío gratis. Te falta 1 para una sopa de regalo');
+    expect(progressMessage(cart(2, 1))).toBe('Ya tienes envío gratis. Te faltan 9 para una sopa de regalo');
+    expect(progressMessage(cart(10, 1))).toBe('Ya tienes envío gratis. Te falta 1 para una sopa de regalo');
   });
-  it('envío gratis y 20%', () => {
-    expect(progressMessage(cart(10))).toBe('Tienes envío gratis y 20% menos');
-    expect(progressMessage(cart(9, 1))).toBe('Tienes envío gratis y 20% menos');
+  it('envío gratis y sopa de regalo', () => {
+    expect(progressMessage(cart(11))).toBe('Tienes envío gratis y 1 sopa de regalo');
+    expect(progressMessage(cart(22))).toBe('Tienes envío gratis y 2 sopas de regalo');
+    expect(progressMessage(cart(11), 'en')).toBe('You have free shipping and 1 free soup');
   });
 });
 
 describe('nudgeMessage', () => {
-  it('envío gratis y 20%', () => {
+  it('envío gratis y sopa de regalo', () => {
     expect(nudgeMessage(null)).toBe('');
-    expect(nudgeMessage({ type: 'freeShipping', count: 1 })).toBe('¡Agrega 1 sopa más y tu envío es gratis!');
-    expect(nudgeMessage({ type: 'bulk', count: 2 })).toBe('¡Agrega 2 más y tienes 20% de descuento!');
-    expect(nudgeMessage({ type: 'bulk', count: 1 }, 'en')).toBe('Add 1 more for 20% off!');
+    expect(nudgeMessage({ type: 'freeShipping', count: 1 })).toBe('Agrega 1 sopa más y tu envío es gratis');
+    expect(nudgeMessage({ type: 'freeSoup', count: 3 })).toBe('Agrega 3 sopas más y una va por nuestra cuenta');
+    expect(nudgeMessage({ type: 'freeSoup', count: 1 })).toBe('Agrega 1 sopa más y una va por nuestra cuenta');
+    expect(nudgeMessage({ type: 'freeSoup', count: 2 }, 'en')).toBe("Add 2 more soups and one's on us");
   });
 });
 
@@ -90,7 +93,7 @@ describe('ficha de producto', () => {
     expect(announcementText('2026-11-02', 'en')).toBe('Order by Sunday 23:59 and it arrives Monday, Nov 2 · Free shipping from $725');
   });
   it('línea de ofertas desde settings.json', () => {
-    expect(offerLine()).toBe('Envío gratis desde $725 · 20% menos desde 10 sopas');
-    expect(offerLine('en')).toBe('Free shipping from $725 · 20% off from 10 soups');
+    expect(offerLine()).toBe('Envío gratis desde $725 · Lleva 11, paga 10');
+    expect(offerLine('en')).toBe('Free shipping from $725 · Buy 11, pay for 10');
   });
 });

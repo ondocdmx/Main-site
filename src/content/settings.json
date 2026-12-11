@@ -3,9 +3,7 @@
     "en": "from $90 per soup - join our SOUP-SCRIPTION!!",
     "es": "desde $90 por sopa - ¡únete a la SOUP-SCRIPTIÓN!"
   },
-  "cartDiscount2Label": "20% descuento",
-  "cartDiscount2Min": 10,
-  "cartDiscount2Percent": 20,
+  "cartFreeSoupEvery": 11,
   "checkout": {
     "en": "Go to checkout",
     "es": "Ir a pagar"
@@ -15,8 +13,8 @@
     "es": "Tu carrito está vacío"
   },
   "midBannerText": {
-    "en": "Order 10+ soup and save 20%!",
-    "es": "Pide 10+ sopas y ahorra 20%! "
+    "en": "Buy 11 soups, pay for 10",
+    "es": "Lleva 11 sopas, paga 10"
   },
   "navAbout": {
     "en": "ABOUT",
@@ -502,8 +500,8 @@
     "en": "Order whenever you like"
   },
   "homeWay1Desc": {
-    "es": "Sin compromiso. Envío gratis desde {envioGratis}; desde {minVolumen} sopas, además, {descuento}% de descuento automático.",
-    "en": "No commitment. Free shipping from {envioGratis}; from {minVolumen} soups, {descuento}% off automatically."
+    "es": "Sin compromiso. Envío gratis desde {envioGratis}, y si llevas {llevas} sopas, pagas {pagas}.",
+    "en": "No commitment. Free shipping from {envioGratis}, and buy {llevas} soups, pay for {pagas}."
   },
   "homeWay1Link": {
     "es": "Ver el menú",

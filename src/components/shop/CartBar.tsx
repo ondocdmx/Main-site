@@ -24,7 +24,7 @@ export function StickyCartBar({ pricing, lang, onOpenCart }: { pricing: CartPric
 }
 
 // `stamp` cambia en cada agregado (0 = cerrado), así que cada toque reinicia el tiempo.
-// `message`: el aviso "te falta poco" (envío gratis o 20%), si lo hay; entonces dura un poco más.
+// `message`: el aviso "te falta poco" (envío gratis o sopa de regalo), si lo hay; entonces dura un poco más.
 export function AddedToast({ stamp, lang, onOpenCart, onDone, raised, message = '' }: {
   stamp: number; lang: Lang; onOpenCart: () => void; onDone: () => void; raised: boolean; message?: string;
 }) {
