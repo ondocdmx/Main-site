@@ -207,13 +207,14 @@ export function PostalField({ label, value, status, onChange, onCheck, okText, n
 }
 
 // ── Tarjeta resumen (verde oscura, fija a la derecha en escritorio) ──
-export function SummaryCard({ kicker, price, unit, rows, boxLabel, boxValue, payLabel, onPay, note, notice, upgrade }: {
+export function SummaryCard({ kicker, price, unit, rows, boxLabel, boxValue, payLabel, onPay, note, notice, upgrade, busy }: {
   kicker: string; price: string; unit: string;
   rows: [string, string][];
   boxLabel: string; boxValue: string;
   payLabel: string; onPay: () => void; note: string;
   notice: string; // aviso bajo el botón (vista previa o lo que falta); vacío = nada
   upgrade?: React.ReactNode;
+  busy?: string; // texto del botón mientras se abre el pago (desactivado)
 }) {
   return (
     <aside aria-label={kicker} className="rounded-2xl bg-brand-deep text-white p-6 md:p-7">
@@ -233,8 +234,9 @@ export function SummaryCard({ kicker, price, unit, rows, boxLabel, boxValue, pay
         <span className="font-body text-[15px]">{boxLabel}</span>
         <span className="font-title font-extrabold text-[24px] leading-none">{boxValue}</span>
       </div>
-      <button type="button" onClick={onPay} className="mt-4 w-full min-h-[52px] rounded-xl bg-brand-cta text-white font-title font-bold text-[18px]">
-        {payLabel}
+      <button type="button" onClick={onPay} disabled={!!busy} aria-busy={!!busy || undefined}
+        className="mt-4 w-full min-h-[52px] rounded-xl bg-brand-cta text-white font-title font-bold text-[18px] disabled:opacity-80">
+        {busy || payLabel}
       </button>
       <p className="mt-3 font-body text-[14px] leading-snug text-white/85">{note}</p>
       <p aria-live="polite" className={notice ? 'mt-3 rounded-xl bg-white/10 px-4 py-3 font-body text-[14px] leading-snug' : 'sr-only'}>{notice}</p>

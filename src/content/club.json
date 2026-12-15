@@ -1,6 +1,16 @@
 {
   "_ayuda": "Textos de /soupscripciones, /regala y /regala/activar. Los precios NO se escriben aquí: salen de settings.json (subscriptionPlans, giftOptions). Lo que va entre llaves se llena solo: {porSopa} (precio por sopa más bajo), {sopasEnvioGratis}, {envio}, {desdeRegalo}, {nombre}, {de}... Lo que va entre **dobles asteriscos** sale en negritas. Sin rayas largas (em-dash) en la copy de Ondo.",
   "shared": {
+    "paying": { "es": "Abriendo el pago…", "en": "Opening checkout…" },
+    "payError": {
+      "es": "No pudimos abrir el pago. Inténtalo de nuevo o escríbenos por WhatsApp.",
+      "en": "We couldn't open checkout. Try again or message us on WhatsApp."
+    },
+    "thanksPending": {
+      "es": "Estamos confirmando tu pago. Recarga la página en un momento.",
+      "en": "We're confirming your payment. Reload the page in a moment."
+    },
+    "thanksKicker": { "es": "Pago completado", "en": "Payment complete" },
     "producersTitle": {
       "es": "Trabajamos con productores mexicanos que conocemos por nombre.",
       "en": "We work with Mexican growers we know by name."
@@ -17,16 +27,17 @@
     "postalCheck": { "es": "Revisar", "en": "Check" },
     "postalInvalid": { "es": "Escribe un código postal de 5 dígitos.", "en": "Enter a 5-digit postal code." },
     "faqTitle": { "es": "Preguntas frecuentes", "en": "Questions" },
-    "previewNotice": {
-      "es": "Vista previa: el pago todavía no está conectado. Aquí se abriría el pago seguro de Stripe.",
-      "en": "Preview: payment isn't connected yet. Stripe's secure checkout would open here."
-    },
     "postalFirst": {
       "es": "Revisa el código postal antes de ir al pago.",
       "en": "Check the postal code before going to payment."
     }
   },
   "soupscription": {
+    "thanksTitle": { "es": "Listo, ya eres parte del Club Ondo.", "en": "Done, you're in the Ondo Club." },
+    "thanksText": {
+      "es": "Tu soupscripción de **{sopas} sopas {frecuencia}** está activa. Primera entrega: **{fecha}**. Te escribimos por WhatsApp para confirmar tus sopas.",
+      "en": "Your soupscription of **{sopas} soups {frecuencia}** is active. First delivery: **{fecha}**. We'll message you on WhatsApp to confirm your soups."
+    },
     "bar": {
       "es": "Soupscripción desde **{porSopa} por sopa** · Envío gratis desde {sopasEnvioGratis} sopas por entrega",
       "en": "Soupscription from **{porSopa} per soup** · Free delivery from {sopasEnvioGratis} soups per delivery"
@@ -172,6 +183,25 @@
     "bandCta": { "es": "Regala sopa", "en": "Give soup" }
   },
   "gift": {
+    "thanksTitle": { "es": "Listo, tu regalo para {nombre} está pagado.", "en": "Done, your gift for {nombre} is paid." },
+    "thanksCodeLabel": { "es": "Código de regalo", "en": "Gift code" },
+    "thanksText": {
+      "es": "Dale a {nombre} este link y su código cuando quieras. Ahí escoge sus sopas, su dirección y su primera entrega.",
+      "en": "Give {nombre} this link and code whenever you like. That's where they pick their soups, address and first delivery."
+    },
+    "thanksSave": {
+      "es": "Guarda este código: es lo que {nombre} necesita para activar su regalo.",
+      "en": "Keep this code: it's what {nombre} needs to activate the gift."
+    },
+    "thanksCopy": { "es": "Copiar link", "en": "Copy link" },
+    "thanksCopied": { "es": "Link copiado", "en": "Link copied" },
+    "thanksWhatsapp": { "es": "Mandar por WhatsApp", "en": "Send on WhatsApp" },
+    "thanksShare": {
+      "es": "{nombre}, te regalé sopa de Ondo. Actívala aquí con el código {codigo}: {link}",
+      "en": "{nombre}, I got you Ondo soup. Activate it here with the code {codigo}: {link}"
+    },
+    "giverLabel": { "es": "De parte de (opcional)", "en": "From (optional)" },
+    "giverPlaceholder": { "es": "Tu nombre, como quieres que aparezca", "en": "Your name, as you'd like it to appear" },
     "bar": {
       "es": "Regala sopa desde **{desdeRegalo}** · Envío gratis desde {sopasEnvioGratis} sopas por entrega · Tarjeta digital al instante",
       "en": "Give soup from **{desdeRegalo}** · Free delivery from {sopasEnvioGratis} soups per delivery · Instant digital card"

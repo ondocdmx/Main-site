@@ -1,6 +1,6 @@
 // /regala: el regalo de sopa (spec "Regala sopa", 10 dic 2026). Misma estructura y piezas que /soupscripciones;
-// pago único que no se renueva. El pago todavía no está conectado (vista previa para Ana).
-import React, { useMemo, useState } from 'react';
+// pago único que no se renueva. Pago: api/create-gift-checkout.ts (crea el código de regalo).
+import React, { useState } from 'react';
 import { formatMXN } from '../../commerce/cartCopy';
 import { formatDeliveryDate, upcomingDeliveryDates } from '../../commerce/delivery';
 import { GIFT_OPTIONS, findPlan, priceGift, pricePlan, type Frequency } from '../../commerce/plans';
@@ -10,6 +10,8 @@ import {
   Producers, SummaryCard, checkPostal, type Lang, type PostalStatus,
 } from './ClubParts';
 import { CLUB, makeT } from './clubCopy';
+import ClubThanks, { returnedFromStripe } from './ClubThanks';
+import { openClubCheckout } from './clubCheckout';
 import { whatsappLink } from '../../commerce/whatsapp';
 
 const C = CLUB.gift;
@@ -23,13 +25,14 @@ function shortMonday(iso: string, lang: Lang): string {
   return lang === 'es' ? `${cap} ${rest.join(' ')}` : `${cap}, ${rest.join(' ')}`;
 }
 
-export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
+export default function GiftPage({ lang, onNavigate, subscriptionRoute, activationRoute }: {
   lang: Lang;
+  activationRoute: string;
   onNavigate: (href: string) => void;
   subscriptionRoute: string;
 }) {
   const t = makeT(lang);
-  const firstDates = useMemo(() => upcomingDeliveryDates(GIFT_OPTIONS.firstDeliveryChoices), []);
+  const [firstDates, setFirstDates] = useState(() => upcomingDeliveryDates(GIFT_OPTIONS.firstDeliveryChoices));
   const defaultSoups = GIFT_OPTIONS.soups[GIFT_OPTIONS.soups.length - 1];
   const defaultMonths = GIFT_OPTIONS.months[GIFT_OPTIONS.months.length - 1];
   const [soups, setSoups] = useState(defaultSoups);
@@ -44,6 +47,9 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
   const [tastes, setTastes] = useState('');
   const [first, setFirst] = useState(firstDates[0]);
   const [notice, setNotice] = useState('');
+  const [giver, setGiver] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [paidSession] = useState(returnedFromStripe);
 
   const gift = priceGift(frequency, soups, months);
   const perSoupLine = (f: Frequency, n: number) => {
@@ -57,12 +63,26 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
   const phoneDigits = phone.replace(/\D/g, '');
 
   const scrollToBuilder = () => document.getElementById(GIFT_BUILDER_ID)?.scrollIntoView({ behavior: 'smooth' });
-  const onPay = () => {
+  const onPay = async () => {
     // El regalo no se cobra sin destinatario ni fuera de zona (lo promete la FAQ).
     const status = postalStatus === 'ok' ? 'ok' : checkPostal(postal);
     setPostalStatus(status);
     if (!name.trim() || phoneDigits.length < 10 || status !== 'ok') { setNotice(t(C.recipientFirst)); return; }
-    setNotice(t(S.previewNotice));
+    setNotice('');
+    setBusy(true);
+    const result = await openClubCheckout('/api/create-gift-checkout', {
+      frequency, soups, months,
+      recipientName: name, recipientPhone: phone, recipientEmail: email, postal,
+      message, tastes, firstDelivery: first, giverName: giver,
+    });
+    if (!result.error) return; // el navegador ya se va a Stripe
+    setBusy(false);
+    if (result.choices?.length) {
+      // Pasó un corte con la página abierta: nuevas fechas, se elige otra vez.
+      setFirstDates(result.choices);
+      setFirst(result.choices[0]);
+    }
+    setNotice(t(S.payError));
   };
 
   const tableRows = (['mensual', 'quincenal'] as const).flatMap(f => GIFT_OPTIONS.soups
@@ -83,6 +103,7 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
 
   return (
     <main id="contenido">
+      {paidSession && <ClubThanks lang={lang} sessionId={paidSession} activationRoute={activationRoute} />}
       <ClubHero
         kicker={t(C.kicker)}
         title={t(C.title)}
@@ -154,6 +175,9 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
                 <p id="regalo-mensaje-cuenta" className="mt-1 text-right font-body text-[13px] text-brand-ink/80">
                   {message.length}/{GIFT_OPTIONS.messageMaxLength}
                 </p>
+                <label htmlFor="regalo-de" className={`${LABEL} mt-3`}>{t(C.giverLabel)}</label>
+                <input id="regalo-de" value={giver} onChange={(e) => setGiver(e.target.value.slice(0, 80))}
+                  autoComplete="name" placeholder={t(C.giverPlaceholder)} className={INPUT} />
                 <label htmlFor="regalo-gustos" className={`${LABEL} mt-3`}>{t(C.tastesLabel)}</label>
                 <input id="regalo-gustos" value={tastes} onChange={(e) => setTastes(e.target.value.slice(0, 200))}
                   placeholder={t(C.tastesPlaceholder)} className={INPUT} />
@@ -183,6 +207,7 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute }: {
                 boxValue={`${gift.totalSoups} ${t(S.soupsLabel)}`}
                 payLabel={t(C.pay)}
                 onPay={onPay}
+                busy={busy ? t(S.paying) : ''}
                 note={t(C.payNote)}
                 notice={notice}
               />

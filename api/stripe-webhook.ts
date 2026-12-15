@@ -71,6 +71,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
   const eventSession = event.data.object as Stripe.Checkout.Session;
+  if (eventSession.metadata?.kind === 'gift') {
+    // Regalos: el código y los datos ya están en el pago de Stripe. La hoja "Regalos" y el correo
+    // con la tarjeta llegan en el paso 2; mientras, no se mezclan con los pedidos del carrito.
+    res.json({ received: true, ignored: 'gift' });
+    return;
+  }
   if (eventSession.mode !== 'payment') {
     // Las suscripciones siguen leyéndose en el Dashboard de Stripe (Fase 5).
     res.json({ received: true, ignored: 'subscription' });

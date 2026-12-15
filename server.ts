@@ -8,6 +8,9 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import createCartCheckout from './api/create-cart-checkout';
 import createCheckoutSession from './api/create-checkout-session';
 import checkoutSummary from './api/checkout-summary';
+import createSubscriptionCheckout from './api/create-subscription-checkout';
+import createGiftCheckout from './api/create-gift-checkout';
+import clubSummary from './api/club-summary';
 import stripeWebhook from './api/stripe-webhook';
 import submitSoupLead from './api/submit-soup-lead';
 import submitDeliveryLead from './api/submit-delivery-lead';
@@ -18,6 +21,9 @@ const routes: Record<string, Handler> = {
   '/api/create-cart-checkout': createCartCheckout,
   '/api/create-checkout-session': createCheckoutSession,
   '/api/checkout-summary': checkoutSummary,
+  '/api/create-subscription-checkout': createSubscriptionCheckout,
+  '/api/create-gift-checkout': createGiftCheckout,
+  '/api/club-summary': clubSummary,
   '/api/submit-soup-lead': submitSoupLead,
   '/api/submit-delivery-lead': submitDeliveryLead,
 };

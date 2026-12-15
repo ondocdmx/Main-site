@@ -47,7 +47,7 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
   const pickCount = Math.min(deliveriesPerCycle(gift.frequency), priced.deliveries);
   const soups = products.filter(p => !p.isBox && !p.soldOut);
 
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(() => (new URLSearchParams(window.location.search).get('codigo') || '').toUpperCase().slice(0, 20));
   const [codeError, setCodeError] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [picks, setPicks] = useState<Pick[]>(() => Array.from({ length: pickCount }, emptyPick));

@@ -116,6 +116,14 @@ Where things live:
   Price per soup: monthly 4/6/10 = $106.25 / $100 / $95; every 2 weeks 4/6/10 = $100 / $95.83 / $90.
   Billing (owner, 28 Oct 2026): every plan renews automatically every 3 months and charges the card each
   time. There is no one-time 3-month plan today. Recurring plans can't be paid by transfer or OXXO.
+* New soupscription and gifts (branch claude/awesome-knuth-l2ft6y, Dec 2026, Stripe TEST mode only, awaiting
+  Omar's approval): `/soupscripciones` → `api/create-subscription-checkout.ts` charges `subscriptionPlans` every
+  4 weeks (`price_data` with `recurring`, no Price IDs; 4-soup plans add a recurring "Envío" line; promo codes allowed).
+  `/regala` → `api/create-gift-checkout.ts`: one payment of plan × months, no promo codes, creates the gift code
+  (`SOPA-XXXXXX`) and stores it with the gift details in the Checkout Session and PaymentIntent metadata (`kind: gift`).
+  Products: `settings.json` → `clubStripeProducts` (live `subscription`/`gift` still empty: Omar creates them;
+  test IDs from `scripts/stripe-test-club.mjs`). Thank-you screens read `api/club-summary.ts`. The webhook ignores
+  gifts for now; the gift email, the "Regalos" sheet and real code checks on `/regala/activar` are step 2.
 * "Solo suscriptores" soups (`onlySubscriptions` in products.json) can't be added to the cart: the
   button opens the subscription funnel instead. Keep it that way.
 * Orders (Phase 1.3): `api/stripe-webhook.ts` records each cart order in the "Pedidos" Google Sheet via the Apps

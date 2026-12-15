@@ -1,5 +1,5 @@
 // /soupscripciones: landing de la soupscripción con el armador en la misma página (diseño del 10 dic 2026).
-// Reemplaza al funnel de pasos en un modal. El pago todavía no está conectado (vista previa para Ana).
+// Reemplaza al funnel de pasos en un modal. Pago: api/create-subscription-checkout.ts (cobro cada 4 semanas).
 import React, { useState } from 'react';
 import { formatMXN } from '../../commerce/cartCopy';
 import { findPlan, PLANS, pricePlan, upgradeNudge, type Frequency } from '../../commerce/plans';
@@ -9,6 +9,8 @@ import {
   Producers, SummaryCard, checkPostal, type Lang, type PostalStatus, H2,
 } from './ClubParts';
 import { CLUB, makeT } from './clubCopy';
+import ClubThanks, { returnedFromStripe } from './ClubThanks';
+import { openClubCheckout } from './clubCheckout';
 
 const C = CLUB.soupscription;
 const S = CLUB.shared;
@@ -16,8 +18,9 @@ const SOUP_SIZES = [...new Set(PLANS.map(p => p.soups))].sort((a, b) => a - b);
 
 export const BUILDER_ID = 'arma-tu-soupscripcion';
 
-export default function SoupscriptionPage({ lang, onNavigate, giftRoute }: {
+export default function SoupscriptionPage({ lang, onNavigate, giftRoute, activationRoute }: {
   lang: Lang;
+  activationRoute: string;
   onNavigate: (href: string) => void;
   giftRoute: string;
 }) {
@@ -30,6 +33,8 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute }: {
   const [postal, setPostal] = useState(() => localStorage.getItem('ondo_cart_postal') || '');
   const [postalStatus, setPostalStatus] = useState<PostalStatus>('idle');
   const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [paidSession] = useState(returnedFromStripe);
 
   const plan = findPlan(frequency, soups)!;
   const priced = pricePlan(plan);
@@ -37,13 +42,25 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute }: {
   const freqLabel = (f: Frequency) => t(f === 'mensual' ? S.mensual : S.quincenal);
 
   const scrollToBuilder = () => document.getElementById(BUILDER_ID)?.scrollIntoView({ behavior: 'smooth' });
-  const onPay = () => {
+  const onPay = async () => {
     if (postalStatus !== 'ok') {
       const status = checkPostal(postal);
       setPostalStatus(status);
       if (status !== 'ok') { setNotice(t(S.postalFirst)); return; }
     }
-    setNotice(t(S.previewNotice));
+    setNotice('');
+    setBusy(true);
+    const result = await openClubCheckout('/api/create-subscription-checkout', {
+      planId: plan.id,
+      taste,
+      notes: otherOpen ? other : '',
+      postal,
+    });
+    // Si abrió, el navegador ya se va a Stripe; si no, se explica y se puede volver a intentar.
+    if (result.error) {
+      setBusy(false);
+      setNotice(t(S.payError));
+    }
   };
 
   const cell = (f: Frequency, n: number) => {
@@ -56,6 +73,7 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute }: {
 
   return (
     <main id="contenido">
+      {paidSession && <ClubThanks lang={lang} sessionId={paidSession} activationRoute={activationRoute} />}
       <ClubHero
         kicker={t(C.kicker)}
         title={t(C.title)}
@@ -145,6 +163,7 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute }: {
                 boxValue={formatMXN(priced.perCycle)}
                 payLabel={t(C.pay)}
                 onPay={onPay}
+                busy={busy ? t(S.paying) : ''}
                 note={t(C.payNote)}
                 notice={notice}
               />
