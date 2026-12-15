@@ -570,7 +570,8 @@ export default function App() {
       ) : (
       <>
       {isSoupcripcionesRoute ? (
-        <SoupscriptionPage lang={lang} onNavigate={goTo} giftRoute={GIFT_ROUTE} activationRoute={GIFT_ACTIVATION_ROUTE} />
+        <SoupscriptionPage lang={lang} onNavigate={goTo} giftRoute={GIFT_ROUTE} activationRoute={GIFT_ACTIVATION_ROUTE}
+          products={products} resolveText={resolveText} />
       ) : isGiftRoute ? (
         <GiftPage lang={lang} onNavigate={goTo} subscriptionRoute={SOUPSCRIPTION_ROUTE} activationRoute={GIFT_ACTIVATION_ROUTE} />
       ) : isGiftActivationRoute ? (

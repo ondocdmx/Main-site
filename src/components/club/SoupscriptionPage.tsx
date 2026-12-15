@@ -11,6 +11,7 @@ import {
 import { CLUB, makeT } from './clubCopy';
 import ClubThanks, { returnedFromStripe } from './ClubThanks';
 import { openClubCheckout } from './clubCheckout';
+import { SoupPicker, emptyPick, pickDone, pickItems, pickTotal, pickableSoups, type Pick } from './SoupPicker';
 
 const C = CLUB.soupscription;
 const S = CLUB.shared;
@@ -18,14 +19,24 @@ const SOUP_SIZES = [...new Set(PLANS.map(p => p.soups))].sort((a, b) => a - b);
 
 export const BUILDER_ID = 'arma-tu-soupscripcion';
 
-export default function SoupscriptionPage({ lang, onNavigate, giftRoute, activationRoute }: {
+export default function SoupscriptionPage({ lang, onNavigate, giftRoute, activationRoute, products, resolveText }: {
   lang: Lang;
   activationRoute: string;
+  products: any[];
+  resolveText: (v: any) => string;
   onNavigate: (href: string) => void;
   giftRoute: string;
 }) {
   const t = makeT(lang);
-  const [soups, setSoups] = useState(6);
+  const [soups, setSoupsRaw] = useState(6);
+  // Sopas de la primera entrega (o que Ondo escoja). Las siguientes se escogen por WhatsApp.
+  const [pick, setPick] = useState<Pick>(emptyPick);
+  const pickable = pickableSoups(products);
+  // Si baja el tamaño por debajo de lo ya escogido, se vuelve a escoger.
+  const setSoups = (n: number) => {
+    setSoupsRaw(n);
+    if (pickTotal(pick) > n) setPick({ counts: {}, ondo: pick.ondo });
+  };
   const [frequency, setFrequency] = useState<Frequency>('mensual');
   const [taste, setTaste] = useState<string>('todo');
   const [otherOpen, setOtherOpen] = useState(false);
@@ -48,10 +59,13 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute, activat
       setPostalStatus(status);
       if (status !== 'ok') { setNotice(t(S.postalFirst)); return; }
     }
+    if (!pickDone(pick, plan.soups)) { setNotice(t(C.pickFirst, { sopas: String(plan.soups) })); return; }
     setNotice('');
     setBusy(true);
     const result = await openClubCheckout('/api/create-subscription-checkout', {
       planId: plan.id,
+      ondoChooses: pick.ondo,
+      firstSoups: pick.ondo ? [] : pickItems(pick),
       taste,
       notes: otherOpen ? other : '',
       postal,
@@ -107,7 +121,12 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute, activat
                     { value: 'quincenal' as Frequency, big: t(S.quincenal), small: t(S.quincenalHint) },
                   ]} />
               </BuilderStep>
-              <BuilderStep n={3} title={t(C.stepTaste)}>
+              <BuilderStep n={3} title={t(C.stepPick)} as="div">
+                <p className="mb-3 font-body text-[15px] text-brand-ink/85">{t(C.pickIntro, { sopas: String(soups) })}</p>
+                <SoupPicker lang={lang} soups={pickable} resolveText={resolveText} size={soups} pick={pick}
+                  onChange={(p) => { setPick(p); setNotice(''); }} />
+              </BuilderStep>
+              <BuilderStep n={4} title={t(C.stepTaste)}>
                 <div className="flex flex-wrap gap-2">
                   <Pills name="gustos" value={taste} onChange={setTaste}
                     options={C.tastes.map(o => ({ value: o.id, label: t(o.label) }))} />
@@ -124,7 +143,7 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute, activat
                 )}
                 <p className="mt-3 font-body text-[15px] text-brand-ink/85">{t(C.tasteHint)}</p>
               </BuilderStep>
-              <BuilderStep n={4} title={t(C.stepPostal)} as="div">
+              <BuilderStep n={5} title={t(C.stepPostal)} as="div">
                 <PostalField
                   label={t(C.stepPostal)} hideLabel value={postal} status={postalStatus}
                   onChange={(v) => { setPostal(v); setPostalStatus('idle'); setNotice(''); }}
@@ -149,6 +168,7 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute, activat
                   [t(C.rowFrequency), freqLabel(frequency)],
                   [t(C.rowPerMonth), String(priced.soupsPerCycle)],
                   [t(C.rowPerDelivery), formatMXN(priced.perDelivery)],
+                  [t(C.rowFirstSoups), pick.ondo ? t(C.rowOndoChooses) : `${pickTotal(pick)}/${plan.soups}`],
                 ]}
                 upgrade={nudge && (
                   <div className="mt-4 rounded-xl bg-white/10 px-4 py-3 font-body text-[14px] leading-snug">

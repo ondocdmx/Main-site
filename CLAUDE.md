@@ -119,6 +119,9 @@ Where things live:
 * New soupscription and gifts (branch claude/awesome-knuth-l2ft6y, Dec 2026, Stripe TEST mode only, awaiting
   Omar's approval): `/soupscripciones` → `api/create-subscription-checkout.ts` charges `subscriptionPlans` every
   4 weeks (`price_data` with `recurring`, no Price IDs; 4-soup plans add a recurring "Envío" line; promo codes allowed).
+  The buyer picks the first delivery's soups (or "Que Ondo escoja"), checked on the server and saved as
+  `first_soups` metadata; later deliveries are picked with Ondo over WhatsApp. Gift recipients pick only their first
+  delivery at activation (`src/components/club/SoupPicker.tsx`, shared).
   `/regala` → `api/create-gift-checkout.ts`: one payment of plan × months, no promo codes, creates the gift code
   (`SOPA-XXXXXX`) and stores it with the gift details in the Checkout Session and PaymentIntent metadata (`kind: gift`).
   Products: `settings.json` → `clubStripeProducts` (live `subscription`/`gift` created by Omar, Dec 2026;

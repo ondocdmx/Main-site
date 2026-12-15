@@ -4,7 +4,7 @@ import { PLANS, CYCLE_WEEKS, pricePlan } from '../src/commerce/plans.js';
 import { formatMXN } from '../src/commerce/cartCopy.js';
 import { formatDeliveryDate, isPostalInZone, nextDeliveryDate } from '../src/commerce/delivery.js';
 import { PREVIEW_LIVE_KEY_ERROR, isLiveKeyOnPreview } from './_lib/catalog.js';
-import { clubProductId, meta } from './_lib/club.js';
+import { clubProductId, meta, readFirstSoups } from './_lib/club.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2024-06-20' as any,
@@ -23,7 +23,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  const { origin, planId, taste, notes, postal } = req.body || {};
+  const { origin, planId, taste, notes, postal, ondoChooses, firstSoups } = req.body || {};
   const plan = PLANS.find(p => p.id === planId);
   if (!plan) {
     res.status(400).json({ error: 'Elige un plan.' });
@@ -32,6 +32,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const deliveryPostal = String(postal || '');
   if (!isPostalInZone(deliveryPostal)) {
     res.status(400).json({ error: 'Aún no entregamos en ese código postal.' });
+    return;
+  }
+
+  // Sopas de la primera entrega: exactamente las del plan, o que Ondo escoja.
+  const first = readFirstSoups(firstSoups, plan.soups, ondoChooses === true);
+  if (!first) {
+    res.status(400).json({ error: 'Escoge las sopas de tu primera entrega o deja que Ondo escoja.' });
     return;
   }
 
@@ -49,6 +56,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     price_per_soup: String(plan.pricePerSoup),
     first_delivery: firstDelivery,
     delivery_postal: deliveryPostal,
+    first_soups: first,
     taste: meta(taste, 60),
     notes: meta(notes, 200),
   };

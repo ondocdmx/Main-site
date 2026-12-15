@@ -35,8 +35,8 @@
   "soupscription": {
     "thanksTitle": { "es": "Listo, ya eres parte del Club Ondo.", "en": "Done, you're in the Ondo Club." },
     "thanksText": {
-      "es": "Tu soupscripción de **{sopas} sopas {frecuencia}** está activa. Primera entrega: **{fecha}**. Te escribimos por WhatsApp para confirmar tus sopas.",
-      "en": "Your soupscription of **{sopas} soups {frecuencia}** is active. First delivery: **{fecha}**. We'll message you on WhatsApp to confirm your soups."
+      "es": "Tu soupscripción de **{sopas} sopas {frecuencia}** está activa. Primera entrega: **{fecha}**, con las sopas que escogiste. Para las siguientes, te escribimos por WhatsApp para escogerlas.",
+      "en": "Your soupscription of **{sopas} soups {frecuencia}** is active. First delivery: **{fecha}**, with the soups you picked. For the next ones, we'll message you on WhatsApp to pick them."
     },
     "bar": {
       "es": "Soupscripción desde **{porSopa} por sopa** · Envío gratis desde {sopasEnvioGratis} sopas por entrega",
@@ -79,6 +79,17 @@
       }
     ],
     "builderTitle": { "es": "Arma tu soupscripción", "en": "Build your soupscription" },
+    "stepPick": { "es": "Escoge tus sopas de la primera entrega", "en": "Pick the soups for your first delivery" },
+    "pickIntro": {
+      "es": "Escoge {sopas} sopas, o deja que Ondo escoja. Para las siguientes entregas te escribimos para escogerlas.",
+      "en": "Pick {sopas} soups, or let Ondo choose. For the next deliveries we message you to pick them."
+    },
+    "pickFirst": {
+      "es": "Escoge tus {sopas} sopas de la primera entrega, o marca «Que Ondo escoja por mí».",
+      "en": "Pick your {sopas} soups for the first delivery, or tick “Let Ondo choose for me”."
+    },
+    "rowFirstSoups": { "es": "Sopas de la 1.ª entrega", "en": "First delivery soups" },
+    "rowOndoChooses": { "es": "Ondo escoge", "en": "Ondo picks" },
     "stepTaste": { "es": "Qué te gusta", "en": "What you like" },
     "tastes": [
       { "id": "todo", "label": { "es": "De todo", "en": "Everything" } },
@@ -89,8 +100,8 @@
     "tasteOtherLabel": { "es": "Otras restricciones o alergias", "en": "Other restrictions or allergies" },
     "tasteOtherPlaceholder": { "es": "Ej. no como cerdo, alergia a la nuez", "en": "E.g. no pork, nut allergy" },
     "tasteHint": {
-      "es": "Escoges tus sopas por WhatsApp antes de cada entrega. Si no contestas, elegimos por ti según esto.",
-      "en": "You pick your soups on WhatsApp before each delivery. If you don't reply, we choose for you based on this."
+      "es": "Para las siguientes entregas te escribimos por WhatsApp para escoger tus sopas. Si no contestas, elegimos por ti según esto.",
+      "en": "For the next deliveries we message you on WhatsApp to pick your soups. If you don't reply, we choose for you based on this."
     },
     "stepPostal": { "es": "Tu código postal", "en": "Your postal code" },
     "postalOk": { "es": "Sí llegamos a tu zona.", "en": "We deliver to your area." },
@@ -236,8 +247,8 @@
       {
         "title": { "es": "Lo activa y escoge sus sopas", "en": "They activate it and pick their soups" },
         "desc": {
-          "es": "Con el código entra a la página del regalo, escoge las sopas de su primer mes y el día de su primera entrega. Le llegan congeladas a su puerta.",
-          "en": "With the code they open the gift page, pick the soups for their first month and the day of their first delivery. They arrive frozen at their door."
+          "es": "Con el código entra a la página del regalo, escoge las sopas de su primera entrega y el día. Le llegan congeladas a su puerta.",
+          "en": "With the code they open the gift page, pick the soups for their first delivery and the day. They arrive frozen at their door."
         }
       }
     ],
@@ -326,8 +337,8 @@
         "id": "escoge",
         "pregunta": { "es": "Quién escoge las sopas?", "en": "Who picks the soups?" },
         "respuesta": {
-          "es": "La persona, al activar su regalo: escoge las sopas de su primer mes. Después le mandamos nuestra selección de temporada según sus gustos y la nota que nos dejes.",
-          "en": "They do, when they activate the gift: they pick the soups for their first month. After that we send our seasonal pick based on their tastes and the note you leave us."
+          "es": "La persona, al activar su regalo: escoge las sopas de su primera entrega (o deja que nosotros escojamos). Para las siguientes le escribimos para escogerlas juntos, según sus gustos y la nota que nos dejes.",
+          "en": "They do, when they activate the gift: they pick the soups for their first delivery (or let us choose). For the next ones we message them to pick together, based on their tastes and the note you leave us."
         }
       },
       {
@@ -372,21 +383,15 @@
     "firstIntro": { "es": "{de} eligió el {fecha}. Si no te queda, cámbiala aquí.", "en": "{de} picked {fecha}. If it doesn't suit you, change it here." },
     "stepSoups": { "es": "Escoge tus sopas", "en": "Pick your soups" },
     "soupsIntroOne": {
-      "es": "Elige {sopas} sopas para tu primera entrega. Para las siguientes, te mandamos nuestra selección de temporada según tus gustos.",
-      "en": "Choose {sopas} soups for your first delivery. For the next ones, we send our seasonal pick based on your tastes."
-    },
-    "soupsIntroMonth": {
-      "es": "Elige {sopas} sopas para cada entrega de tu primer mes. Para las siguientes, te mandamos nuestra selección de temporada según tus gustos.",
-      "en": "Choose {sopas} soups for each delivery in your first month. For the next ones, we send our seasonal pick based on your tastes."
+      "es": "Elige {sopas} sopas para tu primera entrega, o deja que Ondo escoja. Para las siguientes, te escribimos para escogerlas juntos.",
+      "en": "Choose {sopas} soups for your first delivery, or let Ondo choose. For the next ones, we message you to pick them together."
     },
     "soupsIntroAll": {
-      "es": "Elige {sopas} sopas para cada entrega.",
-      "en": "Choose {sopas} soups for each delivery."
+      "es": "Elige tus {sopas} sopas, o deja que Ondo escoja.",
+      "en": "Choose your {sopas} soups, or let Ondo choose."
     },
-    "deliveryN": { "es": "Entrega {n}", "en": "Delivery {n}" },
     "remaining": { "es": "Te faltan {n}", "en": "{n} to go" },
     "complete": { "es": "Lista", "en": "Done" },
-    "sameAsFirst": { "es": "Igual que la entrega 1", "en": "Same as delivery 1" },
     "soupInfo": { "es": "Ver más de {sopa}", "en": "More about {sopa}" },
     "soupInfoHint": { "es": "Ver más", "en": "More" },
     "ingredients": { "es": "Ingredientes", "en": "Ingredients" },

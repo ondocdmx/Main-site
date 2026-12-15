@@ -11,6 +11,7 @@ const { default: gift } = await import('../api/create-gift-checkout');
 const { GIFT_CODE_RE, newGiftCode } = await import('../api/_lib/club');
 const { upcomingDeliveryDates } = await import('../src/commerce/delivery');
 const settings = (await import('../src/content/settings.json')).default as any;
+const productsJson = (await import('../src/content/products.json')).default as any[];
 
 async function call(handler: any, body: any) {
   const res: any = { statusCode: 200, body: null };
@@ -20,6 +21,8 @@ async function call(handler: any, body: any) {
   return res;
 }
 const params = () => create.mock.calls[0][0];
+// Por defecto "Que Ondo escoja": así cada prueba de precio no tiene que escoger sopas.
+const callSub = (body: any) => call(subscription, { ondoChooses: true, ...body });
 const total = (p: any) => p.line_items.reduce((n: number, l: any) => n + l.price_data.unit_amount * l.quantity, 0);
 const products = settings.clubStripeProducts;
 
@@ -33,7 +36,7 @@ describe('api/create-subscription-checkout', () => {
   const expected: Record<string, number> = { mensual4: 53000, mensual6: 70800, mensual8: 92000, quincenal4: 102000, quincenal6: 134400, quincenal8: 176000 };
   for (const [planId, cents] of Object.entries(expected)) {
     it(`${planId}: cobra ${cents / 100} cada 4 semanas`, async () => {
-      await call(subscription, { planId, postal: '06700' });
+      await callSub({ planId, postal: '06700' });
       const p = params();
       expect(p.mode).toBe('subscription');
       expect(total(p)).toBe(cents);
@@ -42,16 +45,16 @@ describe('api/create-subscription-checkout', () => {
   }
 
   it('4 sopas: el envío va en su propia línea; 6 sopas: sin envío', async () => {
-    await call(subscription, { planId: 'quincenal4', postal: '06700' });
+    await callSub({ planId: 'quincenal4', postal: '06700' });
     expect(params().line_items[1]).toMatchObject({ quantity: 2, price_data: { unit_amount: 5000, product: products.shippingTest } });
     expect(params().line_items[0]).toMatchObject({ quantity: 8, price_data: { unit_amount: 11500, product: products.subscriptionTest } });
     create.mockClear();
-    await call(subscription, { planId: 'mensual6', postal: '06700' });
+    await callSub({ planId: 'mensual6', postal: '06700' });
     expect(params().line_items).toHaveLength(1);
   });
 
   it('acepta códigos (ONDOFIRST) y guarda el plan en la suscripción', async () => {
-    await call(subscription, { planId: 'mensual6', postal: '06700', taste: 'vegetariana', notes: 'sin cilantro' });
+    await callSub({ planId: 'mensual6', postal: '06700', taste: 'vegetariana', notes: 'sin cilantro' });
     const p = params();
     expect(p.allow_promotion_codes).toBe(true);
     expect(p.locale).toBe('es-419');
@@ -59,10 +62,40 @@ describe('api/create-subscription-checkout', () => {
   });
 
   it('rechaza plan desconocido, el precio del navegador y CP fuera de zona', async () => {
-    expect((await call(subscription, { planId: 'quincenal10', postal: '06700' })).statusCode).toBe(400);
-    expect((await call(subscription, { planId: 'mensual6', postal: '01000' })).statusCode).toBe(400);
-    await call(subscription, { planId: 'mensual6', postal: '06700', price: 1, amount: 1 });
+    expect((await callSub({ planId: 'quincenal10', postal: '06700' })).statusCode).toBe(400);
+    expect((await callSub({ planId: 'mensual6', postal: '01000' })).statusCode).toBe(400);
+    await callSub({ planId: 'mensual6', postal: '06700', price: 1, amount: 1 });
     expect(total(params())).toBe(70800);
+  });
+});
+
+describe('api/create-subscription-checkout: sopas de la primera entrega', () => {
+  const soupsOk = productsJson.filter(p => !p.isBox && !p.soldOut && !p.excludeFromFunnel);
+  const [a, b] = soupsOk;
+
+  it('guarda las sopas escogidas por nombre', async () => {
+    await call(subscription, { planId: 'mensual6', postal: '06700', firstSoups: [{ id: a._id, quantity: 2 }, { id: b._id, quantity: 4 }] });
+    expect(params().subscription_data.metadata.first_soups).toBe(`${a.title.es} x2 | ${b.title.es} x4`);
+  });
+
+  it('"Que Ondo escoja"', async () => {
+    await call(subscription, { planId: 'mensual6', postal: '06700', ondoChooses: true });
+    expect(params().metadata.first_soups).toBe('Que Ondo escoja');
+  });
+
+  it('no cobra si no cuadran: de menos, de más, la caja o una sopa que no existe', async () => {
+    const box = productsJson.find(p => p.isBox);
+    for (const firstSoups of [
+      [{ id: a._id, quantity: 5 }],
+      [{ id: a._id, quantity: 7 }],
+      [{ id: a._id, quantity: 5 }, { id: box._id, quantity: 1 }],
+      [{ id: 'no-existe', quantity: 6 }],
+      [{ id: a._id, quantity: 6.5 }],
+    ]) {
+      expect((await call(subscription, { planId: 'mensual6', postal: '06700', firstSoups })).statusCode).toBe(400);
+    }
+    expect((await call(subscription, { planId: 'mensual6', postal: '06700' })).statusCode).toBe(400);
+    expect(create).not.toHaveBeenCalled();
   });
 });
 
