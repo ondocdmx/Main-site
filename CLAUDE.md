@@ -121,7 +121,7 @@ Where things live:
   4 weeks (`price_data` with `recurring`, no Price IDs; 4-soup plans add a recurring "Envío" line; promo codes allowed).
   `/regala` → `api/create-gift-checkout.ts`: one payment of plan × months, no promo codes, creates the gift code
   (`SOPA-XXXXXX`) and stores it with the gift details in the Checkout Session and PaymentIntent metadata (`kind: gift`).
-  Products: `settings.json` → `clubStripeProducts` (live `subscription`/`gift` still empty: Omar creates them;
+  Products: `settings.json` → `clubStripeProducts` (live `subscription`/`gift` created by Omar, Dec 2026;
   test IDs from `scripts/stripe-test-club.mjs`). Thank-you screens read `api/club-summary.ts`. The webhook ignores
   gifts for now; the gift email, the "Regalos" sheet and real code checks on `/regala/activar` are step 2.
 * "Solo suscriptores" soups (`onlySubscriptions` in products.json) can't be added to the cart: the

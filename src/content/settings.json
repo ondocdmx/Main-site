@@ -621,9 +621,9 @@
   ],
   "subscriptionCycleWeeks": 4,
   "clubStripeProducts": {
-    "_ayuda": "Products de Stripe de la soupscripción nueva y del regalo. El precio lo manda el servidor en cada pago (subscriptionPlans, giftOptions); aquí solo va a qué Product se suman las ventas. Los *Test los escribe scripts/stripe-test-club.mjs. subscription y gift (live) los crea Omar en el Dashboard.",
-    "subscription": "",
-    "gift": "",
+    "_ayuda": "Products de Stripe de la soupscripción nueva y del regalo. El precio lo manda el servidor en cada pago (subscriptionPlans, giftOptions); aquí solo va a qué Product se suman las ventas. Los *Test los escribe scripts/stripe-test-club.mjs. subscription y gift (live) los creó Omar en el Dashboard (dic 2026).",
+    "subscription": "prod_VoZkPYLG3WMD37",
+    "gift": "prod_VoZm3Rx78EIKhM",
     "shipping": "prod_UUdEqDF0zlN9EI",
     "subscriptionTest": "prod_VoZdhPYZUF2NBB",
     "giftTest": "prod_VoZdgdg6rYT0qU",
