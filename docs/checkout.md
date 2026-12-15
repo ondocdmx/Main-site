@@ -78,7 +78,8 @@ Hazlo **dos veces**: primero en modo test (interruptor "Test mode" arriba a la d
 3. **Webhook**: Developers → Webhooks → Add endpoint.
    - URL live: `https://www.ondoclub.com/api/stripe-webhook`
    - Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
-     `checkout.session.async_payment_failed`.
+     `checkout.session.async_payment_failed`, `invoice.paid` (renovaciones de la soupscripción nueva) y
+     `customer.subscription.deleted` (cancelaciones). Si el endpoint ya existe, edítalo y añade los dos últimos.
    - Copia el "Signing secret" (`whsec_…`) a `STRIPE_WEBHOOK_SECRET` en Vercel.
    - En test, el endpoint apunta a la URL fija de la rama en Vercel
      (`https://main-site-git-<rama>-ondos-projects-25e4ad16.vercel.app/api/stripe-webhook`). Si la
@@ -94,6 +95,25 @@ Hazlo **dos veces**: primero en modo test (interruptor "Test mode" arriba a la d
    **Cualquier persona** → Implementar → autoriza (Gmail y Hojas).
 5. Copia la URL (`https://script.google.com/macros/s/…/exec`) a `ORDERS_WEBHOOK_URL` y la clave a
    `ORDERS_WEBHOOK_TOKEN` en Vercel.
+
+**Actualizar el script** (dic 2026, versión 2: soupscripción nueva y regalos): pega el archivo nuevo encima,
+guarda y luego Implementar → **Gestionar implementaciones** → ✏️ → Versión: **Nueva versión** → Implementar.
+Así la URL no cambia (una "Nueva implementación" daría otra URL y habría que cambiarla en Vercel).
+Autoriza otra vez si lo pide. Los correos salen de la cuenta de Google dueña del script, con el nombre "Ondo":
+instálalo con la cuenta de ondocdmx@gmail.com.
+
+Qué escribe la versión 2 (pestañas nuevas que se crean solas):
+- **Pedidos**: además de los pedidos del carrito, una fila por entrega de la soupscripción nueva
+  (`sub_…#1`, `#2`…) y de cada regalo activado (`SOPA-XXXXXX#1`…), con las columnas nuevas "Tipo" y "Notas".
+  Las entregas futuras dicen "Por escoger con Ondo (N sopas)": escribe ahí lo que escojan por WhatsApp.
+  Un reintento de Stripe no pisa lo que hayas editado.
+- **Regalos**: un regalo por código (pagado → activado), con quien regala, quien recibe y su dirección.
+- **Soupscripciones**: una por suscripción (activa / cancelada), con el número de cobros.
+- **Clientes**: una fila por persona (correo, o teléfono si no hay correo), con su origen y si acepta WhatsApp.
+- **Correos**: registro de cada correo mandado (la tarjeta del regalo y los avisos a Ondo), para no repetirlos.
+
+Correos: quien compra un regalo recibe la tarjeta (código, QR y link de activación); ondocdmx@gmail.com
+recibe un aviso por cada regalo vendido, regalo activado y soupscripción nueva.
 
 La pestaña "Pedidos" se crea sola con el primer pedido. Contiene datos personales (nombre, correo,
 teléfono, dirección): no la compartas fuera del equipo. También es la lista de compradores que la

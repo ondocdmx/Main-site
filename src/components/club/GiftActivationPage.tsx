@@ -1,11 +1,12 @@
 // /regala/activar: donde la persona que recibe el regalo lo activa con el código de su tarjeta, escoge las
 // sopas de su primera entrega (las siguientes las escogemos con ella) y nos dice a dónde llevarlas.
-// VISTA PREVIA: usa un regalo de ejemplo y no manda nada; cuando se conecte, el regalo saldrá del enlace de la tarjeta y los datos irán a la hoja.
-import React, { useMemo, useState } from 'react';
+// El regalo sale de api/gift.ts (pago de Stripe); al confirmar, las entregas se escriben en la hoja y Ondo recibe un aviso.
+// En modo test, el código SOPA-PRUEBA muestra un regalo de ejemplo que no guarda nada.
+import React, { useEffect, useState } from 'react';
 import { COMMERCE } from '../../commerce/config';
-import { formatDeliveryDate, upcomingDeliveryDates } from '../../commerce/delivery';
-import { giftDeliveryDates, priceGift, type Frequency } from '../../commerce/plans';
-import { SoupPicker, emptyPick, pickDone, pickableSoups, type Pick } from './SoupPicker';
+import { formatDeliveryDate } from '../../commerce/delivery';
+import type { Frequency } from '../../commerce/plans';
+import { SoupPicker, emptyPick, pickDone, pickItems, pickableSoups, type Pick } from './SoupPicker';
 import { CTA, H2, INPUT, LABEL, Pills, checkPostal, type Lang } from './ClubParts';
 import { CLUB, makeT } from './clubCopy';
 import { whatsappLink } from '../../commerce/whatsapp';
@@ -13,15 +14,14 @@ import { whatsappLink } from '../../commerce/whatsapp';
 const A = CLUB.activation;
 const S = CLUB.shared;
 
-// Regalo de ejemplo para la vista previa.
-type DemoGift = { recipient: string; giver: string; message: string; soups: number; frequency: Frequency; months: number; first: string; phone: string; postal: string };
-function demoGift(): DemoGift {
-  return {
-    recipient: 'Carolina', giver: 'Ana', message: CLUB.gift.messageDefault.es,
-    soups: 6, frequency: 'quincenal', months: 3, first: upcomingDeliveryDates(2)[1], phone: '55 1234 5678', postal: '06700',
-  };
+// Lo que devuelve GET /api/gift (sin teléfonos ni correos).
+interface GiftInfo {
+  code: string; activated: boolean; recipientName: string; giverName: string; message: string; soups: number;
+  frequency: Frequency; months: number; deliveries: number; firstDelivery: string; choices: string[]; postal: string; demo: boolean;
 }
+type Lookup = 'idle' | 'checking' | 'notFound' | 'error' | 'active';
 
+const cleanCode = (v: string) => v.toUpperCase().replace(/\s/g, '').slice(0, 20);
 
 export default function GiftActivationPage({ lang, products, resolveText }: {
   lang: Lang;
@@ -29,69 +29,116 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
   resolveText: (v: any) => string;
 }) {
   const t = makeT(lang);
-  const gift = useMemo(demoGift, []);
-  const priced = priceGift(gift.frequency, gift.soups, gift.months);
-  // La persona puede cambiar el día que eligió quien regaló (quizá no está esa semana).
-  const [first, setFirst] = useState(gift.first);
-  const firstOptions = useMemo(() => {
-    const next = upcomingDeliveryDates(6);
-    return next.includes(gift.first) ? next : [gift.first, ...next].sort();
-  }, [gift.first]);
-  const dates = giftDeliveryDates(first, gift.frequency, priced.deliveries);
-  // Escoge en la página las sopas de su primera entrega; las siguientes las escogemos con ella.
   const soups = pickableSoups(products);
 
-  const [code, setCode] = useState(() => (new URLSearchParams(window.location.search).get('codigo') || '').toUpperCase().slice(0, 20));
-  const [codeError, setCodeError] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
+  const [code, setCode] = useState(() => cleanCode(new URLSearchParams(window.location.search).get('codigo') || ''));
+  const [lookup, setLookup] = useState<Lookup>('idle');
+  const [gift, setGift] = useState<GiftInfo | null>(null);
+  // La persona puede cambiar el día que eligió quien regaló (quizá no está esa semana).
+  const [first, setFirst] = useState('');
+  const [choices, setChoices] = useState<string[]>([]);
   const [pick, setPick] = useState<Pick>(emptyPick);
   const [taste, setTaste] = useState('todo');
   const [allergies, setAllergies] = useState('');
-  const [fullName, setFullName] = useState(gift.recipient);
-  const [phone, setPhone] = useState(gift.phone);
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
   const [street, setStreet] = useState('');
   const [hood, setHood] = useState('');
-  const [postal, setPostal] = useState(gift.postal);
+  const [postal, setPostal] = useState('');
   const [notes, setNotes] = useState('');
   const [slot, setSlot] = useState<string>(COMMERCE.deliverySlots[0]?.id ?? '');
   const [optIn, setOptIn] = useState(false);
   const [missing, setMissing] = useState('');
-  const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [doneDate, setDoneDate] = useState('');
 
-  const freq = (gift.frequency === 'mensual' ? S.mensual : S.quincenal)[lang].toLowerCase();
-  const duration = `${gift.months} ${gift.months === 1 ? (lang === 'es' ? 'mes' : 'month') : (lang === 'es' ? 'meses' : 'months')}`;
-  const longDate = (iso: string) => formatDeliveryDate(iso, lang);
+  const findGift = async (value: string) => {
+    setLookup('checking');
+    try {
+      const res = await fetch(`/api/gift?code=${encodeURIComponent(value)}`);
+      if (res.status === 400 || res.status === 404) { setLookup('notFound'); return; }
+      if (!res.ok) { setLookup('error'); return; }
+      const data: GiftInfo = await res.json();
+      if (data.activated) { setLookup('active'); return; }
+      setGift(data);
+      setFirst(data.choices.includes(data.firstDelivery) ? data.firstDelivery : data.choices[0]);
+      setChoices(data.choices);
+      setFullName(data.recipientName);
+      setPostal(data.postal);
+      setLookup('idle');
+    } catch {
+      setLookup('error');
+    }
+  };
+
+  // Si llega con ?codigo= (el link de la tarjeta), se busca solo.
+  useEffect(() => { if (code) findGift(code); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const unlock = (e: React.FormEvent) => {
     e.preventDefault();
-    const ok = code.replace(/[^a-z0-9]/gi, '').length >= 6;
-    setCodeError(!ok);
-    if (ok) setUnlocked(true);
+    if (code.replace(/[^a-z0-9]/gi, '').length < 6) { setLookup('notFound'); return; }
+    findGift(code);
   };
 
-  const confirm = (e: React.FormEvent) => {
+  const confirm = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!gift || sending) return;
     const lacks: string[] = [];
     if (!pickDone(pick, gift.soups)) lacks.push(t(A.missingSoups));
     if (!fullName.trim() || phone.replace(/\D/g, '').length < 10 || !street.trim() || !hood.trim() || checkPostal(postal) !== 'ok') lacks.push(t(A.missingAddress));
     if (!optIn) lacks.push(t(A.missingOptIn));
     if (lacks.length) { setMissing(t(A.missing, { campos: lacks.join(', ') })); return; }
     setMissing('');
-    setDone(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setSending(true);
+    try {
+      const res = await fetch('/api/gift', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: gift.code, firstDelivery: first, ondoChooses: pick.ondo, firstSoups: pickItems(pick), taste, allergies,
+          fullName, phone, street, hood, postal, notes, slot, optIn,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        setDoneDate(data.firstDelivery || first);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (data.error === 'first_delivery_changed' && Array.isArray(data.choices)) {
+        setChoices(data.choices);
+        setFirst(data.choices[0]);
+        setMissing(t(A.firstChanged));
+      } else if (data.error === 'already_active') {
+        setMissing(t(A.alreadyActive));
+      } else {
+        setMissing(t(A.activateError));
+      }
+    } catch {
+      setMissing(t(A.activateError));
+    } finally {
+      setSending(false);
+    }
   };
 
-  if (done) {
+  const longDate = (iso: string) => formatDeliveryDate(iso, lang);
+
+  if (gift && doneDate) {
     return (
       <main id="contenido" className="bg-brand-cream px-4 md:px-6 py-16 md:py-24">
         <div className="max-w-2xl mx-auto text-center">
           <h1 className="font-title font-extrabold text-[36px] md:text-[52px] leading-tight text-brand-ink">{t(A.doneTitle, { nombre: fullName.split(' ')[0] })}</h1>
-          <p className="mt-4 font-body text-[18px] leading-relaxed text-brand-ink/90">{t(A.doneBody, { fecha: longDate(dates[0]) })}</p>
-          <p className="mt-6 rounded-xl bg-chip-butter px-4 py-3 font-body text-[15px] text-brand-ink">{t(A.donePreview)}</p>
+          <p className="mt-4 font-body text-[18px] leading-relaxed text-brand-ink/90">{t(A.doneBody, { fecha: longDate(doneDate) })}</p>
+          {gift.demo && <p className="mt-6 rounded-xl bg-chip-butter px-4 py-3 font-body text-[15px] text-brand-ink">{t(A.demoNotice)}</p>}
         </div>
       </main>
     );
   }
+
+  const giver = gift?.giverName || t(A.someone);
+  const freq = gift ? (gift.frequency === 'mensual' ? S.mensual : S.quincenal)[lang].toLowerCase() : '';
+  const duration = gift ? `${gift.months} ${gift.months === 1 ? (lang === 'es' ? 'mes' : 'month') : (lang === 'es' ? 'meses' : 'months')}` : '';
+  const lookupMessage = {
+    idle: t(A.codeHint), checking: t(A.codeChecking), notFound: t(A.codeNotFound), error: t(A.codeServerError), active: t(A.alreadyActive),
+  }[lookup];
 
   return (
     <main id="contenido" className="bg-brand-cream">
@@ -99,51 +146,56 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
         <div className="max-w-3xl mx-auto">
           <p className="font-body font-semibold text-[14px] tracking-[0.12em] uppercase text-brand-deep">{t(A.kicker)}</p>
           <h1 id="activar-title" className="mt-3 font-title font-extrabold text-[40px] md:text-[60px] leading-[1.02] tracking-tight text-brand-ink">
-            {t(A.title, { nombre: gift.recipient })}
+            {gift ? t(A.title, { nombre: gift.recipientName }) : t(A.titleGeneric)}
           </h1>
           <p className="mt-4 font-body text-[18px] leading-relaxed text-brand-ink/90">
-            {t(A.body, { de: gift.giver, sopas: String(gift.soups), frecuencia: freq, duracion: duration })}
+            {gift ? t(A.body, { de: giver, sopas: String(gift.soups), frecuencia: freq, duracion: duration }) : t(A.bodyGeneric)}
           </p>
-          {gift.message && (
+          {gift?.message && (
             <figure className="mt-6 rounded-2xl bg-brand-card border border-brand-ink/10 p-6">
-              <figcaption className="font-body font-semibold text-[14px] text-brand-ink/80">{t(A.messageFrom, { de: gift.giver })}</figcaption>
+              {gift.giverName && <figcaption className="font-body font-semibold text-[14px] text-brand-ink/80">{t(A.messageFrom, { de: gift.giverName })}</figcaption>}
               <blockquote className="mt-2 font-title font-bold text-[24px] md:text-[28px] leading-snug text-brand-ink">“{gift.message}”</blockquote>
             </figure>
           )}
+          {gift?.demo && <p className="mt-6 rounded-xl bg-chip-butter px-4 py-3 font-body text-[15px] text-brand-ink">{t(A.demoNotice)}</p>}
 
-          {!unlocked && (
+          {!gift && (
             <form onSubmit={unlock} className="mt-8" noValidate>
               <label htmlFor="codigo" className={LABEL}>{t(A.codeLabel)}</label>
               <div className="flex flex-col sm:flex-row gap-3">
-                <input id="codigo" value={code} onChange={(e) => { setCode(e.target.value.toUpperCase().slice(0, 20)); setCodeError(false); }}
+                <input id="codigo" value={code} onChange={(e) => { setCode(cleanCode(e.target.value)); if (lookup !== 'checking') setLookup('idle'); }}
                   autoComplete="off" autoCapitalize="characters" placeholder={t(A.codePlaceholder)}
-                  aria-invalid={codeError || undefined} aria-describedby="codigo-ayuda" className={`${INPUT} font-semibold tracking-wider`} />
-                <button type="submit" className={CTA}>{t(A.codeCta)}</button>
+                  aria-invalid={lookup === 'notFound' || undefined} aria-describedby="codigo-ayuda" className={`${INPUT} font-semibold tracking-wider`} />
+                <button type="submit" disabled={lookup === 'checking'} className={`${CTA} disabled:opacity-60`}>{t(A.codeCta)}</button>
               </div>
-              <p id="codigo-ayuda" aria-live="polite" className={`mt-2 font-body text-[15px] ${codeError ? 'text-brand-cta font-semibold' : 'text-brand-ink/80'}`}>
-                {codeError ? t(A.codeInvalid) : t(A.codePreviewHint)}
+              <p id="codigo-ayuda" aria-live="polite" className={`mt-2 font-body text-[15px] ${lookup === 'notFound' || lookup === 'error' || lookup === 'active' ? 'text-brand-cta font-semibold' : 'text-brand-ink/80'}`}>
+                {lookupMessage}
+                {lookup === 'active' && (
+                  <> <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer"
+                    href={whatsappLink(lang === 'es' ? `Hola Ondo, tengo una duda sobre mi regalo ${code}.` : `Hi Ondo, I have a question about my gift ${code}.`)}>WhatsApp</a></>
+                )}
               </p>
             </form>
           )}
         </div>
       </section>
 
-      {unlocked && (
+      {gift && (
         <form onSubmit={confirm} noValidate className="px-4 md:px-6 pb-16 md:pb-24">
           <div className="max-w-3xl mx-auto">
             {/* 1 · Primera entrega */}
             <fieldset>
               <legend className={H2}>1. {t(A.stepFirst)}</legend>
-              <p className="mt-2 mb-4 font-body text-[16px] text-brand-ink/90">{t(A.firstIntro, { de: gift.giver, fecha: longDate(gift.first) })}</p>
+              <p className="mt-2 mb-4 font-body text-[16px] text-brand-ink/90">{t(A.firstIntro, { de: giver, fecha: longDate(gift.firstDelivery) })}</p>
               <Pills name="primera-entrega" value={first} onChange={setFirst}
-                options={firstOptions.map(d => ({ value: d, label: formatDeliveryDate(d, lang, true) }))} />
+                options={choices.map(d => ({ value: d, label: formatDeliveryDate(d, lang, true) }))} />
             </fieldset>
 
             {/* 2 · Sopas de la primera entrega (las siguientes se escogen con Ondo) */}
             <fieldset className="mt-12">
               <legend className={H2}>2. {t(A.stepSoups)}</legend>
               <p className="mt-2 font-body text-[16px] text-brand-ink/90">
-                {t(priced.deliveries === 1 ? A.soupsIntroAll : A.soupsIntroOne, { sopas: String(gift.soups) })}
+                {t(gift.deliveries === 1 ? A.soupsIntroAll : A.soupsIntroOne, { sopas: String(gift.soups) })}
               </p>
               <div className="mt-6 rounded-2xl bg-brand-card p-4 md:p-6">
                 <h3 className="mb-1 font-title font-bold text-[22px] text-brand-ink">
@@ -194,7 +246,7 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
               </label>
             </fieldset>
 
-            <button type="submit" className={`${CTA} mt-8 w-full sm:w-auto`}>{t(A.confirm)}</button>
+            <button type="submit" disabled={sending} className={`${CTA} mt-8 w-full sm:w-auto disabled:opacity-60`}>{sending ? t(A.sending) : t(A.confirm)}</button>
             <p aria-live="polite" className={missing ? 'mt-3 font-body font-semibold text-[15px] text-brand-cta' : 'sr-only'}>{missing}</p>
           </div>
         </form>

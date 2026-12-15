@@ -374,10 +374,18 @@
       "en": "{de} gave you {sopas} soups {frecuencia} for {duracion}. Activate your gift, pick your first soups and tell us where to bring them."
     },
     "codeLabel": { "es": "El código de tu tarjeta", "en": "The code on your card" },
-    "codePlaceholder": { "es": "Ej. SOPA-7K2Q", "en": "E.g. SOPA-7K2Q" },
+    "codePlaceholder": { "es": "Ej. SOPA-7K2Q9M", "en": "E.g. SOPA-7K2Q9M" },
     "codeCta": { "es": "Activar mi regalo", "en": "Activate my gift" },
     "codeInvalid": { "es": "Escribe el código tal como viene en tu tarjeta.", "en": "Enter the code exactly as it appears on your card." },
-    "codePreviewHint": { "es": "Vista previa: cualquier código de 6 letras o más funciona.", "en": "Preview: any code of 6 or more characters works." },
+    "codeHint": { "es": "Viene en tu tarjeta o en el link que te mandaron.", "en": "It's on your card or in the link you were sent." },
+    "codeChecking": { "es": "Buscando tu regalo…", "en": "Looking for your gift…" },
+    "codeNotFound": { "es": "No encontramos ese código. Revísalo; si el regalo se compró hace unos minutos, inténtalo otra vez en un rato.", "en": "We couldn't find that code. Check it; if the gift was bought a few minutes ago, try again shortly." },
+    "codeServerError": { "es": "No pudimos revisar el código. Inténtalo de nuevo en un momento.", "en": "We couldn't check the code. Try again in a moment." },
+    "alreadyActive": { "es": "Este regalo ya está activado. Si necesitas cambiar algo, escríbenos por WhatsApp.", "en": "This gift is already active. If you need to change anything, message us on WhatsApp." },
+    "titleGeneric": { "es": "Alguien te regaló sopa.", "en": "Someone gave you soup." },
+    "bodyGeneric": { "es": "Escribe el código de tu tarjeta para ver tu regalo, escoger tus primeras sopas y decirnos a dónde te las llevamos.", "en": "Enter the code on your card to see your gift, pick your first soups and tell us where to bring them." },
+    "someone": { "es": "Alguien que te quiere", "en": "Someone who cares about you" },
+    "demoNotice": { "es": "Regalo de ejemplo (modo de prueba): no se guarda nada.", "en": "Sample gift (test mode): nothing is saved." },
     "messageFrom": { "es": "Mensaje de {de}", "en": "A message from {de}" },
     "stepFirst": { "es": "Tu primera entrega", "en": "Your first delivery" },
     "firstIntro": { "es": "{de} eligió el {fecha}. Si no te queda, cámbiala aquí.", "en": "{de} picked {fecha}. If it doesn't suit you, change it here." },
@@ -439,9 +447,8 @@
       "es": "Tu primera entrega llega el {fecha}. Si algo cambia, te escribimos por WhatsApp.",
       "en": "Your first delivery arrives on {fecha}. If anything changes, we'll message you on WhatsApp."
     },
-    "donePreview": {
-      "es": "Vista previa: no se mandó nada. Cuando esté conectado, aquí nos llegan tus datos.",
-      "en": "Preview: nothing was sent. Once connected, your details reach us here."
-    }
+    "sending": { "es": "Activando tu regalo…", "en": "Activating your gift…" },
+    "firstChanged": { "es": "Ese lunes ya cerró. Escoge otra fecha para tu primera entrega.", "en": "That Monday has closed. Pick another date for your first delivery." },
+    "activateError": { "es": "No pudimos activar tu regalo. Inténtalo de nuevo o escríbenos por WhatsApp.", "en": "We couldn't activate your gift. Try again or message us on WhatsApp." }
   }
 }

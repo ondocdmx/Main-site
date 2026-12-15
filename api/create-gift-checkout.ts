@@ -84,6 +84,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     giver_name: meta(b.giverName, 80),
     message: meta(b.message, GIFT_OPTIONS.messageMaxLength),
     tastes: meta(b.tastes, 200),
+    site_url: meta(frontendUrl, 200), // para los links del correo con la tarjeta
   };
 
   try {

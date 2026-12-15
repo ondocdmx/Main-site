@@ -131,7 +131,7 @@ describe('api/stripe-webhook', () => {
 
   it('ignora suscripciones y otros eventos', async () => {
     expect((await deliver('checkout.session.completed', { mode: 'subscription' })).body).toMatchObject({ ignored: 'subscription' });
-    expect((await deliver('invoice.paid')).body).toMatchObject({ ignored: 'invoice.paid' });
+    expect((await deliver('charge.refunded')).body).toMatchObject({ ignored: 'charge.refunded' });
     expect(retrieve).not.toHaveBeenCalled();
   });
 });

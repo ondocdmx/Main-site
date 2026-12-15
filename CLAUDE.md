@@ -125,8 +125,15 @@ Where things live:
   `/regala` → `api/create-gift-checkout.ts`: one payment of plan × months, no promo codes, creates the gift code
   (`SOPA-XXXXXX`) and stores it with the gift details in the Checkout Session and PaymentIntent metadata (`kind: gift`).
   Products: `settings.json` → `clubStripeProducts` (live `subscription`/`gift` created by Omar, Dec 2026;
-  test IDs from `scripts/stripe-test-club.mjs`). Thank-you screens read `api/club-summary.ts`. The webhook ignores
-  gifts for now; the gift email, the "Regalos" sheet and real code checks on `/regala/activar` are step 2.
+  test IDs from `scripts/stripe-test-club.mjs`). Thank-you screens read `api/club-summary.ts`.
+  After payment (`api/stripe-webhook.ts` + `api/_lib/clubRecords.ts`, Apps Script v2 in `docs/apps-script/pedidos.gs`):
+  a paid gift → "Regalos" row, buyer in "Clientes", gift card email with QR to the buyer (`api/_lib/giftEmail.ts`) and a
+  notice to `reviewEmail`. A new soupscripción → "Soupscripciones" row, one "Pedidos" row per delivery of the first
+  charge, notice to Ondo; its delivery details are copied to the subscription metadata (`ship_*`). `invoice.paid`
+  (`subscription_cycle`) adds the next charge's deliveries; `customer.subscription.deleted` marks it cancelled.
+  Old subscriptions (no `metadata.kind`) are ignored. `/regala/activar` → `api/gift.ts`: GET looks the code up with
+  Stripe search (up to ~1 min lag), POST activates it once (Pedidos rows for every delivery, then PaymentIntent
+  `gift_status=activado`). In test mode `SOPA-PRUEBA` is a sample gift that writes nothing.
 * "Solo suscriptores" soups (`onlySubscriptions` in products.json) can't be added to the cart: the
   button opens the subscription funnel instead. Keep it that way.
 * Orders (Phase 1.3): `api/stripe-webhook.ts` records each cart order in the "Pedidos" Google Sheet via the Apps

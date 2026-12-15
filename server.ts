@@ -11,6 +11,7 @@ import checkoutSummary from './api/checkout-summary';
 import createSubscriptionCheckout from './api/create-subscription-checkout';
 import createGiftCheckout from './api/create-gift-checkout';
 import clubSummary from './api/club-summary';
+import gift from './api/gift';
 import stripeWebhook from './api/stripe-webhook';
 import submitSoupLead from './api/submit-soup-lead';
 import submitDeliveryLead from './api/submit-delivery-lead';
@@ -24,6 +25,7 @@ const routes: Record<string, Handler> = {
   '/api/create-subscription-checkout': createSubscriptionCheckout,
   '/api/create-gift-checkout': createGiftCheckout,
   '/api/club-summary': clubSummary,
+  '/api/gift': gift,
   '/api/submit-soup-lead': submitSoupLead,
   '/api/submit-delivery-lead': submitDeliveryLead,
 };

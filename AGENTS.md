@@ -114,7 +114,9 @@ hero/pasos; < 300 KB). Al añadir fotos, optimizarlas igual.
 - **Soupscripción nueva y regalo** (rama, modo test): `api/create-subscription-checkout.ts` (cobro cada 4
   semanas desde `subscriptionPlans`) y `api/create-gift-checkout.ts` (pago único; crea el código `SOPA-XXXXXX` y lo
   guarda en la metadata del pago). Products en `settings.json` → `clubStripeProducts`; pantalla de gracias con
-  `api/club-summary.ts`.
+  `api/club-summary.ts`. Después del pago, el webhook escribe Regalos / Soupscripciones / Pedidos / Clientes
+  (`api/_lib/clubRecords.ts`) y manda la tarjeta del regalo (`api/_lib/giftEmail.ts`); activación en `api/gift.ts`
+  (código de prueba `SOPA-PRUEBA` solo en modo test). Ver `docs/checkout.md` §3 y §4.
 - Envío: `shippingPrice` (importe) en `settings.json`; se manda a Stripe
   como opción de envío (`shipping_options`) con el día y la franja. Gratis con
   subtotal ≥ `freeShippingMinAmount` ($725, antes de descuentos); si no, se
