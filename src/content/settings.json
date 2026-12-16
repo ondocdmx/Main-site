@@ -643,7 +643,7 @@
     "messageMaxLength": 280
   },
   "giftTerms": {
-    "es": "Pago único, no se renueva. Todas las entregas deben hacerse dentro de [PLAZO] desde la compra.",
-    "en": "One-time payment, it does not renew. All deliveries must happen within [PLAZO] of purchase."
+    "es": "Pago único, no se renueva. El regalo se activa dentro de los 60 días desde la compra.",
+    "en": "One-time payment, it does not renew. The gift must be activated within 60 days of purchase."
   }
 }

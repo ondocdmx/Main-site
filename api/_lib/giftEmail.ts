@@ -28,7 +28,8 @@ export function giftEmail(g: Gift, buyerName: string) {
     `Para activarlo, ${g.recipientName} entra a este link, escoge sus sopas y nos dice dónde entregarlas:`, '',
     link, `Código: ${g.code}`, '',
     `Regalo: ${giftPlanLine(g)}.`, first ? `Primera entrega sugerida: ${first} (se puede cambiar al activarlo).` : null, '',
-    `Mándale el link cuando quieras: reenvía este correo, compártelo por WhatsApp o imprime la tarjeta.`,
+    `Mándale el link cuando quieras: reenvía este correo, compártelo por WhatsApp o imprime la tarjeta. ` +
+      `${g.recipientName} tiene 60 días desde la compra para activarlo.`,
     `Si tienes dudas, escríbenos por WhatsApp (${WHATSAPP}) o responde a este correo.`, '', 'Ondo',
   ].filter(v => v !== null).join('\n');
 
@@ -56,7 +57,7 @@ ${g.giverName ? `<p style="margin:0 0 16px;font-size:15px;color:#3E5A22;">De par
 </td></tr></table>
 </td></tr>
 <tr><td style="padding:0 4px;">
-${p(`<strong>Cómo mandarlo:</strong> reenvía este correo, <a href="${esc(wa)}" style="color:#2E4419;">compártelo por WhatsApp</a> o imprime la tarjeta. El link es este: <a href="${esc(link)}" style="color:#2E4419;word-break:break-all;">${esc(link)}</a>`)}
+${p(`<strong>Cómo mandarlo:</strong> reenvía este correo, <a href="${esc(wa)}" style="color:#2E4419;">compártelo por WhatsApp</a> o imprime la tarjeta. ${esc(g.recipientName)} tiene 60 días desde la compra para activarlo. El link es este: <a href="${esc(link)}" style="color:#2E4419;word-break:break-all;">${esc(link)}</a>`)}
 ${p(`Si tienes dudas, escríbenos por WhatsApp (${WHATSAPP}) o responde a este correo.`)}
 ${p('Con apapacho,<br>Ana y Omar · Ondo', 'margin-top:20px;')}
 </td></tr></table></td></tr></table></body></html>`;
