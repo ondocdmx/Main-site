@@ -79,8 +79,7 @@ Where things live:
   has fewer than 4 different soups, until it has 5 (`cartSuggestions()` in `src/components/shop/shopList.ts`).
 * No pickup (owner decision 28 Oct 2026): Ondo does not do pickups, and the site has no pickup option.
   Orders are saved with `delivery_type: home_delivery` and `free_shipping_reason` (`minAmount` or empty).
-* Discounts ("Lleva 11, paga 10", replaced the 20% on the branch claude/awesome-knuth-l2ft6y, Dec 2026, awaiting
-  Omar's approval to merge): `cartFreeSoupEvery` (11) in `settings.json`. For every 11 items, the cheapest individual
+* Discounts ("Lleva 11, paga 10", replaced the 20%; approved by Omar and merged to main 16 Dec 2026): `cartFreeSoupEvery` (11) in `settings.json`. For every 11 items, the cheapest individual
   soup is free (floor(items / 11), always the cheapest ones). The box counts as 1 item toward the 11 but is never the
   free one. Shown in pesos ("Sopa de regalo −$125"), never as a %. The server creates an amount-off Stripe coupon
   (`api/_lib/catalog.ts`, id `ondo_free_soup_<cents>_<hash>`) that applies to individual soups only. Nudge from 8 to 10
@@ -116,8 +115,8 @@ Where things live:
   Price per soup: monthly 4/6/10 = $106.25 / $100 / $95; every 2 weeks 4/6/10 = $100 / $95.83 / $90.
   Billing (owner, 28 Oct 2026): every plan renews automatically every 3 months and charges the card each
   time. There is no one-time 3-month plan today. Recurring plans can't be paid by transfer or OXXO.
-* New soupscription and gifts (branch claude/awesome-knuth-l2ft6y, Dec 2026, Stripe TEST mode only, awaiting
-  Omar's approval): `/soupscripciones` → `api/create-subscription-checkout.ts` charges `subscriptionPlans` every
+* New soupscription and gifts (tested in Stripe test mode on the preview; approved by Omar and merged to main
+  16 Dec 2026; live needs the setup in `docs/checkout.md` §3–§4): `/soupscripciones` → `api/create-subscription-checkout.ts` charges `subscriptionPlans` every
   4 weeks (`price_data` with `recurring`, no Price IDs; 4-soup plans add a recurring "Envío" line; promo codes allowed).
   The buyer picks the first delivery's soups (or "Que Ondo escoja"), checked on the server and saved as
   `first_soups` metadata; later deliveries are picked with Ondo over WhatsApp. Gift recipients pick only their first
@@ -149,7 +148,7 @@ Where things live:
   (`src/components/home/homeCopy.ts`); FAQ in `src/content/faq.json`; testimonials in `src/content/testimonials.json`
   (empty list = section hidden). Full catalog with filters: `/tienda` (`/sopas` and `/#shop` redirect there).
   No loading screen. Home photos: `public/images/home/` (`node scripts/build-home-images.mjs`).
-* The gift option ("Regala sopa") isn't built: its card links to WhatsApp until the gift funnel exists.
+* The gift option ("Regala sopa"): the home card links to `/regala` (see the soupscription and gifts bullet above).
 
 Do not change how prominent subscriptions are on the site until Omar asks in a specific Phase 5 task.
 (Phase 3 removed the subscription marquee and manifesto at Omar's request; subscriptions now live in

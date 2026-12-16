@@ -111,7 +111,7 @@ hero/pasos; < 300 KB). Al añadir fotos, optimizarlas igual.
 - **Suscripción** (`api/create-checkout-session.ts`): funnel quincenal/mensual
   × 4/6/10 sopas. Price IDs y montos en `settings.json` (`productId*`,
   `amount*`, `price*`). Siempre con `allow_promotion_codes: true`.
-- **Soupscripción nueva y regalo** (rama, modo test): `api/create-subscription-checkout.ts` (cobro cada 4
+- **Soupscripción nueva y regalo** (en main desde el 16 dic 2026): `api/create-subscription-checkout.ts` (cobro cada 4
   semanas desde `subscriptionPlans`) y `api/create-gift-checkout.ts` (pago único; crea el código `SOPA-XXXXXX` y lo
   guarda en la metadata del pago). Products en `settings.json` → `clubStripeProducts`; pantalla de gracias con
   `api/club-summary.ts`. Después del pago, el webhook escribe Regalos / Soupscripciones / Pedidos / Clientes
