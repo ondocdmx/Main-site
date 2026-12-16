@@ -133,6 +133,8 @@ Where things live:
   Old subscriptions (no `metadata.kind`) are ignored. `/regala/activar` → `api/gift.ts`: GET looks the code up with
   Stripe search (up to ~1 min lag), POST activates it once (Pedidos rows for every delivery, then PaymentIntent
   `gift_status=activado`). In test mode `SOPA-PRUEBA` is a sample gift that writes nothing.
+  Preview (sk_test_) writes to the REAL sheet: in test mode every row is marked (`Estado`/`Origen` start with
+  "PRUEBA · ", cart order names with "[Prueba]") and email subjects start with "[Prueba]" (`api/_lib/sheet.ts`).
 * "Solo suscriptores" soups (`onlySubscriptions` in products.json) can't be added to the cart: the
   button opens the subscription funnel instead. Keep it that way.
 * Orders (Phase 1.3): `api/stripe-webhook.ts` records each cart order in the "Pedidos" Google Sheet via the Apps

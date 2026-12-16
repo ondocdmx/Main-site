@@ -1,6 +1,7 @@
 // Envío a la hoja de Google (Apps Script de docs/apps-script/pedidos.gs, ORDERS_WEBHOOK_URL).
 // Apps Script responde al POST con un 302 a la URL del resultado: fetch lo sigue con GET.
 import { COMMERCE } from '../../src/commerce/config.js';
+import { isTestMode } from './catalog.js';
 
 export type SheetFields = Record<string, string | number | boolean | null | undefined>;
 export interface SheetRow { key: string; fields: SheetFields; fieldsIfNew?: SheetFields }
@@ -25,4 +26,25 @@ export async function postToSheet(body: Record<string, unknown>): Promise<any> {
 }
 
 // Varias filas y correos en una sola llamada (todo o error: Stripe reintenta y las filas se actualizan por clave).
-export const runSheetOps = (ops: SheetOp[]) => postToSheet({ action: 'batch', ops });
+export const runSheetOps = (ops: SheetOp[]) => postToSheet({ action: 'batch', ops: isTestMode() ? markTestOps(ops) : ops });
+
+// Modo test (Preview con sk_test_) escribe en la misma hoja que producción: los pagos de prueba se marcan
+// para que nadie los entregue. Estado y Origen empiezan con "PRUEBA · " y los correos llevan "[Prueba]".
+export const TEST_MARK = 'PRUEBA · ';
+const MARKED = ['Estado', 'Origen'];
+const markFields = (f: SheetFields | undefined) => {
+  if (!f) return f;
+  const out: SheetFields = { ...f };
+  for (const k of MARKED) if (out[k] !== undefined && out[k] !== '') out[k] = `${TEST_MARK}${out[k]}`;
+  return out;
+};
+export function markTestOps(ops: SheetOp[]): SheetOp[] {
+  return ops.map(op => op.type === 'email'
+    ? { ...op, subject: `[Prueba] ${op.subject}` }
+    : { ...op, rows: op.rows.map(r => ({ ...r, fields: markFields(r.fields)!, fieldsIfNew: markFields(r.fieldsIfNew) })) });
+}
+
+// Pedido del carrito en modo test: mismo aviso en Estado y en el nombre (que sale en el correo de revisión).
+export function markTestOrder<T extends { status: string; name: string }>(order: T): T {
+  return isTestMode() ? { ...order, status: `${TEST_MARK}${order.status}`, name: `[Prueba] ${order.name}` } : order;
+}

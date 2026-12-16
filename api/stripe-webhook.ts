@@ -1,7 +1,7 @@
 import Stripe from 'stripe';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { buildOrderRecord, type OrderRecord } from './_lib/orders.js';
-import { postToSheet, runSheetOps } from './_lib/sheet.js';
+import { markTestOrder, postToSheet, runSheetOps } from './_lib/sheet.js';
 import {
   giftFromMetadata, giftPaidOps, subscriberFromSession, subscriberMetadata, subscriptionRenewalOps, subscriptionStartOps,
   subscriptionStatusOps,
@@ -39,7 +39,8 @@ async function readRawBody(req: VercelRequest): Promise<Buffer> {
 
 // Manda el pedido a la hoja "Pedidos" (Apps Script). La hoja actualiza la fila por session_id
 // y manda el correo de revisión una sola vez.
-const saveOrder = (order: OrderRecord) => postToSheet({ order });
+// En modo test va marcado como prueba (la idempotencia sigue usando el estado sin marca).
+const saveOrder = (order: OrderRecord) => postToSheet({ order: markTestOrder(order) });
 
 // Regalo pagado: fila en Regalos, tarjeta (con QR) al comprador, aviso a Ondo. Reintentar es seguro:
 // la fila se actualiza por código y cada correo sale una sola vez (pestaña Correos).

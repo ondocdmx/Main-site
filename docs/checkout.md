@@ -112,6 +112,11 @@ Qué escribe la versión 2 (pestañas nuevas que se crean solas):
 - **Clientes**: una fila por persona (correo, o teléfono si no hay correo), con su origen y si acepta WhatsApp.
 - **Correos**: registro de cada correo mandado (la tarjeta del regalo y los avisos a Ondo), para no repetirlos.
 
+**Pagos de prueba en la hoja real.** La Preview (clave `sk_test_`) escribe en la misma hoja que producción.
+Todo lo que viene de modo test llega marcado: "Estado" (y "Origen" en Clientes) empieza con `PRUEBA · `, el
+nombre del pedido del carrito con `[Prueba]`, y los correos llevan `[Prueba]` en el asunto. Esas filas no se
+entregan: bórralas cuando termines de probar.
+
 Correos: quien compra un regalo recibe la tarjeta (código, QR y link de activación); ondocdmx@gmail.com
 recibe un aviso por cada regalo vendido, regalo activado y soupscripción nueva.
 

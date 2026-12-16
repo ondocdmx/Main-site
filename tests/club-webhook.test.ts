@@ -22,9 +22,11 @@ const SECRET = 'whsec_test_ondo';
 process.env.STRIPE_WEBHOOK_SECRET = SECRET;
 process.env.ORDERS_WEBHOOK_URL = 'https://script.test/exec';
 process.env.ORDERS_WEBHOOK_TOKEN = 'tok';
+process.env.STRIPE_SECRET_KEY = 'sk_live_x'; // sin marca de prueba (el test de la marca cambia a sk_test_)
 
 const { default: handler } = await import('../api/stripe-webhook');
 const records = await import('../api/_lib/clubRecords');
+const { markTestOps } = await import('../api/_lib/sheet');
 
 const sheet = vi.fn();
 vi.stubGlobal('fetch', sheet);
@@ -166,6 +168,35 @@ describe('webhook: soupscripción nueva', () => {
   it('cancelada: cambia el estado en Soupscripciones', async () => {
     await deliver('customer.subscription.deleted', { id: 'sub_1', object: 'subscription', metadata: SUB_META });
     expect(op(sent(), 'upsert', 'Soupscripciones').rows[0]).toEqual({ key: 'sub_1', fields: { Estado: 'cancelada' } });
+  });
+});
+
+describe('modo test: pagos de prueba marcados en la hoja real', () => {
+  it('Estado y Origen con "PRUEBA · " y correos con "[Prueba]"; en live, sin cambios', async () => {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_x';
+    try {
+      await deliver('checkout.session.completed', giftSession());
+      const body = sent();
+      expect(op(body, 'upsert', 'Regalos').rows[0].fieldsIfNew).toEqual({ Estado: 'PRUEBA · pagado (sin activar)' });
+      expect(op(body, 'upsert', 'Clientes').rows[0].fieldsIfNew.Origen).toBe('PRUEBA · regalo (compra)');
+      expect(body.ops.filter((o: any) => o.type === 'email').every((o: any) => o.subject.startsWith('[Prueba] '))).toBe(true);
+      expect(op(body, 'upsert', 'Regalos').rows[0].fields.Para).toBe('Carolina');
+    } finally {
+      process.env.STRIPE_SECRET_KEY = 'sk_live_x';
+    }
+    sheet.mockClear();
+    await deliver('checkout.session.completed', giftSession());
+    expect(op(sent(), 'upsert', 'Regalos').rows[0].fieldsIfNew).toEqual({ Estado: 'pagado (sin activar)' });
+  });
+
+  it('activación de regalo en modo test: las entregas en Pedidos quedan como PRUEBA', () => {
+    const { ops } = records.giftActivationOps(records.giftFromMetadata(GIFT_META), {
+      firstDelivery: '2027-01-11', firstSoups: 'Que Ondo escoja', taste: '', allergies: '', fullName: 'C', phone: '5512345678',
+      street: 'a', hood: 'b', postal: '06700', notes: '', slot: '9–13 h', optIn: true, email: '',
+    }, new Date());
+    const marked = markTestOps(ops);
+    expect((marked.find((o: any) => o.sheet === 'Pedidos') as any).rows[0].fieldsIfNew.Estado).toBe('PRUEBA · pagado');
+    expect((marked.find((o: any) => o.sheet === 'Regalos') as any).rows[0].fields.Estado).toBe('PRUEBA · activado');
   });
 });
 

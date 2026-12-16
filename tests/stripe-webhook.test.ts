@@ -20,6 +20,7 @@ const SECRET = 'whsec_test_ondo';
 process.env.STRIPE_WEBHOOK_SECRET = SECRET;
 process.env.ORDERS_WEBHOOK_URL = 'https://script.test/exec';
 process.env.ORDERS_WEBHOOK_TOKEN = 'tok';
+process.env.STRIPE_SECRET_KEY = 'sk_live_x'; // sin marca de prueba (el test de la marca cambia a sk_test_)
 
 const { default: handler } = await import('../api/stripe-webhook');
 const { reviewReasons } = await import('../api/_lib/orders');
@@ -127,6 +128,18 @@ describe('api/stripe-webhook', () => {
     const res = await deliver('checkout.session.completed');
     expect(res.statusCode).toBe(500);
     expect(piUpdate).not.toHaveBeenCalled();
+  });
+
+  it('modo test: el pedido del carrito llega marcado como prueba, y el pago guarda el estado sin marca', async () => {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_x';
+    try {
+      retrieve.mockResolvedValue(session());
+      await deliver('checkout.session.completed');
+      expect(sentOrder().order).toMatchObject({ status: 'PRUEBA · pagado', name: '[Prueba] Ana' });
+      expect(piUpdate).toHaveBeenCalledWith('pi_1', { metadata: { ondo_order_status: 'pagado' } });
+    } finally {
+      process.env.STRIPE_SECRET_KEY = 'sk_live_x';
+    }
   });
 
   it('ignora suscripciones y otros eventos', async () => {
