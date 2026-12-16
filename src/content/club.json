@@ -345,8 +345,8 @@
         "id": "pausar",
         "pregunta": { "es": "Puede pausar una entrega?", "en": "Can they pause a delivery?" },
         "respuesta": {
-          "es": "Sí, avisándonos antes del cierre de pedidos.",
-          "en": "Yes, by telling us before the order cutoff."
+          "es": "Sí, avisándonos antes del cierre de pedidos. Todas las entregas deben hacerse dentro de los 6 meses desde la activación.",
+          "en": "Yes, by telling us before the order cutoff. All deliveries must happen within 6 months of activation."
         }
       },
       {
