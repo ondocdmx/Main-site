@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { findSlot, isPostalInZone, nextDeliveryDate, upcomingDeliveryDates } from '../src/commerce/delivery.js';
+import { GIFT_OPTIONS } from '../src/commerce/plans.js';
 import { GIFT_CODE_RE, meta, readFirstSoups } from './_lib/club.js';
 import { isTestMode } from './_lib/catalog.js';
 import { giftActivationOps, giftFromMetadata, type Gift } from './_lib/clubRecords.js';
@@ -28,12 +29,18 @@ function demoGift(): Gift {
 }
 
 // Pago del regalo por código. La búsqueda de Stripe tarda hasta ~1 minuto en ver un pago nuevo.
-async function findGift(code: string): Promise<{ gift: Gift; intentId: string | null } | null> {
-  if (code === DEMO_CODE && isTestMode()) return { gift: demoGift(), intentId: null };
+async function findGift(code: string): Promise<{ gift: Gift; intentId: string | null; paidAt: number } | null> {
+  if (code === DEMO_CODE && isTestMode()) return { gift: demoGift(), intentId: null, paidAt: Math.floor(Date.now() / 1000) };
   const found = await stripe.paymentIntents.search({ query: `metadata['gift_code']:'${code}' AND status:'succeeded'`, limit: 1 });
   const intent = found.data[0];
   if (!intent || intent.metadata?.kind !== 'gift') return null;
-  return { gift: giftFromMetadata(intent.metadata as any), intentId: intent.id };
+  return { gift: giftFromMetadata(intent.metadata as any), intentId: intent.id, paidAt: intent.created };
+}
+
+// Plazo de activación (giftOptions.activationDays, 60): pasado ese tiempo desde el pago ya no se activa en la página;
+// la persona nos escribe por WhatsApp y Ondo decide.
+export function isExpired(paidAt: number, now: Date = new Date()): boolean {
+  return now.getTime() / 1000 > paidAt + GIFT_OPTIONS.activationDays * 86_400;
 }
 
 // Lunes que se pueden escoger: los próximos, más el que eligió quien regaló si aún no cierra.
@@ -69,12 +76,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.status(404).json({ error: 'not_found' });
     return;
   }
-  const { gift, intentId } = found;
+  const { gift, intentId, paidAt } = found;
   const activated = gift.status === 'activado';
+  const expired = !activated && isExpired(paidAt);
 
   if (req.method === 'GET') {
     res.json({
-      code: gift.code, activated, recipientName: gift.recipientName, giverName: gift.giverName, message: gift.message,
+      code: gift.code, activated, expired, recipientName: gift.recipientName, giverName: gift.giverName, message: gift.message,
       soups: gift.soups, frequency: gift.frequency, months: gift.months, deliveries: gift.deliveries,
       firstDelivery: gift.firstDelivery, choices: firstChoices(gift), postal: gift.recipientPostal, demo: !intentId,
     });
@@ -83,6 +91,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (activated) {
     res.status(409).json({ error: 'already_active' });
+    return;
+  }
+  if (expired) {
+    res.status(410).json({ error: 'expired' });
     return;
   }
   const choices = firstChoices(gift);

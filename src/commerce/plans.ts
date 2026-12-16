@@ -84,6 +84,7 @@ export interface GiftOptions {
   soups: number[];
   months: number[];
   firstDeliveryChoices: number;
+  activationDays: number; // el regalo se activa dentro de estos días desde la compra (api/gift.ts)
   messageMaxLength: number;
 }
 

@@ -11,7 +11,7 @@ process.env.STRIPE_SECRET_KEY = 'sk_test_x';
 process.env.ORDERS_WEBHOOK_URL = 'https://script.test/exec';
 process.env.ORDERS_WEBHOOK_TOKEN = 'tok';
 
-const { default: handler, firstChoices } = await import('../api/gift');
+const { default: handler, firstChoices, isExpired } = await import('../api/gift');
 const { upcomingDeliveryDates } = await import('../src/commerce/delivery');
 const { giftFromMetadata } = await import('../api/_lib/clubRecords');
 
@@ -42,7 +42,7 @@ const activation = (over: any = {}) => ({
 
 beforeEach(() => {
   for (const f of [search, piUpdate, sheet]) f.mockReset();
-  search.mockResolvedValue({ data: [{ id: 'pi_gift', metadata: META }] });
+  search.mockResolvedValue({ data: [{ id: 'pi_gift', created: Math.floor(Date.now() / 1000) - 86_400, metadata: META }] });
   piUpdate.mockResolvedValue({});
   sheet.mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) });
 });
@@ -113,5 +113,29 @@ describe('POST /api/gift (activar)', () => {
     const res = await call('POST', activation({ code: 'SOPA-PRUEBA', firstDelivery: choices[0], ondoChooses: true }));
     expect(res.body).toMatchObject({ ok: true, demo: true });
     expect(sheet).not.toHaveBeenCalled();
+  });
+});
+
+describe('plazo de activación (60 días desde el pago)', () => {
+  const DAY = 86_400;
+  it('vence al pasar 60 días exactos', () => {
+    const paid = 1_800_000_000;
+    expect(isExpired(paid, new Date((paid + 60 * DAY - 60) * 1000))).toBe(false);
+    expect(isExpired(paid, new Date((paid + 60 * DAY + 60) * 1000))).toBe(true);
+  });
+
+  it('regalo vencido: GET lo dice y POST responde 410 sin escribir nada', async () => {
+    search.mockResolvedValue({ data: [{ id: 'pi_gift', created: Math.floor(Date.now() / 1000) - 61 * DAY, metadata: META }] });
+    expect((await call('GET', { code: 'SOPA-ABC234' })).body).toMatchObject({ expired: true, activated: false });
+    const res = await call('POST', activation());
+    expect(res.statusCode).toBe(410);
+    expect(res.body).toEqual({ error: 'expired' });
+    expect(sheet).not.toHaveBeenCalled();
+    expect(piUpdate).not.toHaveBeenCalled();
+  });
+
+  it('un regalo ya activado no cuenta como vencido', async () => {
+    search.mockResolvedValue({ data: [{ id: 'pi_gift', created: Math.floor(Date.now() / 1000) - 90 * DAY, metadata: { ...META, gift_status: 'activado' } }] });
+    expect((await call('GET', { code: 'SOPA-ABC234' })).body).toMatchObject({ expired: false, activated: true });
   });
 });

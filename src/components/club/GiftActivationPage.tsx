@@ -4,6 +4,7 @@
 // En modo test, el código SOPA-PRUEBA muestra un regalo de ejemplo que no guarda nada.
 import React, { useEffect, useState } from 'react';
 import { COMMERCE } from '../../commerce/config';
+import { GIFT_OPTIONS } from '../../commerce/plans';
 import { formatDeliveryDate } from '../../commerce/delivery';
 import type { Frequency } from '../../commerce/plans';
 import { SoupPicker, emptyPick, pickDone, pickItems, pickableSoups, type Pick } from './SoupPicker';
@@ -16,10 +17,10 @@ const S = CLUB.shared;
 
 // Lo que devuelve GET /api/gift (sin teléfonos ni correos).
 interface GiftInfo {
-  code: string; activated: boolean; recipientName: string; giverName: string; message: string; soups: number;
+  code: string; activated: boolean; expired: boolean; recipientName: string; giverName: string; message: string; soups: number;
   frequency: Frequency; months: number; deliveries: number; firstDelivery: string; choices: string[]; postal: string; demo: boolean;
 }
-type Lookup = 'idle' | 'checking' | 'notFound' | 'error' | 'active';
+type Lookup = 'idle' | 'checking' | 'notFound' | 'error' | 'active' | 'expired';
 
 const cleanCode = (v: string) => v.toUpperCase().replace(/\s/g, '').slice(0, 20);
 
@@ -60,6 +61,7 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
       if (!res.ok) { setLookup('error'); return; }
       const data: GiftInfo = await res.json();
       if (data.activated) { setLookup('active'); return; }
+      if (data.expired) { setLookup('expired'); return; }
       setGift(data);
       setFirst(data.choices.includes(data.firstDelivery) ? data.firstDelivery : data.choices[0]);
       setChoices(data.choices);
@@ -109,6 +111,8 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
         setMissing(t(A.firstChanged));
       } else if (data.error === 'already_active') {
         setMissing(t(A.alreadyActive));
+      } else if (data.error === 'expired') {
+        setMissing(t(A.codeExpired, { dias: String(GIFT_OPTIONS.activationDays) }));
       } else {
         setMissing(t(A.activateError));
       }
@@ -138,7 +142,12 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
   const duration = gift ? `${gift.months} ${gift.months === 1 ? (lang === 'es' ? 'mes' : 'month') : (lang === 'es' ? 'meses' : 'months')}` : '';
   const lookupMessage = {
     idle: t(A.codeHint), checking: t(A.codeChecking), notFound: t(A.codeNotFound), error: t(A.codeServerError), active: t(A.alreadyActive),
+    expired: t(A.codeExpired, { dias: String(GIFT_OPTIONS.activationDays) }),
   }[lookup];
+  const problem = lookup === 'notFound' || lookup === 'error' || lookup === 'active' || lookup === 'expired';
+  const helpMessage = lookup === 'expired'
+    ? (lang === 'es' ? `Hola Ondo, mi regalo ${code} venció y quiero ver si todavía lo puedo activar.` : `Hi Ondo, my gift ${code} has expired and I'd like to see if I can still activate it.`)
+    : (lang === 'es' ? `Hola Ondo, tengo una duda sobre mi regalo ${code}.` : `Hi Ondo, I have a question about my gift ${code}.`);
 
   return (
     <main id="contenido" className="bg-brand-cream">
@@ -168,13 +177,15 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
                   aria-invalid={lookup === 'notFound' || undefined} aria-describedby="codigo-ayuda" className={`${INPUT} font-semibold tracking-wider`} />
                 <button type="submit" disabled={lookup === 'checking'} className={`${CTA} disabled:opacity-60`}>{t(A.codeCta)}</button>
               </div>
-              <p id="codigo-ayuda" aria-live="polite" className={`mt-2 font-body text-[15px] ${lookup === 'notFound' || lookup === 'error' || lookup === 'active' ? 'text-brand-cta font-semibold' : 'text-brand-ink/80'}`}>
+              <p id="codigo-ayuda" aria-live="polite" className={`mt-2 font-body text-[15px] ${problem ? 'text-brand-cta font-semibold' : 'text-brand-ink/80'}`}>
                 {lookupMessage}
-                {lookup === 'active' && (
-                  <> <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer"
-                    href={whatsappLink(lang === 'es' ? `Hola Ondo, tengo una duda sobre mi regalo ${code}.` : `Hi Ondo, I have a question about my gift ${code}.`)}>WhatsApp</a></>
-                )}
               </p>
+              {(lookup === 'expired' || lookup === 'active') && (
+                <a href={whatsappLink(helpMessage)} target="_blank" rel="noopener noreferrer"
+                  className="mt-4 min-h-[48px] px-6 inline-flex items-center justify-center rounded-xl bg-brand-deep text-white font-title font-bold text-[17px]">
+                  {t(A.whatsappCta)}
+                </a>
+              )}
             </form>
           )}
         </div>

@@ -381,6 +381,8 @@
     "codeChecking": { "es": "Buscando tu regalo…", "en": "Looking for your gift…" },
     "codeNotFound": { "es": "No encontramos ese código. Revísalo; si el regalo se compró hace unos minutos, inténtalo otra vez en un rato.", "en": "We couldn't find that code. Check it; if the gift was bought a few minutes ago, try again shortly." },
     "codeServerError": { "es": "No pudimos revisar el código. Inténtalo de nuevo en un momento.", "en": "We couldn't check the code. Try again in a moment." },
+    "codeExpired": { "es": "Este regalo venció: se tenía que activar dentro de los {dias} días desde la compra. Escríbenos por WhatsApp y vemos qué podemos hacer.", "en": "This gift has expired: it had to be activated within {dias} days of purchase. Message us on WhatsApp and we'll see what we can do." },
+    "whatsappCta": { "es": "Escríbenos por WhatsApp", "en": "Message us on WhatsApp" },
     "alreadyActive": { "es": "Este regalo ya está activado. Si necesitas cambiar algo, escríbenos por WhatsApp.", "en": "This gift is already active. If you need to change anything, message us on WhatsApp." },
     "titleGeneric": { "es": "Alguien te regaló sopa.", "en": "Someone gave you soup." },
     "bodyGeneric": { "es": "Escribe el código de tu tarjeta para ver tu regalo, escoger tus primeras sopas y decirnos a dónde te las llevamos.", "en": "Enter the code on your card to see your gift, pick your first soups and tell us where to bring them." },

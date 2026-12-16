@@ -132,7 +132,9 @@ Where things live:
   (`subscription_cycle`) adds the next charge's deliveries; `customer.subscription.deleted` marks it cancelled.
   Old subscriptions (no `metadata.kind`) are ignored. `/regala/activar` → `api/gift.ts`: GET looks the code up with
   Stripe search (up to ~1 min lag), POST activates it once (Pedidos rows for every delivery, then PaymentIntent
-  `gift_status=activado`). In test mode `SOPA-PRUEBA` is a sample gift that writes nothing.
+  `gift_status=activado`). Activation closes `giftOptions.activationDays` (60) after payment (PaymentIntent `created`):
+  the page says it expired and shows a WhatsApp button; Ondo decides exceptions by hand. Gift terms also say all
+  deliveries happen within 6 months of activation (stated, not enforced). In test mode `SOPA-PRUEBA` is a sample gift that writes nothing.
   Preview (sk_test_) writes to the REAL sheet: in test mode every row is marked (`Estado`/`Origen` start with
   "PRUEBA · ", cart order names with "[Prueba]") and email subjects start with "[Prueba]" (`api/_lib/sheet.ts`).
 * "Solo suscriptores" soups (`onlySubscriptions` in products.json) can't be added to the cart: the
