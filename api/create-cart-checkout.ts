@@ -2,8 +2,8 @@ import Stripe from 'stripe';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import productsContent from '../src/content/products.json' with { type: 'json' };
 import { priceCart } from '../src/commerce/priceCart.js';
+import { deliveryLabel, findSlot, isPostalInZone, upcomingDeliveryDates } from '../src/commerce/delivery.js';
 import { COMMERCE } from '../src/commerce/config.js';
-import { deliveryLabel, findSlot, isPostalInZone, nextDeliveryDate } from '../src/commerce/delivery.js';
 import { PREVIEW_LIVE_KEY_ERROR, freeSoupCouponId, isLiveKeyOnPreview, stripeProductId } from './_lib/catalog.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -57,10 +57,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.status(400).json({ error: 'Aún no entregamos en ese código postal.' });
     return;
   }
-  const date = nextDeliveryDate();
-  if (deliveryDate && deliveryDate !== date) {
-    // Pasó el corte con la página abierta: el carrito muestra la nueva fecha y el cliente vuelve a pagar.
-    res.status(409).json({ error: 'delivery_date_changed', deliveryDate: date });
+  // El cliente escoge entre los próximos días de entrega. Si su día ya cerró (pasó el corte con la página
+  // abierta), 409: el carrito muestra el siguiente y el cliente vuelve a pagar. Sin fecha = el primero.
+  const choices = upcomingDeliveryDates(COMMERCE.cartDeliveryChoices);
+  const date = deliveryDate ? String(deliveryDate) : choices[0];
+  if (!choices.includes(date)) {
+    res.status(409).json({ error: 'delivery_date_changed', deliveryDate: choices[0] });
     return;
   }
 

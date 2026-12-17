@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, MessageCircle, ShoppingCart, X } from 'lucide-react';
 import { announcementText } from '../../commerce/cartCopy';
-import { nextDeliveryDate } from '../../commerce/delivery';
+import { activeDeliveryNotice, nextDeliveryDate } from '../../commerce/delivery';
 import { whatsappLink } from '../../commerce/whatsapp';
 
 type Lang = 'es' | 'en';
@@ -21,11 +21,20 @@ export function useNextDelivery(): string {
 }
 
 // `children` reemplaza el texto de la próxima entrega (las páginas del club tienen el suyo).
+// Si hay aviso de reparto (settings.json → deliveryNotice), va encima, en naranja claro.
 export function AnnouncementBar({ deliveryIso, lang, children }: { deliveryIso: string; lang: Lang; children?: React.ReactNode }) {
+  const notice = activeDeliveryNotice(lang);
   return (
-    <p className="bg-brand-deep text-brand-cream text-center font-body font-semibold text-[14px] leading-snug px-4 py-2">
-      {children ?? announcementText(deliveryIso, lang)}
-    </p>
+    <>
+      {notice && (
+        <p role="status" className="bg-brand-light-orange text-brand-ink text-center font-body font-semibold text-[14px] leading-snug px-4 py-2">
+          {notice}
+        </p>
+      )}
+      <p className="bg-brand-deep text-brand-cream text-center font-body font-semibold text-[14px] leading-snug px-4 py-2">
+        {children ?? announcementText(deliveryIso, lang)}
+      </p>
+    </>
   );
 }
 

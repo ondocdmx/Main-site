@@ -3,6 +3,7 @@
 // cuando se conecte el pago. Todo en centavos MXN, como priceCart().
 import settings from '../content/settings.json' with { type: 'json' };
 import { toCents } from './config.js';
+import { deliveryOnOrAfter } from './delivery.js';
 
 export type Frequency = 'mensual' | 'quincenal';
 
@@ -16,18 +17,18 @@ export interface SubscriptionPlan {
 
 export interface PlanPricing {
   plan: SubscriptionPlan;
-  deliveriesPerCycle: number; // entregas en cada cobro de 4 semanas
+  deliveriesPerCycle: number; // entregas en cada cobro mensual
   soupsPerCycle: number;
   perSoup: number; // centavos
   shippingPerDelivery: number; // centavos
   perDelivery: number; // sopas + envío de una entrega
-  perCycle: number; // lo que se cobra cada 4 semanas
+  perCycle: number; // lo que se cobra cada mes (mismo día del mes de la compra)
 }
 
 export const PLANS: SubscriptionPlan[] = (settings as any).subscriptionPlans;
-export const CYCLE_WEEKS: number = (settings as any).subscriptionCycleWeeks;
 
-// Mensual = 1 entrega cada 4 semanas; quincenal = 1 cada 2 semanas (2 por cobro).
+// Cobro mensual, el mismo día del mes en que se compró (Omar, dic 2026; Stripe: interval month).
+// Mensual = 1 entrega por cobro; quincenal = 2 (la segunda, 2 semanas después de la primera).
 export const deliveriesPerCycle = (frequency: Frequency) => (frequency === 'quincenal' ? 2 : 1);
 
 export function findPlan(frequency: Frequency, soups: number, plans: SubscriptionPlan[] = PLANS): SubscriptionPlan | undefined {
@@ -118,9 +119,32 @@ export function minGiftTotal(options: GiftOptions = GIFT_OPTIONS, plans: Subscri
   return totals.length ? Math.min(...totals) : 0;
 }
 
-// Fechas de las entregas del regalo a partir de la primera (AAAA-MM-DD): cada 2 o 4 semanas.
-export function giftDeliveryDates(firstIso: string, frequency: Frequency, deliveries: number): string[] {
-  const stepDays = frequency === 'quincenal' ? 14 : CYCLE_WEEKS * 7;
-  const start = new Date(`${firstIso}T00:00:00Z`).getTime();
-  return Array.from({ length: deliveries }, (_, i) => new Date(start + i * stepDays * 86_400_000).toISOString().slice(0, 10));
+// Mismo día, `months` meses después (AAAA-MM-DD); el 31 pasa al último día del mes si hace falta.
+export function addMonthsIso(iso: string, months: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const target = new Date(Date.UTC(y, m - 1 + months, 1));
+  const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(d, last));
+  return target.toISOString().slice(0, 10);
 }
+
+const addDaysIso = (iso: string, days: number) =>
+  new Date(new Date(`${iso}T00:00:00Z`).getTime() + days * 86_400_000).toISOString().slice(0, 10);
+
+// Calendario de entregas a partir de la primera (AAAA-MM-DD): una por mes (mismo día del mes) y, si es
+// quincenal, otra 2 semanas después. Cada fecha se mueve al siguiente día de entrega si ese día no hay
+// (otro día de la semana, vacaciones). Lo usan los regalos y la soupscripción.
+export function deliverySchedule(firstIso: string, frequency: Frequency, deliveries: number): string[] {
+  const per = deliveriesPerCycle(frequency);
+  const dates: string[] = [];
+  for (let i = 0; i < deliveries; i++) {
+    const base = addDaysIso(addMonthsIso(firstIso, Math.floor(i / per)), (i % per) * 14);
+    let date = i === 0 ? firstIso : deliveryOnOrAfter(base);
+    if (dates.length && date <= dates[dates.length - 1]) date = deliveryOnOrAfter(addDaysIso(dates[dates.length - 1], 1));
+    dates.push(date);
+  }
+  return dates;
+}
+
+// Entregas de un regalo: mismo calendario que la soupscripción.
+export const giftDeliveryDates = deliverySchedule;

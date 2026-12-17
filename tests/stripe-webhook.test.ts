@@ -38,7 +38,7 @@ function session(over: any = {}) {
     amount_subtotal: 37500,
     amount_total: 42500,
     total_details: { amount_discount: 0, amount_shipping: 5000 },
-    metadata: { delivery_date: DATE, delivery_slot: 'slot_9_13', delivery_postal: '06700', discount_type: '' },
+    metadata: { delivery_date: DATE, delivery_slot: 'slot_10_14', delivery_postal: '06700', discount_type: '' },
     customer_details: { email: 'ana@example.com', name: 'Ana', phone: '+525500000000' },
     shipping_details: { name: 'Ana', address: { line1: 'Calle 1', city: 'CDMX', state: 'CDMX', postal_code: '06700' } },
     line_items: { data: [{ description: 'Mega verde', quantity: 3 }] },
@@ -84,7 +84,7 @@ describe('api/stripe-webhook', () => {
     expect(body.reviewEmail).toBe('ondocdmx@gmail.com');
     expect(body.order).toMatchObject({
       session_id: 'cs_test_1', status: 'pagado', payment_method: 'card', email: 'ana@example.com',
-      stripe_postal: '06700', cart_postal: '06700', delivery_date: DATE, delivery_slot: 'slot_9_13',
+      stripe_postal: '06700', cart_postal: '06700', delivery_date: DATE, delivery_slot: 'slot_10_14',
       items: 'Mega verde x3', subtotal: 375, shipping: 50, total: 425, review_reasons: [],
     });
     expect(piUpdate).toHaveBeenCalledWith('pi_1', { metadata: { ondo_order_status: 'pagado' } });
@@ -155,9 +155,9 @@ describe('reviewReasons: OXXO y el corte', () => {
     // Pedido del lunes 2 de nov., pago confirmado el domingo 1 a las 20:00 (CDMX)
     expect(reviewReasons({ ...base, delivery_date: '2026-11-02' }, new Date('2026-11-01T20:00:00-06:00'))).toEqual([]);
   });
-  it('OXXO confirmado después del corte: entregar el lunes siguiente', () => {
+  it('OXXO confirmado después del corte: entregar el siguiente día de entrega', () => {
     expect(reviewReasons({ ...base, delivery_date: '2026-11-02' }, new Date('2026-11-02T09:00:00-06:00'))).toEqual([
-      'OXXO pagado después del corte del lunes 2 de noviembre: entregar el lunes 9 de noviembre',
+      'OXXO pagado después del corte del lunes 2 de noviembre: entregar el miércoles 4 de noviembre',
     ]);
   });
   it('tarjeta: nunca por el corte; pendientes: nunca', () => {

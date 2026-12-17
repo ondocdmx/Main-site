@@ -4,7 +4,7 @@
 // a mano (sopas escogidas por WhatsApp, estado de entrega).
 import { formatMXN } from '../../src/commerce/cartCopy.js';
 import { formatDeliveryDate, isPostalInZone } from '../../src/commerce/delivery.js';
-import { CYCLE_WEEKS, deliveriesPerCycle, giftDeliveryDates, type Frequency } from '../../src/commerce/plans.js';
+import { deliveriesPerCycle, deliverySchedule, giftDeliveryDates, type Frequency } from '../../src/commerce/plans.js';
 import { COMMERCE } from '../../src/commerce/config.js';
 import type { SheetFields, SheetOp, SheetRow } from './sheet.js';
 
@@ -203,15 +203,17 @@ export function giftActivationOps(g: Gift, a: Activation, now: Date): { ops: She
 
 // ── Soupscripción ──
 
-// Entregas del cobro número `cycle` (0 = el alta): la primera entrega + 4 semanas por cobro; quincenal = 2 por cobro.
+// Entregas del cobro número `cycle` (0 = el alta): un cobro por mes; quincenal = 2 entregas por cobro.
 export function subscriptionCycleDates(firstDelivery: string, frequency: Frequency, cycle: number): string[] {
-  const start = new Date(`${firstDelivery}T00:00:00Z`).getTime() + cycle * CYCLE_WEEKS * 7 * 86_400_000;
-  return giftDeliveryDates(new Date(start).toISOString().slice(0, 10), frequency, deliveriesPerCycle(frequency));
+  const per = deliveriesPerCycle(frequency);
+  return deliverySchedule(firstDelivery, frequency, (cycle + 1) * per).slice(cycle * per);
 }
 
-// Cuántos cobros van desde el alta: el periodo nuevo empieza cada 4 semanas exactas.
+// Cuántos cobros van desde el alta: se cobra cada mes, el mismo día del mes (Stripe ajusta el 29–31).
 export function cycleIndex(periodStart: number, startDate: number): number {
-  return Math.max(0, Math.round((periodStart - startDate) / (CYCLE_WEEKS * 7 * 86_400)));
+  const a = new Date(startDate * 1000);
+  const b = new Date(periodStart * 1000);
+  return Math.max(0, (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth());
 }
 
 export interface Subscriber { name: string; email: string; phone: string; address: string; postal: string }
@@ -297,7 +299,7 @@ export function subscriptionStartOps(session: any, now: Date): SheetOp[] {
       subject: `Nueva soupscripción: ${s.name || s.email} (${m.plan_id})`,
       text: [
         `${s.name} (${s.email} · ${s.phone}) se suscribió: ${m.soups_per_delivery} sopas ${frequencyLabel(m.frequency)}, ` +
-          `${formatMXN(session.amount_total ?? 0)} cada ${CYCLE_WEEKS} semanas.`,
+          `${formatMXN(session.amount_total ?? 0)} cada mes.`,
         `Entregas de este cobro: ${rows.map(r => fmtDate(String(r.fieldsIfNew!['Fecha de entrega']))).join(', ')}`,
         `Primera entrega: ${m.first_soups}`, `Dirección: ${s.address} · CP ${s.postal}`,
         m.taste && `Gustos: ${m.taste}`, m.notes && `Notas: ${m.notes}`, review && `REVISAR: ${review}`, '',

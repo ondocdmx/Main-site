@@ -22,6 +22,26 @@ function wallClock(now: Date, timeZone: string): Date {
 const toIso = (d: Date) => d.toISOString().slice(0, 10);
 const fromIso = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
+// ¿Hay entregas ese día? Días de deliveryDays salvo los cerrados, más los días extra.
+export function isDeliveryDay(iso: string, config: CommerceConfig = COMMERCE): boolean {
+  if (config.deliveryExtraDates.includes(iso)) return true;
+  return config.deliveryDays.includes(WEEKDAYS[fromIso(iso).getUTCDay()]) && !config.deliveryClosedDates.includes(iso);
+}
+
+// Aviso temporal de reparto (settings.json → deliveryNotice) si hoy (hora de CDMX) es antes de showUntil.
+export function activeDeliveryNotice(lang: 'es' | 'en' = 'es', now: Date = new Date(), config: CommerceConfig = COMMERCE): string {
+  const n = config.deliveryNotice;
+  if (!n || !n[lang]) return '';
+  return toIso(wallClock(now, config.orderCutoff.timeZone)) < n.showUntil ? n[lang] : '';
+}
+
+// Primer día de entrega igual o posterior a `iso`, sin mirar el corte (para calendarios de soupscripción y regalo).
+export function deliveryOnOrAfter(iso: string, config: CommerceConfig = COMMERCE): string {
+  let day = fromIso(iso).getTime();
+  for (let i = 0; i < 60; i++, day += DAY_MS) if (isDeliveryDay(toIso(new Date(day)), config)) return toIso(new Date(day));
+  throw new Error('Sin días de reparto configurados');
+}
+
 // Primer día de reparto cuyo corte no ha pasado. Devuelve 'AAAA-MM-DD' (fecha de Ciudad de México).
 // Corte = `daysBefore` días antes a las `time` (ej. domingo 23:59 para el lunes); el minuto del corte aún cuenta.
 export function nextDeliveryDate(now: Date = new Date(), config: CommerceConfig = COMMERCE): string {
@@ -29,9 +49,9 @@ export function nextDeliveryDate(now: Date = new Date(), config: CommerceConfig 
   const [h, m] = time.split(':').map(Number);
   const local = wallClock(now, timeZone);
   const today = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
-  for (let i = 0; i <= 14 + daysBefore; i++) {
+  for (let i = 0; i <= 60 + daysBefore; i++) {
     const day = new Date(today + i * DAY_MS);
-    if (!config.deliveryDays.includes(WEEKDAYS[day.getUTCDay()])) continue;
+    if (!isDeliveryDay(toIso(day), config)) continue;
     const cutoffEnd = day.getTime() - daysBefore * DAY_MS + (h * 60 + m + 1) * 60 * 1000;
     if (local.getTime() < cutoffEnd) return toIso(day);
   }
@@ -85,8 +105,8 @@ export function cutoffFor(iso: string, lang: 'es' | 'en' = 'es', config: Commerc
 export function upcomingDeliveryDates(count: number, now: Date = new Date(), config: CommerceConfig = COMMERCE): string[] {
   const dates: string[] = [];
   let day = fromIso(nextDeliveryDate(now, config)).getTime();
-  for (let guard = 0; dates.length < count && guard < count * 7 + 7; guard++, day += DAY_MS) {
-    if (config.deliveryDays.includes(WEEKDAYS[new Date(day).getUTCDay()])) dates.push(toIso(new Date(day)));
+  for (let guard = 0; dates.length < count && guard < count * 7 + 60; guard++, day += DAY_MS) {
+    if (isDeliveryDay(toIso(new Date(day)), config)) dates.push(toIso(new Date(day)));
   }
   return dates;
 }

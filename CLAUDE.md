@@ -43,7 +43,7 @@ Part 3 is where we are going: it is NOT built. Never treat Part 3 as a descripti
 * Type: geometric bold display for headings (current brand font, or Outfit 700–800 as fallback),
   clean sans for body (Inter or current body font).
 * Voice: warm, playful, "apapacho". Playful in headlines; literal and clear on buttons
-  ("Agregar", "Arma tu caja", "Pagar $475" — never vague CTAs like "¡Apapáchate!").
+  ("Agregar", "Escoge tu caja", "Pagar $475" — never vague CTAs like "¡Apapáchate!").
 * Food photography: always show the plated, cooked soup as the main image. Pouch photos are secondary.
 
 ### Reference
@@ -100,12 +100,20 @@ Where things live:
   (no pop-up before adding to cart any more) and again on the server. Out of zone: no checkout, a WhatsApp
   button, and an optional email; the postal code (and email) become a lead in Google Sheets. The subscription
   funnel keeps its own postal-code step.
-* Delivery day: `deliveryDays` (['monday']), `deliverySlots` and `orderCutoff` (1 day before, 23:59, Mexico City)
-  in settings.json, computed by `src/commerce/delivery.ts` for the cart, the funnel and the server. The server
-  re-checks slot, postal code and date (409 if the cutoff passed) and saves `delivery_date`, `delivery_slot`,
+  Every postal code typed on the site (cart, soupscripción, gift, activation) is logged by `usePostalLog()`
+  → `api/log-postal.ts` → sheet tab "Códigos postales" (one row per code: in zone, times, origin, first/last seen;
+  "Veces" needs Apps Script v2.1). Only the code, no personal data.
+* Delivery calendar (owner, 17 Dec 2026): `deliveryDays` (monday, wednesday, friday), `deliveryClosedDates`
+  (year-end break: nothing between 18 Dec and 3 Jan except `deliveryExtraDates` 29 Dec), `deliverySlots`
+  (10–14 h, 14–18 h) and `orderCutoff` (1 day before, 23:59, Mexico City) in settings.json, computed by
+  `src/commerce/delivery.ts` (`isDeliveryDay()`) for the cart, the funnel and the server. The cart customer
+  picks one of the next `cartDeliveryChoices` (3) delivery days and a slot. Soupscribers do NOT pick a day:
+  their first delivery is the next delivery day; gift recipients pick at activation. `deliveryNotice`
+  (settings.json, shown above the announcement bar until `showUntil`) announces the break. The server
+  re-checks slot, postal code and date (409 if the cutoff passed or the date is no longer offered) and saves `delivery_date`, `delivery_slot`,
   `delivery_postal`, `discount_type` on the Checkout Session and the PaymentIntent. Stripe collects the address.
 * Cart checkout (`api/create-cart-checkout.ts`): Stripe in Spanish (`es-419`), card only (Apple/Google Pay come
-  with card if enabled in the Dashboard), shipping as a shipping option "Entrega lunes 2 de noviembre, 9–13 h".
+  with card if enabled in the Dashboard), shipping as a shipping option "Entrega lunes 4 de enero, 10–14 h".
   `price_data` lines (Phase 1.3). OXXO (1-day voucher) is built but off: `oxxoEnabled` in settings.json; turn it
   on only after the checklist in `docs/checkout.md` §7. Setup and test-mode testing: `docs/checkout.md`.
 * Success page: `api/checkout-summary.ts` reads the order from Stripe (no personal data) for the Spanish
@@ -117,7 +125,8 @@ Where things live:
   time. There is no one-time 3-month plan today. Recurring plans can't be paid by transfer or OXXO.
 * New soupscription and gifts (tested in Stripe test mode on the preview; approved by Omar and merged to main
   16 Dec 2026; live needs the setup in `docs/checkout.md` §3–§4): `/soupscripciones` → `api/create-subscription-checkout.ts` charges `subscriptionPlans` every
-  4 weeks (`price_data` with `recurring`, no Price IDs; 4-soup plans add a recurring "Envío" line; promo codes allowed).
+  month on the day of purchase (owner, 17 Dec 2026; `recurring: month`, no Price IDs; subscriptions bought
+  16–17 Dec before this change bill every 4 weeks; 4-soup plans add a recurring "Envío" line; promo codes allowed).
   The buyer picks the first delivery's soups (or "Que Ondo escoja"), checked on the server and saved as
   `first_soups` metadata; later deliveries are picked with Ondo over WhatsApp. Gift recipients pick only their first
   delivery at activation (`src/components/club/SoupPicker.tsx`, shared).
@@ -176,9 +185,19 @@ Rules:
   It combines with free shipping (free shipping is not a discount).
 * Only ONE discount per order. If an order gets a free soup (11+ items), ONDOFIRST does not apply.
 * All free shipping applies only inside the delivery zone.
-* Delivery: Mondays, three slots (9–13 h, 13–17 h, 17–21 h). Order cutoff: Sunday 23:59 (Mexico City
-  time) for the next day's delivery. Enforced on the server, and the delivery date saved on every order.
-  Delivery days must be configurable (we may add a second day later).
+* Delivery: built (see Part 2, delivery calendar). Mon/Wed/Fri is a test of 3 days a week from 4 Jan 2027.
+
+Earmarked for the next session (owner, 17 Dec 2026; NOT built):
+
+* Veggie/vegan box: 3 vegan + 2 veggie (calabaza dahl, mega verde, gazpacho, coliflor, berenjena), $550.
+  Exception: this box + 1 extra soup ships free. Its own page, and a carousel with the Ondo box and the gift.
+  Needs a live Stripe Product and a plated photo.
+* Welcome pop-up: 10% for new visitors, by email, with a unique code per email (`ONDOFIRST-` + random letters
+  and digits) sent to that email. Applies to one-time orders and the first month of a soupscripción, never to
+  gifts. Omar approved showing this 10% (an exception to "no percentages on the site").
+* Aviso de privacidad under Mexican law (LFPDPPP): draft with placeholders, to be reviewed by a lawyer.
+* Later: automated customer emails, delivery reminders / "Tu próxima entrega" page, a renewal test, old-funnel
+  subscribers. WhatsApp automation is skipped for now.
 
 Decisions already made:
 

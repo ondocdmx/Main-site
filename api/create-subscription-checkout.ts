@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { PLANS, CYCLE_WEEKS, pricePlan } from '../src/commerce/plans.js';
+import { PLANS, pricePlan } from '../src/commerce/plans.js';
 import { formatMXN } from '../src/commerce/cartCopy.js';
 import { formatDeliveryDate, isPostalInZone, nextDeliveryDate } from '../src/commerce/delivery.js';
 import { PREVIEW_LIVE_KEY_ERROR, isLiveKeyOnPreview } from './_lib/catalog.js';
@@ -44,7 +44,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const priced = pricePlan(plan);
   const firstDelivery = nextDeliveryDate();
-  const recurring = { interval: 'week' as const, interval_count: CYCLE_WEEKS };
+  // Cada mes, el mismo día del mes de la compra (Stripe lo ajusta al último día en meses cortos).
+  const recurring = { interval: 'month' as const, interval_count: 1 };
   const frontendUrl = origin || process.env.FRONTEND_URL || 'http://localhost:3000';
 
   const metadata = {
@@ -86,7 +87,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       line_items,
       custom_text: {
         submit: {
-          message: `Cada ${CYCLE_WEEKS} semanas se cobran ${formatMXN(priced.perCycle)}: ${entregas} de ${plan.soups} sopas. ` +
+          message: `Cada mes se cobran ${formatMXN(priced.perCycle)}: ${entregas} de ${plan.soups} sopas. ` +
             `Primera entrega: ${formatDeliveryDate(firstDelivery)}. Pausas o cancelas cuando quieras.`,
         },
       },

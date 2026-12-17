@@ -13,6 +13,7 @@ import { CLUB, makeT } from './clubCopy';
 import ClubThanks, { returnedFromStripe } from './ClubThanks';
 import { openClubCheckout } from './clubCheckout';
 import { whatsappLink } from '../../commerce/whatsapp';
+import { usePostalLog } from '../usePostalLog';
 
 const C = CLUB.gift;
 const S = CLUB.shared;
@@ -42,6 +43,7 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute, activati
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [postal, setPostal] = useState('');
+  usePostalLog(postal, 'regalo');
   const [postalStatus, setPostalStatus] = useState<PostalStatus>('idle');
   const [message, setMessage] = useState(() => t(C.messageDefault));
   const [tastes, setTastes] = useState('');

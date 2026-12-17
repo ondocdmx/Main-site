@@ -313,26 +313,42 @@
   "welcomeCode": "ONDOFIRST",
   "welcomePercent": 10,
   "deliveryDays": [
-    "monday"
+    "monday",
+    "wednesday",
+    "friday"
   ],
+  "deliveryCalendarHelp": "deliveryClosedDates = días de reparto sin entregas (vacaciones, festivos). deliveryExtraDates = días de entrega fuera de deliveryDays (ej. un martes). Formato AAAA-MM-DD. El corte (orderCutoff) aplica igual: 1 día antes, 23:59.",
+  "deliveryClosedDates": [
+    "2026-12-18",
+    "2026-12-21",
+    "2026-12-23",
+    "2026-12-25",
+    "2026-12-28",
+    "2026-12-30",
+    "2027-01-01"
+  ],
+  "deliveryExtraDates": [
+    "2026-12-29"
+  ],
+  "cartDeliveryChoices": 3,
+  "deliveryNotice": {
+    "_ayuda": "Aviso arriba de la barra de anuncio hasta el día showUntil (sin incluir). Para quitarlo antes, borra el texto.",
+    "showUntil": "2027-01-04",
+    "es": "Pausa de fin de año: no hay entregas hasta el martes 29 de diciembre. Desde el lunes 4 de enero entregamos lunes, miércoles y viernes.",
+    "en": "Year-end break: no deliveries until Tuesday, December 29. From Monday, January 4 we deliver Mondays, Wednesdays and Fridays."
+  },
   "deliverySlots": [
     {
-      "id": "slot_9_13",
-      "start": "09:00",
-      "end": "13:00",
-      "label": "9–13 h"
+      "id": "slot_10_14",
+      "start": "10:00",
+      "end": "14:00",
+      "label": "10–14 h"
     },
     {
-      "id": "slot_13_17",
-      "start": "13:00",
-      "end": "17:00",
-      "label": "13–17 h"
-    },
-    {
-      "id": "slot_17_21",
-      "start": "17:00",
-      "end": "21:00",
-      "label": "17–21 h"
+      "id": "slot_14_18",
+      "start": "14:00",
+      "end": "18:00",
+      "label": "14–18 h"
     }
   ],
   "orderCutoff": {
@@ -424,8 +440,8 @@
     "en": "Seasonal soups made with local ingredients. We cook them, freeze them at their best and bring them to you. You just heat them up."
   },
   "homeCtaPrimary": {
-    "es": "Arma tu caja",
-    "en": "Build your box"
+    "es": "Escoge tu caja",
+    "en": "Choose your box"
   },
   "homeCtaSecondary": {
     "es": "Ver el menú",
@@ -452,8 +468,8 @@
     "en": "Pick your soups"
   },
   "homeStep1Desc": {
-    "es": "Arma tu caja o deja que nosotros elijamos las favoritas de la temporada.",
-    "en": "Build your box or let us pick the season’s favourites."
+    "es": "Escoge tus sopas o una caja con nuestras favoritas de la temporada.",
+    "en": "Pick your soups or a box with our favourites of the season."
   },
   "homeStep2Title": {
     "es": "Llegan congeladas a tu casa",
@@ -619,7 +635,6 @@
       "shippingPerDelivery": 0
     }
   ],
-  "subscriptionCycleWeeks": 4,
   "clubStripeProducts": {
     "_ayuda": "Products de Stripe de la soupscripción nueva y del regalo. El precio lo manda el servidor en cada pago (subscriptionPlans, giftOptions); aquí solo va a qué Product se suman las ventas. Los *Test los escribe scripts/stripe-test-club.mjs. subscription y gift (live) los creó Omar en el Dashboard (dic 2026).",
     "subscription": "prod_VoZkPYLG3WMD37",

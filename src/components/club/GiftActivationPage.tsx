@@ -11,6 +11,7 @@ import { SoupPicker, emptyPick, pickDone, pickItems, pickableSoups, type Pick } 
 import { CTA, H2, INPUT, LABEL, Pills, checkPostal, type Lang } from './ClubParts';
 import { CLUB, makeT } from './clubCopy';
 import { whatsappLink } from '../../commerce/whatsapp';
+import { usePostalLog } from '../usePostalLog';
 
 const A = CLUB.activation;
 const S = CLUB.shared;
@@ -46,6 +47,7 @@ export default function GiftActivationPage({ lang, products, resolveText }: {
   const [street, setStreet] = useState('');
   const [hood, setHood] = useState('');
   const [postal, setPostal] = useState('');
+  usePostalLog(postal, 'activación');
   const [notes, setNotes] = useState('');
   const [slot, setSlot] = useState<string>(COMMERCE.deliverySlots[0]?.id ?? '');
   const [optIn, setOptIn] = useState(false);

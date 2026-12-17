@@ -20,6 +20,11 @@ export interface CommerceConfig {
   welcomePercent: number;
   allowedPostalCodes: string[];
   deliveryDays: string[];
+  deliveryClosedDates: string[]; // días de reparto sin entregas ('AAAA-MM-DD')
+  deliveryExtraDates: string[]; // días de entrega fuera de deliveryDays
+  cartDeliveryChoices: number; // cuántas fechas ofrece el carrito
+  // Aviso temporal arriba de la barra de anuncio (vacaciones, cambios de reparto), hasta showUntil sin incluir.
+  deliveryNotice: { showUntil: string; es: string; en: string } | null;
   deliverySlots: DeliverySlot[];
   // Corte: `daysBefore` días antes de cada día de entrega, a la hora `time` (hora de `timeZone`).
   orderCutoff: { daysBefore: number; time: string; timeZone: string };
@@ -46,6 +51,10 @@ export const COMMERCE: CommerceConfig = {
   welcomePercent: settings.welcomePercent,
   allowedPostalCodes: deliveryZones.allowedPostalCodes,
   deliveryDays: settings.deliveryDays,
+  deliveryClosedDates: (settings as any).deliveryClosedDates || [],
+  deliveryExtraDates: (settings as any).deliveryExtraDates || [],
+  cartDeliveryChoices: Number((settings as any).cartDeliveryChoices) || 1,
+  deliveryNotice: (settings as any).deliveryNotice || null,
   deliverySlots: settings.deliverySlots,
   orderCutoff: settings.orderCutoff,
   whatsappNumber: settings.whatsappNumber,

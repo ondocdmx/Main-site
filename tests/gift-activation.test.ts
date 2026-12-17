@@ -36,7 +36,7 @@ async function call(method: string, data: any) {
 }
 const activation = (over: any = {}) => ({
   code: 'SOPA-ABC234', firstDelivery: D1, ondoChooses: false, firstSoups: [{ id: SOUP, quantity: 4 }], taste: 'todo', allergies: '',
-  fullName: 'Carolina Ruiz', phone: '55 1234 5678', street: 'Calle 3 #4', hood: 'Roma', postal: '06700', notes: '', slot: 'slot_9_13', optIn: true,
+  fullName: 'Carolina Ruiz', phone: '55 1234 5678', street: 'Calle 3 #4', hood: 'Roma', postal: '06700', notes: '', slot: 'slot_10_14', optIn: true,
   ...over,
 });
 
@@ -79,7 +79,7 @@ describe('POST /api/gift (activar)', () => {
     const body = JSON.parse(sheet.mock.calls[0][1].body);
     const pedidos = body.ops.find((o: any) => o.sheet === 'Pedidos');
     expect(pedidos.rows.map((r: any) => r.key)).toEqual(['SOPA-ABC234#1', 'SOPA-ABC234#2']);
-    expect(pedidos.rows[0].fieldsIfNew).toMatchObject({ 'Teléfono': '5512345678', Franja: '9–13 h', Correo: 'caro@example.com' });
+    expect(pedidos.rows[0].fieldsIfNew).toMatchObject({ 'Teléfono': '5512345678', Franja: '10–14 h', Correo: 'caro@example.com' });
     expect(pedidos.rows[0].fieldsIfNew.Sopas).toMatch(/ x4$/);
     expect(piUpdate).toHaveBeenCalledWith('pi_gift', { metadata: expect.objectContaining({ gift_status: 'activado', first_delivery: D1 }) });
   });

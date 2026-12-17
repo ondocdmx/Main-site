@@ -53,8 +53,8 @@
       "id": "pagos",
       "pregunta": { "es": "¿Cómo puedo pagar?", "en": "How can I pay?" },
       "respuesta": {
-        "es": "Con tarjeta de crédito o débito, en la página de pago segura de Stripe. Las soupscripciones se cobran con tarjeta cada 4 semanas.",
-        "en": "By credit or debit card, on Stripe's secure checkout page. Soupscriptions are charged to your card every 4 weeks."
+        "es": "Con tarjeta de crédito o débito, en la página de pago segura de Stripe. Las soupscripciones se cobran con tarjeta cada mes, el mismo día del mes en que te suscribiste.",
+        "en": "By credit or debit card, on Stripe's secure checkout page. Soupscriptions are charged to your card every month, on the same day of the month you signed up."
       }
     },
     {

@@ -141,18 +141,18 @@ describe('webhook: soupscripción nueva', () => {
     expect(records.subscriberReview(s, '06700')).toBe('CP distinto: página 06700, Stripe 99999 · CP de Stripe fuera de zona: 99999');
   });
 
-  it('renovación: entregas del cobro 2 (semanas 5 a 8) y contador de cobros', async () => {
-    const start = 1_767_000_000;
+  it('renovación: entregas del segundo mes y contador de cobros', async () => {
+    const start = Date.parse('2026-12-17T16:00:00Z') / 1000;
     subRetrieve.mockResolvedValue({ id: 'sub_1', start_date: start, metadata: { ...SUB_META, ship_name: 'Luis Pérez', ship_postal: '06700' } });
     const invoice = { object: 'invoice', billing_reason: 'subscription_cycle', subscription: 'sub_1', amount_paid: 134400,
-      lines: { data: [{ period: { start: start + 28 * 86_400 + 30 } }] } };
+      lines: { data: [{ period: { start: Date.parse('2027-01-17T16:00:00Z') / 1000 } }] } };
     const res = await deliver('invoice.paid', invoice);
     expect(res.body).toMatchObject({ renewal: 'sub_1' });
     const body = sent();
     expect(op(body, 'upsert', 'Soupscripciones').rows[0]).toMatchObject({ key: 'sub_1', fields: { Cobros: 2, Estado: 'activa' } });
     expect(op(body, 'upsert', 'Pedidos').rows.map((r: any) => [r.key, r.fieldsIfNew['Fecha de entrega'], r.fieldsIfNew.Sopas])).toEqual([
-      ['sub_1#3', '2027-02-01', 'Por escoger con Ondo (6 sopas)'],
-      ['sub_1#4', '2027-02-15', 'Por escoger con Ondo (6 sopas)'],
+      ['sub_1#3', '2027-02-05', 'Por escoger con Ondo (6 sopas)'],
+      ['sub_1#4', '2027-02-19', 'Por escoger con Ondo (6 sopas)'],
     ]);
   });
 
@@ -192,7 +192,7 @@ describe('modo test: pagos de prueba marcados en la hoja real', () => {
   it('activación de regalo en modo test: las entregas en Pedidos quedan como PRUEBA', () => {
     const { ops } = records.giftActivationOps(records.giftFromMetadata(GIFT_META), {
       firstDelivery: '2027-01-11', firstSoups: 'Que Ondo escoja', taste: '', allergies: '', fullName: 'C', phone: '5512345678',
-      street: 'a', hood: 'b', postal: '06700', notes: '', slot: '9–13 h', optIn: true, email: '',
+      street: 'a', hood: 'b', postal: '06700', notes: '', slot: '10–14 h', optIn: true, email: '',
     }, new Date());
     const marked = markTestOps(ops);
     expect((marked.find((o: any) => o.sheet === 'Pedidos') as any).rows[0].fieldsIfNew.Estado).toBe('PRUEBA · pagado');
@@ -201,23 +201,25 @@ describe('modo test: pagos de prueba marcados en la hoja real', () => {
 });
 
 describe('clubRecords', () => {
-  it('fechas por cobro: mensual 1 entrega cada 4 semanas', () => {
+  it('fechas por cobro: mensual, 1 entrega por mes (mismo día del mes, en día de entrega)', () => {
     expect(records.subscriptionCycleDates('2027-01-04', 'mensual', 0)).toEqual(['2027-01-04']);
-    expect(records.subscriptionCycleDates('2027-01-04', 'mensual', 2)).toEqual(['2027-03-01']);
-    expect(records.cycleIndex(1000 + 56 * 86_400 - 3600, 1000)).toBe(2);
+    expect(records.subscriptionCycleDates('2027-01-04', 'mensual', 2)).toEqual(['2027-03-05']);
+    const t = (iso: string) => Date.parse(iso) / 1000;
+    expect(records.cycleIndex(t('2027-03-17T10:00:00Z'), t('2027-01-17T09:00:00Z'))).toBe(2);
+    expect(records.cycleIndex(t('2027-02-28T10:00:00Z'), t('2027-01-31T09:00:00Z'))).toBe(1);
   });
 
   it('activación: una fila por entrega, sin pisar lo editado, y destinatario con su permiso de WhatsApp', () => {
     const g = records.giftFromMetadata(GIFT_META);
     const { ops, dates } = records.giftActivationOps(g, {
       firstDelivery: '2027-01-11', firstSoups: 'Que Ondo escoja', taste: '', allergies: 'nuez', fullName: 'Carolina Ruiz',
-      phone: '5512345678', street: 'Calle 3 #4', hood: 'Roma', postal: '06700', notes: '', slot: '9–13 h', optIn: true, email: '',
+      phone: '5512345678', street: 'Calle 3 #4', hood: 'Roma', postal: '06700', notes: '', slot: '10–14 h', optIn: true, email: '',
     }, new Date('2027-01-05T12:00:00Z'));
     expect(dates).toHaveLength(6);
     expect(dates[1]).toBe('2027-01-25');
     const pedidos = ops.find((o: any) => o.sheet === 'Pedidos') as any;
     expect(pedidos.rows).toHaveLength(6);
-    expect(pedidos.rows[0]).toMatchObject({ key: 'SOPA-ABC234#1', fields: {}, fieldsIfNew: { Sopas: 'Que Ondo escoja', Pago: 'regalo', Franja: '9–13 h' } });
+    expect(pedidos.rows[0]).toMatchObject({ key: 'SOPA-ABC234#1', fields: {}, fieldsIfNew: { Sopas: 'Que Ondo escoja', Pago: 'regalo', Franja: '10–14 h' } });
     expect(pedidos.rows[0].fieldsIfNew.Notas).toContain('Alergias: nuez');
     expect((ops.find((o: any) => o.sheet === 'Regalos') as any).rows[0].fields).toMatchObject({ Estado: 'activado', 'Dirección': 'Calle 3 #4, Roma' });
     expect((ops.find((o: any) => o.sheet === 'Clientes') as any).rows[0]).toMatchObject({ key: '5512345678', fields: { 'Acepta WhatsApp': 'sí' } });

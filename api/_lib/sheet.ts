@@ -4,7 +4,8 @@ import { COMMERCE } from '../../src/commerce/config.js';
 import { isTestMode } from './catalog.js';
 
 export type SheetFields = Record<string, string | number | boolean | null | undefined>;
-export interface SheetRow { key: string; fields: SheetFields; fieldsIfNew?: SheetFields }
+// fieldsAdd: suma al número que ya tenga la celda (ej. Veces + 1); necesita el Apps Script de dic 2026 (v2.1).
+export interface SheetRow { key: string; fields: SheetFields; fieldsIfNew?: SheetFields; fieldsAdd?: Record<string, number> }
 export type SheetOp =
   | { type: 'upsert'; sheet: string; headers?: string[]; rows: SheetRow[] }
   | { type: 'email'; onceKey: string; to: string; subject: string; text: string; html?: string;

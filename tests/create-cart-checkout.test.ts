@@ -25,7 +25,7 @@ const VEG: string = products.find(p => !p.isBox && !p.soldOut && !p.onlySubscrip
 if (!VEG) throw new Error('Las pruebas necesitan al menos una sopa de $125 a la venta en products.json');
 const BOX = '8ceb6e4e-f0ba-4c24-a9f4-32899bd3ebd2'; // ondo-box, $600
 const SUBS_ONLY = '426a504e-5a54-4615-b7a3-298fd51de371'; // chowder, solo suscripción
-const delivery = { deliverySlot: 'slot_9_13', deliveryPostal: '06700' };
+const delivery = { deliverySlot: 'slot_10_14', deliveryPostal: '06700' };
 
 async function call(body: any) {
   const res: any = { statusCode: 200, body: null };
@@ -124,7 +124,7 @@ describe('api/create-cart-checkout', () => {
     expect(res.statusCode).toBe(200);
     const p = params();
     expect(shippingAmount()).toBe(5000);
-    expect(p.shipping_options[0].shipping_rate_data.display_name).toMatch(/^Entrega lunes \d+ de \w+, 9–13 h$/);
+    expect(p.shipping_options[0].shipping_rate_data.display_name).toMatch(/^Entrega \S+ \d+ de \S+, 10–14 h$/);
     expect(p.line_items).toHaveLength(1);
     expect(p.line_items.some((l: any) => l.price_data.unit_amount === 5000)).toBe(false); // el envío no es una línea
     expect(p.allow_promotion_codes).toBe(true);
@@ -191,7 +191,7 @@ describe('api/create-cart-checkout', () => {
     await call({ items: [{ id: VEG, quantity: 2 }] });
     const p = params();
     expect(p.metadata).toMatchObject({
-      delivery_date: nextDeliveryDate(), delivery_slot: 'slot_9_13', delivery_postal: '06700', discount_type: '',
+      delivery_date: nextDeliveryDate(), delivery_slot: 'slot_10_14', delivery_postal: '06700', discount_type: '',
     });
     expect(p.payment_intent_data.metadata).toEqual(p.metadata);
   });

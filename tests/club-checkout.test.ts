@@ -35,12 +35,12 @@ beforeEach(() => {
 describe('api/create-subscription-checkout', () => {
   const expected: Record<string, number> = { mensual4: 53000, mensual6: 70800, mensual8: 92000, quincenal4: 102000, quincenal6: 134400, quincenal8: 176000 };
   for (const [planId, cents] of Object.entries(expected)) {
-    it(`${planId}: cobra ${cents / 100} cada 4 semanas`, async () => {
+    it(`${planId}: cobra ${cents / 100} cada mes`, async () => {
       await callSub({ planId, postal: '06700' });
       const p = params();
       expect(p.mode).toBe('subscription');
       expect(total(p)).toBe(cents);
-      for (const l of p.line_items) expect(l.price_data.recurring).toEqual({ interval: 'week', interval_count: 4 });
+      for (const l of p.line_items) expect(l.price_data.recurring).toEqual({ interval: 'month', interval_count: 1 });
     });
   }
 

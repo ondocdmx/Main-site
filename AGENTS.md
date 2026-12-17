@@ -111,8 +111,8 @@ hero/pasos; < 300 KB). Al añadir fotos, optimizarlas igual.
 - **Suscripción** (`api/create-checkout-session.ts`): funnel quincenal/mensual
   × 4/6/10 sopas. Price IDs y montos en `settings.json` (`productId*`,
   `amount*`, `price*`). Siempre con `allow_promotion_codes: true`.
-- **Soupscripción nueva y regalo** (en main desde el 16 dic 2026): `api/create-subscription-checkout.ts` (cobro cada 4
-  semanas desde `subscriptionPlans`) y `api/create-gift-checkout.ts` (pago único; crea el código `SOPA-XXXXXX` y lo
+- **Soupscripción nueva y regalo** (en main desde el 16 dic 2026): `api/create-subscription-checkout.ts` (cobro mensual,
+  el mismo día del mes, desde `subscriptionPlans`) y `api/create-gift-checkout.ts` (pago único; crea el código `SOPA-XXXXXX` y lo
   guarda en la metadata del pago). Products en `settings.json` → `clubStripeProducts`; pantalla de gracias con
   `api/club-summary.ts`. Después del pago, el webhook escribe Regalos / Soupscripciones / Pedidos / Clientes
   (`api/_lib/clubRecords.ts`) y manda la tarjeta del regalo (`api/_lib/giftEmail.ts`); activación en `api/gift.ts`
@@ -122,9 +122,12 @@ hero/pasos; < 300 KB). Al añadir fotos, optimizarlas igual.
   subtotal ≥ `freeShippingMinAmount` ($725, antes de descuentos); si no, se
   cobra (no hay recogida en tienda). `shippingStripeProductId` y
   `shippingStripePriceId` ya no los usa el código.
-- Entrega: `deliveryDays`, `deliverySlots`, `orderCutoff` en `settings.json`;
-  `src/commerce/delivery.ts` calcula la fecha (hora de CDMX) para carrito,
-  funnel y servidor. Carrito: `src/components/CartDrawer.tsx`; página de
+- Entrega: `deliveryDays` (lun/mié/vie), `deliveryClosedDates`, `deliveryExtraDates`,
+  `deliverySlots` (10–14 h, 14–18 h), `orderCutoff`, `cartDeliveryChoices` y `deliveryNotice`
+  (aviso arriba de la barra) en `settings.json`; `src/commerce/delivery.ts` calcula las fechas
+  (hora de CDMX) para carrito, funnel y servidor. En el carrito se escoge día y franja.
+- Códigos postales: todo CP que se escribe en el sitio va a la pestaña "Códigos postales"
+  (`src/components/usePostalLog.ts` → `api/log-postal.ts`). Carrito: `src/components/CartDrawer.tsx`; página de
   éxito: `src/components/OrderSuccess.tsx` + `api/checkout-summary.ts`.
 - `apiVersion` de Stripe fijada en `'2024-06-20'`.
 

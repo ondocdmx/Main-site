@@ -12,6 +12,7 @@ import { CLUB, makeT } from './clubCopy';
 import ClubThanks, { returnedFromStripe } from './ClubThanks';
 import { openClubCheckout } from './clubCheckout';
 import { SoupPicker, emptyPick, pickDone, pickItems, pickTotal, pickableSoups, type Pick } from './SoupPicker';
+import { usePostalLog } from '../usePostalLog';
 
 const C = CLUB.soupscription;
 const S = CLUB.shared;
@@ -42,6 +43,7 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute, activat
   const [otherOpen, setOtherOpen] = useState(false);
   const [other, setOther] = useState('');
   const [postal, setPostal] = useState(() => localStorage.getItem('ondo_cart_postal') || '');
+  usePostalLog(postal, 'soupscripción');
   const [postalStatus, setPostalStatus] = useState<PostalStatus>('idle');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);

@@ -76,10 +76,10 @@ describe('boxShippingNote', () => {
 describe('checkoutBlocker', () => {
   it('explica qué falta', () => {
     expect(checkoutBlocker({ slot: null, postalValid: false, postalInZone: false })).toBe('slotAndPostal');
-    expect(checkoutBlocker({ slot: 'slot_9_13', postalValid: false, postalInZone: false })).toBe('postal');
+    expect(checkoutBlocker({ slot: 'slot_10_14', postalValid: false, postalInZone: false })).toBe('postal');
     expect(checkoutBlocker({ slot: null, postalValid: true, postalInZone: true })).toBe('slot');
-    expect(checkoutBlocker({ slot: 'slot_9_13', postalValid: true, postalInZone: false })).toBe('outOfZone');
-    expect(checkoutBlocker({ slot: 'slot_9_13', postalValid: true, postalInZone: true })).toBeNull();
+    expect(checkoutBlocker({ slot: 'slot_10_14', postalValid: true, postalInZone: false })).toBe('outOfZone');
+    expect(checkoutBlocker({ slot: 'slot_10_14', postalValid: true, postalInZone: true })).toBeNull();
     expect(blockerMessage('slot')).toBe('Elige una franja de entrega para continuar');
   });
 });

@@ -6,10 +6,11 @@ import type { CartPricing } from '../commerce/priceCart';
 import { COMMERCE } from '../commerce/config';
 import { whatsappLink } from '../commerce/whatsapp';
 import { blockerMessage, cartTitle, checkoutBlocker, formatMXN, freeSoupLabel, progressMessage } from '../commerce/cartCopy';
-import { formatDeliveryDate, isPostalInZone, isValidPostal, nextDeliveryDate, normalizePostal } from '../commerce/delivery';
+import { formatDeliveryDate, isPostalInZone, isValidPostal, normalizePostal, upcomingDeliveryDates } from '../commerce/delivery';
 import { productToItem, pushEcommerce } from '../analytics';
 import { SoupImage, imagesFor } from './shop/media';
 import { cartSuggestions } from './shop/shopList';
+import { usePostalLog } from './usePostalLog';
 
 type Lang = 'es' | 'en';
 export type CartLine = { product: any; quantity: number };
@@ -44,15 +45,22 @@ export default function CartDrawer({ isOpen, onClose, onBrowse, cart, pricing, l
     return COMMERCE.deliverySlots.some(s => s.id === saved) ? saved : null;
   });
   const [postal, setPostal] = useState<string>(() => normalizePostal(readStore(POSTAL_KEY) || readStore('ondo_delivery_postal') || ''));
-  // La fecha se recalcula cada minuto: si pasa el corte con el carrito abierto, cambia sola.
-  const [deliveryDate, setDeliveryDate] = useState(() => nextDeliveryDate());
+  usePostalLog(postal, 'carrito');
+  // El cliente escoge el día entre los próximos (settings.json → cartDeliveryChoices). Las opciones se recalculan
+  // cada minuto: si pasa el corte con el carrito abierto, ese día desaparece y se escoge el siguiente.
+  const [dateChoices, setDateChoices] = useState(() => upcomingDeliveryDates(COMMERCE.cartDeliveryChoices));
+  const [deliveryDate, setDeliveryDate] = useState(() => dateChoices[0]);
   const [isPaying, setIsPaying] = useState(false);
   const [payError, setPayError] = useState('');
   const [notifyEmail, setNotifyEmail] = useState('');
   const [notifySent, setNotifySent] = useState(false);
 
   useEffect(() => {
-    const id = setInterval(() => setDeliveryDate(nextDeliveryDate()), 60_000);
+    const id = setInterval(() => {
+      const next = upcomingDeliveryDates(COMMERCE.cartDeliveryChoices);
+      setDateChoices(prev => (prev.join() === next.join() ? prev : next));
+      setDeliveryDate(prev => (next.includes(prev) ? prev : next[0]));
+    }, 60_000);
     return () => clearInterval(id);
   }, []);
   useEffect(() => { if (slot) writeStore(SLOT_KEY, slot); }, [slot]);
@@ -100,7 +108,9 @@ export default function CartDrawer({ isOpen, onClose, onBrowse, cart, pricing, l
     // Si todo va bien, el navegador ya se fue a Stripe. Si no, se explica aquí mismo.
     if (!result.deliveryDate && !result.error) return; // el navegador ya va camino a Stripe
     if (result.deliveryDate) {
-      setDeliveryDate(result.deliveryDate);
+      const next = upcomingDeliveryDates(COMMERCE.cartDeliveryChoices);
+      setDateChoices(next);
+      setDeliveryDate(next.includes(result.deliveryDate) ? result.deliveryDate : next[0]);
       setPayError(es
         ? `Pasó la hora de corte: tu pedido ahora llega el ${formatDeliveryDate(result.deliveryDate)}. Revisa y vuelve a pagar.`
         : `The cutoff passed: your order now arrives ${formatDeliveryDate(result.deliveryDate, 'en')}. Check and pay again.`);
@@ -246,7 +256,22 @@ export default function CartDrawer({ isOpen, onClose, onBrowse, cart, pricing, l
                 <h3 id="cart-delivery-title" className="font-title font-bold text-[18px] mb-3">
                   {es ? `Llega el ${dateText}` : `Arrives ${dateText}`}
                 </h3>
-                <div className="grid grid-cols-3 gap-2" role="group" aria-label={es ? 'Franja de entrega' : 'Delivery slot'}>
+                {dateChoices.length > 1 && (
+                  <div className="grid grid-cols-3 gap-2 mb-2" role="group" aria-label={es ? 'Día de entrega' : 'Delivery day'}>
+                    {dateChoices.map(d => (
+                      <button
+                        key={d}
+                        type="button"
+                        aria-pressed={deliveryDate === d}
+                        onClick={() => setDeliveryDate(d)}
+                        className={`min-h-14 px-1 rounded-xl border font-title font-bold text-[15px] leading-tight transition-colors ${deliveryDate === d ? 'bg-brand-deep border-brand-deep text-white' : 'bg-brand-card border-brand-ink/25 hover:border-brand-deep'}`}
+                      >
+                        {formatDeliveryDate(d, lang, true)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className={`grid gap-2 ${COMMERCE.deliverySlots.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`} role="group" aria-label={es ? 'Franja de entrega' : 'Delivery slot'}>
                   {COMMERCE.deliverySlots.map(s => (
                     <button
                       key={s.id}

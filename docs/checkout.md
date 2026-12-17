@@ -13,7 +13,7 @@ y no cambian hasta la Fase 5.
    - en español (`es-419`), dirección solo en México;
    - **una línea por sopa** con el precio de `products.json` (`price_data`), apuntando al Product de
      Stripe de esa sopa (las ventas siguen sumando por sopa en los reportes);
-   - el **envío** como opción de envío: "Entrega lunes 2 de noviembre, 9–13 h", $50 o $0;
+   - el **envío** como opción de envío: "Entrega lunes 4 de enero, 10–14 h", $50 o $0;
    - **20% desde 10 artículos**: un cupón que el servidor crea solo (`ondo_bulk_20_…`), válido solo
      para las sopas individuales (ni la caja ni el envío). Si se añade una sopa nueva, el servidor
      crea un cupón nuevo con ella: ya no hay que tocar cupones a mano;
@@ -112,6 +112,11 @@ Qué escribe la versión 2 (pestañas nuevas que se crean solas):
 - **Clientes**: una fila por persona (correo, o teléfono si no hay correo), con su origen y si acepta WhatsApp.
 - **Correos**: registro de cada correo mandado (la tarjeta del regalo y los avisos a Ondo), para no repetirlos.
 
+**Versión 2.1** (17 dic 2026): añade la pestaña **Códigos postales** (una fila por CP escrito en el sitio:
+en zona sí/no, veces, origen, primera y última vez). Actualiza igual que arriba (pegar + Nueva versión). Sin
+actualizar, la pestaña se llena igual pero "Veces" queda vacía. La pestaña aparece en la hoja donde está este
+script.
+
 **Pagos de prueba en la hoja real.** La Preview (clave `sk_test_`) escribe en la misma hoja que producción.
 Todo lo que viene de modo test llega marcado: "Estado" (y "Origen" en Clientes) empieza con `PRUEBA · `, el
 nombre del pedido del carrito con `[Prueba]`, y los correos llevan `[Prueba]` en el asunto. Esas filas no se
@@ -143,7 +148,7 @@ número de 3 cifras; nombre y dirección: cualquiera (código postal de la zona,
 
 **Pago con tarjeta que funciona**
 1. Carrito con 3 sopas, franja y CP 06700 → "Pagar".
-2. En Stripe: la página está en español, el resumen muestra las sopas, "Entrega lunes …, 9–13 h" y $50.
+2. En Stripe: la página está en español, el resumen muestra las sopas, "Entrega lunes …, 10–14 h" y $50.
 3. Tarjeta `4242 4242 4242 4242` → Pagar.
 4. Debes ver la página de éxito con el pedido. En la hoja: una fila `pagado`, `card`.
 5. Repite con 6 vegetarianas (envío $0) y con 10 sopas (línea "20% desde 10 sopas", solo en las sopas).

@@ -4,6 +4,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle, Copy, MessageCircle } from 'lucide-react';
 import { formatDeliveryDate } from '../../commerce/delivery';
+import { whatsappLink } from '../../commerce/whatsapp';
 import { CTA, Rich, type Lang } from './ClubParts';
 import { CLUB, makeT } from './clubCopy';
 
@@ -27,29 +28,49 @@ export default function ClubThanks({ lang, sessionId, activationRoute }: { lang:
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    fetch(`/api/club-summary?session_id=${encodeURIComponent(sessionId)}`)
-      .then(r => (r.ok ? r.json() : Promise.reject()))
+    // Un reintento si falla (red lenta justo al volver de Stripe).
+    const load = () => fetch(`/api/club-summary?session_id=${encodeURIComponent(sessionId)}`)
+      .then(r => (r.ok ? r.json() : Promise.reject()));
+    load()
+      .catch(() => new Promise(r => setTimeout(r, 1500)).then(load))
       .then(setSummary)
       .catch(() => setFailed(true));
   }, [sessionId]);
   useEffect(() => { if (summary) heading.current?.focus(); }, [summary]);
 
-  if (failed) return null; // sin resumen, la página se ve normal
-  if (!summary) return <div className="min-h-[200px]" aria-busy="true" />;
-
   const box = 'max-w-[720px] mx-auto px-5 md:px-8 py-10 md:py-14';
+  const kicker = (
+    <p className="inline-flex items-center gap-2 font-body font-semibold text-[13px] tracking-[0.12em] uppercase text-brand-mid">
+      <CheckCircle className="w-5 h-5" aria-hidden="true" />{t(S.thanksKicker)}
+    </p>
+  );
+
+  // Se muestra al instante al volver de Stripe (antes de leer el resumen), para que nadie crea que no pasó nada.
+  if (!summary) {
+    return (
+      <section className={box} aria-labelledby="gracias-titulo" aria-busy={!failed}>
+        {kicker}
+        <h2 id="gracias-titulo" className="mt-3 font-title font-extrabold text-[36px] md:text-[48px] leading-tight">{t(S.thanksLoadingTitle)}</h2>
+        <p className="mt-4 font-body text-[18px] leading-relaxed" role="status">
+          {failed ? t(S.thanksFallback) : t(S.thanksLoading)}
+        </p>
+        {failed && (
+          <a href={whatsappLink(lang === 'es' ? 'Hola Ondo, acabo de pagar y quiero confirmar mi pedido.' : 'Hi Ondo, I just paid and want to confirm my order.')}
+            target="_blank" rel="noopener noreferrer"
+            className="mt-5 min-h-[48px] px-6 inline-flex items-center justify-center rounded-xl bg-brand-deep text-white font-title font-bold text-[17px]">
+            WhatsApp
+          </a>
+        )}
+      </section>
+    );
+  }
+
   const freq = (summary.frequency === 'quincenal' ? S.quincenal : S.mensual)[lang].toLowerCase();
   const fecha = summary.firstDelivery ? formatDeliveryDate(summary.firstDelivery, lang) : '';
 
   if (!summary.paid) {
     return <section className={box}><p className="font-body text-[17px]" role="status">{t(S.thanksPending)}</p></section>;
   }
-
-  const kicker = (
-    <p className="inline-flex items-center gap-2 font-body font-semibold text-[13px] tracking-[0.12em] uppercase text-brand-mid">
-      <CheckCircle className="w-5 h-5" aria-hidden="true" />{t(S.thanksKicker)}
-    </p>
-  );
 
   if (summary.kind === 'subscription') {
     const C = CLUB.soupscription;

@@ -115,7 +115,7 @@ function upsert(name, headers, rows) {
   var sheet = t.sheet, header = t.header;
   for (var r = 0; r < rows.length; r++) {
     var item = rows[r];
-    var all = Object.keys(item.fields || {}).concat(Object.keys(item.fieldsIfNew || {}));
+    var all = Object.keys(item.fields || {}).concat(Object.keys(item.fieldsIfNew || {})).concat(Object.keys(item.fieldsAdd || {}));
     for (var h = 0; h < all.length; h++) {
       if (header.indexOf(all[h]) < 0) { header.push(all[h]); sheet.getRange(1, header.length).setValue(all[h]); }
     }
@@ -127,8 +127,18 @@ function upsert(name, headers, rows) {
     }
     writeFields(sheet, header, row, item.fields || {});
     if (isNew) writeFields(sheet, header, row, item.fieldsIfNew || {});
+    addFields(sheet, header, row, item.fieldsAdd || {});
   }
   return name + ':' + rows.length;
+}
+
+// fieldsAdd: suma al número que ya hay en la celda (ej. "Veces" en Códigos postales). v2.1, dic 2026.
+function addFields(sheet, header, row, fields) {
+  var keys = Object.keys(fields);
+  for (var k = 0; k < keys.length; k++) {
+    var cell = sheet.getRange(row, header.indexOf(keys[k]) + 1);
+    cell.setValue((Number(cell.getValue()) || 0) + Number(fields[keys[k]] || 0));
+  }
 }
 
 function writeFields(sheet, header, row, fields) {

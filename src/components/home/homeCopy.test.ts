@@ -12,10 +12,10 @@ describe('homeCopy', () => {
   it('llena la copy con la configuración', () => {
     const tokens = homeTokens('2026-11-02', 'es', settings);
     expect(tokens).toMatchObject({
-      entrega: 'lunes 2 de noviembre', dias: 'lunes', franjas: '9–13 h, 13–17 h y 17–21 h',
+      entrega: 'lunes 2 de noviembre', dias: 'lunes, miércoles y viernes', franjas: '10–14 h y 14–18 h',
       corteDia: 'domingo', corteHora: '23:59', envio: '$50', envioGratis: '$725', llevas: '11', pagas: '10', porSopa: '$110',
     });
-    expect(fillTokens('Desde {porSopa} por sopa, cada {dias}. {nada}', tokens)).toBe('Desde $110 por sopa, cada lunes. {nada}');
+    expect(fillTokens('Desde {porSopa} por sopa, cada {dias}. {nada}', tokens)).toBe('Desde $110 por sopa, cada lunes, miércoles y viernes. {nada}');
   });
 
   it('las preguntas frecuentes no dejan claves sin llenar', () => {

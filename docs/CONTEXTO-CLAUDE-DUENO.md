@@ -232,7 +232,7 @@ ambos lados.
   (`purchaseType`).
 - **Envío**: `shippingPrice` ($50) en `settings.json`, enviado a Stripe como
   opción de envío con el día y la franja ("Entrega lunes 2 de noviembre,
-  9–13 h"). `shippingStripeProductId`/`shippingStripePriceId` ya no se usan.
+  10–14 h"). `shippingStripeProductId`/`shippingStripePriceId` ya no se usan.
   Gratis cuando el subtotal antes de descuentos llega a `freeShippingMinAmount`
   ($725: caja + 1 sopa, 6 vegetarianas o 5 de carne); si no, se cobra (ONDO
   no hace recogida en tienda). La caja sola paga envío.

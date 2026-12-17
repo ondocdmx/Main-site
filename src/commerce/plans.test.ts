@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { findPlan, giftDeliveryDates, minGiftTotal, minPerSoup, minSoupsFreeShipping, priceGift, pricePlan, upgradeNudge } from './plans.js';
+import { addMonthsIso, findPlan, giftDeliveryDates, minGiftTotal, minPerSoup, minSoupsFreeShipping, priceGift, pricePlan, upgradeNudge } from './plans.js';
 import { upcomingDeliveryDates } from './delivery.js';
+import { COMMERCE } from './config.js';
 
 const mx = (iso: string) => new Date(`${iso}-06:00`);
 const plan = (f: 'mensual' | 'quincenal', s: number) => findPlan(f, s)!;
@@ -56,18 +57,29 @@ describe('regalos: los 12 precios del brief', () => {
     expect(minGiftTotal()).toBe(53000);
   });
 
-  it('quincenal 6 × 3 meses: 6 entregas, 2 semanas entre cada una', () => {
-    expect(giftDeliveryDates('2026-12-28', 'quincenal', 6)).toEqual([
-      '2026-12-28', '2027-01-11', '2027-01-25', '2027-02-08', '2027-02-22', '2027-03-08',
+  it('quincenal 6 × 3 meses: 2 entregas por mes (la segunda 2 semanas después), en días de entrega', () => {
+    // 4 feb y 4 mar son jueves: pasan al viernes; 18 feb y 18 mar también.
+    expect(giftDeliveryDates('2027-01-04', 'quincenal', 6)).toEqual([
+      '2027-01-04', '2027-01-18', '2027-02-05', '2027-02-19', '2027-03-05', '2027-03-19',
     ]);
-    expect(giftDeliveryDates('2026-12-28', 'mensual', 3)).toEqual(['2026-12-28', '2027-01-25', '2027-02-22']);
+    expect(giftDeliveryDates('2027-01-04', 'mensual', 3)).toEqual(['2027-01-04', '2027-02-05', '2027-03-05']);
   });
 
-  it('primera entrega: los próximos 5 lunes desde el corte', () => {
-    expect(upcomingDeliveryDates(5, mx('2026-12-10T12:00'))).toEqual([
+  it('desde el martes 29 de dic (día extra): la siguiente pasa al miércoles', () => {
+    expect(giftDeliveryDates('2026-12-29', 'quincenal', 2)).toEqual(['2026-12-29', '2027-01-13']);
+  });
+
+  it('mismo día del mes; el 31 pasa al último día del mes', () => {
+    expect(addMonthsIso('2027-01-31', 1)).toBe('2027-02-28');
+    expect(addMonthsIso('2027-12-15', 1)).toBe('2028-01-15');
+  });
+
+  it('primera entrega: los próximos días de entrega desde el corte (calendario solo de lunes)', () => {
+    const mondays = { ...COMMERCE, deliveryDays: ['monday'], deliveryClosedDates: [], deliveryExtraDates: [] };
+    expect(upcomingDeliveryDates(5, mx('2026-12-10T12:00'), mondays)).toEqual([
       '2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11',
     ]);
     // Pasado el corte del domingo, el primer lunes ya es el de la semana siguiente.
-    expect(upcomingDeliveryDates(2, mx('2026-12-14T00:30'))).toEqual(['2026-12-21', '2026-12-28']);
+    expect(upcomingDeliveryDates(2, mx('2026-12-14T00:30'), mondays)).toEqual(['2026-12-21', '2026-12-28']);
   });
 });
