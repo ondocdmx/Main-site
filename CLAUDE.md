@@ -95,7 +95,8 @@ Where things live:
   way, and the code is never shown on screen. Sheet tab "Bienvenida" + Clientes; the webhook marks it "usado".
   Copy: settings.json → `welcomePopup`. Omar deleted the shared `ONDOFIRST` code in live Stripe (17 Dec 2026).
 * Privacy notice: `/privacidad` (`src/components/PrivacyPage.tsx`, text in `src/content/privacy.json`), linked in the
-  footer and the pop-up. DRAFT with visible placeholders ([RAZÓN SOCIAL…], [DOMICILIO…], [FECHA]); needs a lawyer.
+  footer and the pop-up. Filled in with Omar's details (17 Dec 2026: responsible Ana Morray, Real de la Romita 26,
+  Roma Norte, 06700; Ondo issues facturas; no delivery company). Still needs a lawyer's review.
 * Promo codes: when no volume discount applies, the cart checkout shows Stripe's promo-code field.
   The subscription checkout always shows it. The shared code `ONDOFIRST` (28 Oct 2026, coupon `ggW569cH`) was
   deleted by Omar on 17 Dec 2026; the welcome offer is now the personal `ONDOFIRST-XXXXX` codes (above). Promo codes

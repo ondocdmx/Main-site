@@ -1,12 +1,12 @@
 {
-  "_ayuda": "Aviso de privacidad (página /privacidad, src/components/PrivacyPage.tsx). BORRADOR: lo que está entre corchetes falta y lo debe revisar un abogado (LFPDPPP). En 'body', un texto es un párrafo y una lista es una lista de puntos. Al cambiarlo, actualiza 'updated'.",
+  "_ayuda": "Aviso de privacidad (página /privacidad, src/components/PrivacyPage.tsx). Datos de Omar (17 dic 2026). Pendiente: que lo revise un abogado (LFPDPPP), sobre todo los plazos ARCO (20 + 15 días hábiles) y si hace falta mencionar al proveedor de facturas. En 'body', un texto es un párrafo y una lista es una lista de puntos. Al cambiarlo, actualiza 'updated'.",
   "title": {
     "es": "Aviso de privacidad",
     "en": "Privacy notice"
   },
   "updated": {
-    "es": "Última actualización: [FECHA]",
-    "en": "Last updated: [DATE]"
+    "es": "Última actualización: 17 de diciembre de 2026",
+    "en": "Last updated: December 17, 2026"
   },
   "intro": {
     "es": "Este aviso explica qué datos personales usa Ondo, para qué y cómo puedes ejercer tus derechos, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.",
@@ -20,10 +20,10 @@
       },
       "body": {
         "es": [
-          "[RAZÓN SOCIAL O NOMBRE DEL RESPONSABLE] (\"Ondo\"), con domicilio en [DOMICILIO COMPLETO], es responsable del uso y la protección de tus datos personales. Para cualquier tema de privacidad, escríbenos a ondocdmx@gmail.com."
+          "Ana Morray (\"Ondo\"), con domicilio en Real de la Romita 26, Col. Roma Norte, Alcaldía Cuauhtémoc, C.P. 06700, Ciudad de México, es responsable del uso y la protección de tus datos personales. Para cualquier tema de privacidad, escríbenos a ondocdmx@gmail.com."
         ],
         "en": [
-          "[LEGAL NAME OF THE DATA CONTROLLER] (\"Ondo\"), with its address at [FULL ADDRESS], is responsible for the use and protection of your personal data. For any privacy matter, write to ondocdmx@gmail.com."
+          "Ana Morray (\"Ondo\"), with its address at Real de la Romita 26, Col. Roma Norte, Alcaldía Cuauhtémoc, C.P. 06700, Mexico City, is responsible for the use and protection of your personal data. For any privacy matter, write to ondocdmx@gmail.com."
         ]
       }
     },
@@ -41,6 +41,7 @@
             "Lo que pides: sopas, fechas y franjas de entrega, gustos y notas.",
             "Si regalas sopa: el nombre y el mensaje para quien lo recibe; al activarlo, sus datos de contacto y entrega.",
             "Los códigos postales que escribes en el sitio, para saber dónde nos buscan.",
+            "Si pides factura: tus datos fiscales (RFC, nombre o razón social, régimen fiscal, código postal fiscal y uso del CFDI).",
             "Datos de navegación (cookies y analítica, ver abajo)."
           ],
           "No pedimos datos personales sensibles. Los pagos los procesa Stripe: Ondo no recibe ni guarda el número completo de tu tarjeta."
@@ -53,6 +54,7 @@
             "What you order: soups, delivery dates and time slots, preferences and notes.",
             "If you give soup as a gift: the recipient's name and your message; when they activate it, their contact and delivery details.",
             "The postal codes you type on the site, so we know where people look for us.",
+            "If you ask for an invoice: your tax details (RFC, name or company name, tax regime, tax postal code and CFDI use).",
             "Browsing data (cookies and analytics, see below)."
           ],
           "We don't ask for sensitive personal data. Payments are processed by Stripe: Ondo never receives or stores your full card number."
@@ -72,7 +74,7 @@
             "Contactarte sobre tus entregas, por correo, teléfono o WhatsApp.",
             "Mandarte tu código de bienvenida si lo pides.",
             "Atender dudas, aclaraciones y devoluciones.",
-            "[FACTURACIÓN, SI APLICA]."
+            "Emitir tus facturas (CFDI) cuando las pidas."
           ],
           "Finalidades adicionales, que no son necesarias para el servicio:",
           [
@@ -88,7 +90,7 @@
             "Contacting you about your deliveries, by email, phone or WhatsApp.",
             "Sending you your welcome code if you ask for it.",
             "Answering questions, clarifications and returns.",
-            "[INVOICING, IF APPLICABLE]."
+            "Issuing your invoices (CFDI) when you ask for them."
           ],
           "Additional purposes, not needed for the service:",
           [
@@ -111,8 +113,7 @@
             "Stripe (pagos).",
             "Google (hojas de cálculo, correo y Google Analytics).",
             "Vercel (hospedaje del sitio).",
-            "Meta (WhatsApp, si nos escribes por ahí).",
-            "[EMPRESA DE REPARTO, SI APLICA]."
+            "Meta (WhatsApp, si nos escribes por ahí)."
           ]
         ],
         "en": [
@@ -121,8 +122,7 @@
             "Stripe (payments).",
             "Google (spreadsheets, email and Google Analytics).",
             "Vercel (site hosting).",
-            "Meta (WhatsApp, if you message us there).",
-            "[DELIVERY COMPANY, IF APPLICABLE]."
+            "Meta (WhatsApp, if you message us there)."
           ]
         ]
       }
@@ -141,7 +141,7 @@
             "Qué datos y qué derecho quieres ejercer.",
             "Cualquier dato que nos ayude a encontrarlos (por ejemplo, el correo con el que compraste)."
           ],
-          "Te respondemos en un máximo de 20 días hábiles y, si procede, lo hacemos efectivo en los 15 días hábiles siguientes. [CONFIRMAR PLAZOS CON ABOGADO]"
+          "Te respondemos en un máximo de 20 días hábiles y, si procede, lo hacemos efectivo en los 15 días hábiles siguientes."
         ],
         "en": [
           "You can access, correct or delete your data or object to its use (ARCO rights), and revoke your consent. Write to ondocdmx@gmail.com with:",
@@ -151,7 +151,7 @@
             "Which data and which right you want to exercise.",
             "Anything that helps us find it (for example, the email you ordered with)."
           ],
-          "We reply within 20 business days and, if it applies, we carry it out within the following 15 business days. [CONFIRM DEADLINES WITH A LAWYER]"
+          "We reply within 20 business days and, if it applies, we carry it out within the following 15 business days."
         ]
       }
     },
