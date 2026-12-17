@@ -723,6 +723,8 @@ export default function App() {
         <WelcomePopup
           lang={lang}
           blocked={isCartOpen || showPaymentSuccess || showMixWarning || isGiftActivationRoute || isPrivacyRoute || (isProductRoute && !routeProduct)}
+          raised={pricing.itemCount > 0}
+          hidePill={!!routeProduct || !!toastStamp}
           privacyHref={PRIVACY_ROUTE}
           shopHref={SHOP_ROUTE}
           onNavigate={goTo}

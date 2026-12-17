@@ -1,5 +1,6 @@
 // Pop-up de bienvenida: 10% en el primer pedido con un código personal que llega por correo (api/welcome-code.ts).
-// Sale a los 10 s o al llegar a media página. Cerrarlo lo esconde hasta la siguiente visita (sessionStorage);
+// Sale a los 10 s o al llegar a media página. Cerrarlo lo esconde hasta la siguiente visita (sessionStorage) y deja
+// un botón "Reclama 10%" abajo a la izquierda que lo vuelve a abrir;
 // pedir el código o comprar lo apaga para siempre en ese navegador (localStorage). Textos: settings.json → welcomePopup.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import settings from '../content/settings.json';
@@ -20,15 +21,19 @@ const write = (store: () => Storage, key: string) => { try { store().setItem(key
 export const markWelcomeDone = () => write(() => localStorage, DONE_KEY);
 export const welcomeAlreadyHandled = () => !!read(() => localStorage, DONE_KEY) || !!read(() => sessionStorage, CLOSED_KEY);
 
-export default function WelcomePopup({ lang, blocked, privacyHref, shopHref, onNavigate }: {
+export default function WelcomePopup({ lang, blocked, raised, hidePill, privacyHref, shopHref, onNavigate }: {
   lang: Lang;
   blocked: boolean; // carrito abierto, popup de pago, menú… o una página donde no va
+  raised: boolean; // en móvil, deja sitio a la barra del carrito
+  hidePill: boolean; // la ficha de producto tiene su propia barra abajo
   privacyHref: string;
   shopHref: string;
   onNavigate: (href: string) => void;
 }) {
   const [due, setDue] = useState(false);
   const [open, setOpen] = useState(false);
+  // Lo cerró en esta visita sin pedir el código: queda el botón para reabrirlo.
+  const [pill, setPill] = useState(() => !read(() => localStorage, DONE_KEY) && !!read(() => sessionStorage, CLOSED_KEY));
   const [email, setEmail] = useState('');
   const [trap, setTrap] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'invalid' | 'error'>('idle');
@@ -65,12 +70,27 @@ export default function WelcomePopup({ lang, blocked, privacyHref, shopHref, onN
     return () => window.removeEventListener('keydown', onKey);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!open || (blocked && state !== 'done')) return null;
-
   function close() {
-    if (state !== 'done') write(() => sessionStorage, CLOSED_KEY);
+    if (state !== 'done') {
+      write(() => sessionStorage, CLOSED_KEY);
+      setPill(true);
+    }
     setOpen(false);
   }
+
+  if (!open) {
+    if (!pill || blocked || hidePill || state === 'done') return null;
+    return (
+      <button
+        type="button"
+        onClick={() => { setState('idle'); setOpen(true); pushEvent('welcome_popup_reopen'); }}
+        className={`fixed left-4 z-40 min-h-[44px] px-4 rounded-full bg-brand-cta text-white font-title font-bold text-[15px] shadow-lg md:bottom-6 ${raised ? 'bottom-[calc(88px+env(safe-area-inset-bottom))]' : 'bottom-[calc(16px+env(safe-area-inset-bottom))]'}`}
+      >
+        {t('pill')}
+      </button>
+    );
+  }
+  if (blocked && state !== 'done') return null;
 
   async function submit(e: FormEvent) {
     e.preventDefault();

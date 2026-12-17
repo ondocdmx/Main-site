@@ -314,10 +314,11 @@
   "welcomePercent": 10,
   "welcomeCodeDays": 30,
   "welcomePopup": {
-    "_ayuda": "Pop-up de bienvenida (src/components/WelcomePopup.tsx). {pct} = welcomePercent, {dias} = welcomeCodeDays. Sale a los 10 s o a media página; al cerrarlo vuelve en la siguiente visita; ya no sale después de pedir el código o de comprar.",
+    "_ayuda": "Pop-up de bienvenida (src/components/WelcomePopup.tsx). {pct} = welcomePercent, {dias} = welcomeCodeDays. Sale a los 10 s o a media página; al cerrarlo queda el botón 'pill' abajo a la izquierda y vuelve en la siguiente visita; ya no sale después de pedir el código o de comprar.",
     "kicker": { "es": "Primera vez en Ondo", "en": "First time at Ondo" },
     "title": { "es": "{pct} en tu primer pedido", "en": "{pct} off your first order" },
-    "body": { "es": "Déjanos tu correo y te mandamos tu código personal. Vale {dias} días en la tienda y en el primer mes de tu soupscripción.", "en": "Leave your email and we'll send you your personal code. It's valid for {dias} days in the shop and on the first month of your soupscription." },
+    "body": { "es": "Recibe tu código personal de bienvenida. Válido por {dias} días en pedidos y el primer mes de cualquier soupscripción.", "en": "Get your personal welcome code. Valid for {dias} days on orders and the first month of any soupscription." },
+    "pill": { "es": "Reclama {pct}", "en": "Claim {pct}" },
     "label": { "es": "Tu correo", "en": "Your email" },
     "button": { "es": "Quiero mi código", "en": "Send my code" },
     "sending": { "es": "Enviando…", "en": "Sending…" },

@@ -86,21 +86,20 @@ Where things live:
   items: "Agrega X sopas más y una va por nuestra cuenta". `cartDiscount*` keys are gone.
 * Welcome pop-up (built 17 Dec 2026, on branch until Omar approves): `src/components/WelcomePopup.tsx` shows after
   10 s or half a page (not on gift activation or /privacidad, not while the cart or a payment pop-up is open).
-  Closing it hides it for that visit (sessionStorage); asking for a code or coming back from any payment
+  Closing it hides it for that visit (sessionStorage) and leaves a "Reclama 10%" button bottom-left that reopens it
+  (hidden on product pages and while the "Agregada" toast shows); asking for a code or coming back from any payment
   (`session_id` in the URL) hides it for good (localStorage `ondo_welcome_done`). `api/welcome-code.ts` emails a
   personal code `ONDOFIRST-XXXXX` (HMAC of the email, so one code per email; `api/_lib/welcome.ts`): Stripe promotion
   code on coupon `ondo_bienvenida_10` (created by the server, 10%, once), 1 use, expires after `welcomeCodeDays` (30).
   No code if the email already paid (completed Checkout Session) or its code was used/expired; same answer either
   way, and the code is never shown on screen. Sheet tab "Bienvenida" + Clientes; the webhook marks it "usado".
-  Copy: settings.json → `welcomePopup`. The shared `ONDOFIRST` code is to be archived in live Stripe by Omar.
+  Copy: settings.json → `welcomePopup`. Omar deleted the shared `ONDOFIRST` code in live Stripe (17 Dec 2026).
 * Privacy notice: `/privacidad` (`src/components/PrivacyPage.tsx`, text in `src/content/privacy.json`), linked in the
   footer and the pop-up. DRAFT with visible placeholders ([RAZÓN SOCIAL…], [DOMICILIO…], [FECHA]); needs a lawyer.
 * Promo codes: when no volume discount applies, the cart checkout shows Stripe's promo-code field.
-  The subscription checkout always shows it. ONDOFIRST exists in Stripe since 28 Oct 2026: customers type
-  the promotion code `ONDOFIRST` (`promo_1UVPzV3Xzew6cmN1P0h1dkh7`); the coupon behind it is `ggW569cH`
-  (10%, duration "Once", so subscription renewals are not discounted). Stripe's "first-time order only"
-  is ticked on the promotion code. It works wherever the code field shows (carts without a free soup,
-  subscriptions) and can't stack with the free soup. `welcomeCode`/`welcomePercent` in settings.json mirror it
+  The subscription checkout always shows it. The shared code `ONDOFIRST` (28 Oct 2026, coupon `ggW569cH`) was
+  deleted by Omar on 17 Dec 2026; the welcome offer is now the personal `ONDOFIRST-XXXXX` codes (above). Promo codes
+  work wherever the code field shows (carts without a free soup, subscriptions) and can't stack with the free soup. `welcomeCode`/`welcomePercent` in settings.json mirror it
   for `priceCart()`, but the cart has no code field yet: Stripe applies ONDOFIRST on its own page. Since Phase 1.2
   shipping is a Stripe shipping option, so coupons (ONDOFIRST included) no longer discount it. The site doesn't advertise it yet. Stripe's first-order check doesn't
   catch a returning customer with a new email; stricter enforcement is Phase 4.

@@ -144,8 +144,9 @@ Quien entra por primera vez ve un pop-up (a los 10 s o a media página) que le p
   persona en Clientes (origen "pop-up bienvenida"). El webhook la marca "usado" cuando el código se usa.
 - El correo sale de la cuenta del Apps Script (ondocdmx@gmail.com). Ojo: una cuenta de Gmail manda ~100 correos
   al día con Apps Script, sumando tarjetas de regalo, avisos y códigos.
-- Antes de encender en producción: en Stripe live → Product catalog → Coupons → ONDOFIRST → archiva el
-  promotion code `ONDOFIRST` compartido (decisión de Omar, dic 2026). El cupón nuevo lo crea el servidor solo.
+- El código compartido `ONDOFIRST` ya no existe (Omar lo borró en Stripe live, 17 dic 2026). El cupón nuevo
+  lo crea el servidor solo.
+- Si alguien cierra el pop-up, queda un botón "Reclama 10%" abajo a la izquierda que lo vuelve a abrir.
 - Aviso de privacidad: `/privacidad` (`src/content/privacy.json`). Borrador: lo que está entre corchetes falta
   y debe revisarlo un abogado.
 
