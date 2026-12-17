@@ -125,8 +125,8 @@ Where things live:
   time. There is no one-time 3-month plan today. Recurring plans can't be paid by transfer or OXXO.
 * New soupscription and gifts (tested in Stripe test mode on the preview; approved by Omar and merged to main
   16 Dec 2026; live needs the setup in `docs/checkout.md` §3–§4): `/soupscripciones` → `api/create-subscription-checkout.ts` charges `subscriptionPlans` every
-  month on the day of purchase (owner, 17 Dec 2026; `recurring: month`, no Price IDs; subscriptions bought
-  16–17 Dec before this change bill every 4 weeks; 4-soup plans add a recurring "Envío" line; promo codes allowed).
+  month on the day of purchase (owner, 17 Dec 2026; `recurring: month`, no Price IDs; none were sold
+  under the old 4-week billing; 4-soup plans add a recurring "Envío" line; promo codes allowed).
   The buyer picks the first delivery's soups (or "Que Ondo escoja"), checked on the server and saved as
   `first_soups` metadata; later deliveries are picked with Ondo over WhatsApp. Gift recipients pick only their first
   delivery at activation (`src/components/club/SoupPicker.tsx`, shared).
