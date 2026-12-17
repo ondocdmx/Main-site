@@ -84,7 +84,7 @@ Where things live:
   free one. Shown in pesos ("Sopa de regalo −$125"), never as a %. The server creates an amount-off Stripe coupon
   (`api/_lib/catalog.ts`, id `ondo_free_soup_<cents>_<hash>`) that applies to individual soups only. Nudge from 8 to 10
   items: "Agrega X sopas más y una va por nuestra cuenta". `cartDiscount*` keys are gone.
-* Welcome pop-up (built 17 Dec 2026, on branch until Omar approves): `src/components/WelcomePopup.tsx` shows after
+* Welcome pop-up (approved by Omar and merged to main 17 Dec 2026): `src/components/WelcomePopup.tsx` shows after
   10 s or half a page (not on gift activation or /privacidad, not while the cart or a payment pop-up is open).
   Closing it hides it for that visit (sessionStorage) and leaves a "Reclama 10%" button bottom-left that reopens it
   (hidden on product pages and while the "Agregada" toast shows); asking for a code or coming back from any payment
