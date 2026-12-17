@@ -126,6 +126,9 @@ hero/pasos; < 300 KB). Al añadir fotos, optimizarlas igual.
   `deliverySlots` (10–14 h, 14–18 h), `orderCutoff`, `cartDeliveryChoices` y `deliveryNotice`
   (aviso arriba de la barra) en `settings.json`; `src/commerce/delivery.ts` calcula las fechas
   (hora de CDMX) para carrito, funnel y servidor. En el carrito se escoge día y franja.
+- Bienvenida: pop-up (`src/components/WelcomePopup.tsx`) → `api/welcome-code.ts` manda por correo un código
+  personal `ONDOFIRST-XXXXX` (10%, 1 uso, 30 días; `api/_lib/welcome.ts`). Ver `docs/checkout.md` §4b.
+  Aviso de privacidad en `/privacidad` (`src/content/privacy.json`, borrador).
 - Códigos postales: todo CP que se escribe en el sitio va a la pestaña "Códigos postales"
   (`src/components/usePostalLog.ts` → `api/log-postal.ts`). Carrito: `src/components/CartDrawer.tsx`; página de
   éxito: `src/components/OrderSuccess.tsx` + `api/checkout-summary.ts`.

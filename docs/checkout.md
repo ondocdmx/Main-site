@@ -17,8 +17,8 @@ y no cambian hasta la Fase 5.
    - **20% desde 10 artículos**: un cupón que el servidor crea solo (`ondo_bulk_20_…`), válido solo
      para las sopas individuales (ni la caja ni el envío). Si se añade una sopa nueva, el servidor
      crea un cupón nuevo con ella: ya no hay que tocar cupones a mano;
-   - sin 20%, aparece el campo de código de Stripe para **ONDOFIRST** (10%, solo primer pedido; lo
-     revisa Stripe). En la Fase 4 lo aplicará el servidor y el campo desaparece;
+   - sin sopa de regalo, aparece el campo de código de Stripe para el código personal de bienvenida
+     **ONDOFIRST-XXXXX** (10%, ver §4b);
    - pago con **tarjeta** (Apple Pay y Google Pay salen solos si están activos en Stripe) y, si
      `oxxoEnabled` es `true` en `settings.json`, **OXXO** con ficha válida 1 día.
 3. El cliente paga en Stripe y vuelve a la página de éxito (`api/checkout-summary.ts`).
@@ -128,6 +128,26 @@ recibe un aviso por cada regalo vendido, regalo activado y soupscripción nueva.
 La pestaña "Pedidos" se crea sola con el primer pedido. Contiene datos personales (nombre, correo,
 teléfono, dirección): no la compartas fuera del equipo. También es la lista de compradores que la
 Fase 4 necesita para el "solo primer pedido".
+
+## 4b. Código de bienvenida (pop-up)
+
+Quien entra por primera vez ve un pop-up (a los 10 s o a media página) que le pide su correo
+(`src/components/WelcomePopup.tsx` → `api/welcome-code.ts` → `api/_lib/welcome.ts`):
+- El servidor crea en Stripe un código personal **ONDOFIRST-XXXXX** (Promotion code, metadata `kind: bienvenida`
+  y el correo) sobre el cupón `ondo_bienvenida_10` (10%, "una vez"), que se crea solo en cada modo. Un uso,
+  vence a los 30 días (`welcomeCodeDays` en settings.json). Vale en el carrito sin sopa de regalo y en el primer
+  mes de la soupscripción; nunca en regalos (su checkout no tiene campo de código).
+- Un código por correo: el mismo correo siempre da el mismo código (se reenvía, máx. 1 correo al día). Si el
+  correo ya pagó algo en Ondo, o ya usó o dejó vencer su código, no se manda nada. La respuesta del pop-up es
+  siempre la misma ("Revisa tu correo"), para no revelar quién es cliente. El código nunca sale en pantalla.
+- La hoja: pestaña **Bienvenida** (correo, código, estado enviado → usado, pedido, vence, solicitudes) y la
+  persona en Clientes (origen "pop-up bienvenida"). El webhook la marca "usado" cuando el código se usa.
+- El correo sale de la cuenta del Apps Script (ondocdmx@gmail.com). Ojo: una cuenta de Gmail manda ~100 correos
+  al día con Apps Script, sumando tarjetas de regalo, avisos y códigos.
+- Antes de encender en producción: en Stripe live → Product catalog → Coupons → ONDOFIRST → archiva el
+  promotion code `ONDOFIRST` compartido (decisión de Omar, dic 2026). El cupón nuevo lo crea el servidor solo.
+- Aviso de privacidad: `/privacidad` (`src/content/privacy.json`). Borrador: lo que está entre corchetes falta
+  y debe revisarlo un abogado.
 
 ## 5. Catálogo de modo test (una vez, y al añadir sopas)
 

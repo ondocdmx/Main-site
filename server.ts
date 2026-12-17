@@ -13,6 +13,7 @@ import createGiftCheckout from './api/create-gift-checkout';
 import clubSummary from './api/club-summary';
 import gift from './api/gift';
 import logPostal from './api/log-postal';
+import welcomeCode from './api/welcome-code';
 import stripeWebhook from './api/stripe-webhook';
 import submitSoupLead from './api/submit-soup-lead';
 import submitDeliveryLead from './api/submit-delivery-lead';
@@ -28,6 +29,7 @@ const routes: Record<string, Handler> = {
   '/api/club-summary': clubSummary,
   '/api/gift': gift,
   '/api/log-postal': logPostal,
+  '/api/welcome-code': welcomeCode,
   '/api/submit-soup-lead': submitSoupLead,
   '/api/submit-delivery-lead': submitDeliveryLead,
 };

@@ -19,6 +19,8 @@ import ShopSection from './components/shop/ShopSection';
 const CartDrawer = lazy(() => import('./components/CartDrawer'));
 const OrderSuccess = lazy(() => import('./components/OrderSuccess'));
 const ProductPage = lazy(() => import('./components/shop/ProductPage'));
+const WelcomePopup = lazy(() => import('./components/WelcomePopup'));
+const PrivacyPage = lazy(() => import('./components/PrivacyPage'));
 import { StickyCartBar, AddedToast } from './components/shop/CartBar';
 import type { ShopFilter } from './components/shop/shopList';
 import HomePage, { type Testimonials } from './components/home/HomePage';
@@ -160,6 +162,14 @@ const SHOP_ROUTE = '/tienda';
 // Regalo de sopa y su activación (la persona que lo recibe; vista previa por ahora)
 const GIFT_ROUTE = '/regala';
 const GIFT_ACTIVATION_ROUTE = '/regala/activar';
+// Aviso de privacidad (texto en src/content/privacy.json)
+const PRIVACY_ROUTE = '/privacidad';
+// Al volver de un pago (carrito, soupscripción o regalo) el pop-up de bienvenida ya no sale en este navegador.
+// Misma clave que src/components/WelcomePopup.tsx.
+const WELCOME_DONE_KEY = 'ondo_welcome_done';
+if (typeof window !== 'undefined' && /[?&]session_id=/.test(window.location.search)) {
+  try { localStorage.setItem(WELCOME_DONE_KEY, '1'); } catch { /* noop */ }
+}
 
 export default function App() {
   const [lang, setLang] = useState<'es' | 'en'>('es');
@@ -245,6 +255,7 @@ export default function App() {
   const isSoupcripcionesRoute = cleanRoute === SOUPSCRIPTION_ROUTE;
   const isGiftRoute = cleanRoute === GIFT_ROUTE;
   const isGiftActivationRoute = cleanRoute === GIFT_ACTIVATION_ROUTE;
+  const isPrivacyRoute = cleanRoute === PRIVACY_ROUTE;
   const isShopRoute = route.replace(/\/+$/, '') === SHOP_ROUTE;
   const routeProduct = productSlugFromRoute
     ? (displayProducts.find((p: any) => p.slug === productSlugFromRoute) ?? null)
@@ -320,12 +331,13 @@ export default function App() {
 
   // Título de las páginas del club (el HTML del build ya lo trae; esto cubre la navegación dentro de la web)
   useEffect(() => {
-    const meta = isSoupcripcionesRoute ? soupscriptionMeta(lang) : isGiftRoute ? giftMeta(lang) : isGiftActivationRoute ? giftMeta(lang) : null;
+    const meta = isSoupcripcionesRoute ? soupscriptionMeta(lang) : isGiftRoute ? giftMeta(lang) : isGiftActivationRoute ? giftMeta(lang)
+      : isPrivacyRoute ? { title: lang === 'es' ? 'Aviso de privacidad · Ondo' : 'Privacy notice · Ondo' } : null;
     if (!meta) return;
     const old = document.title;
     document.title = meta.title;
     return () => { document.title = old; };
-  }, [isSoupcripcionesRoute, isGiftRoute, isGiftActivationRoute, lang]);
+  }, [isSoupcripcionesRoute, isGiftRoute, isGiftActivationRoute, isPrivacyRoute, lang]);
 
   // Al llegar con un ancla (/#preguntas), baja a esa sección.
   useEffect(() => {
@@ -499,6 +511,7 @@ export default function App() {
     { href: GIFT_ROUTE, label: es ? 'Regala sopa' : 'Give soup' },
     { href: '/#faq-zonas', label: es ? 'Envíos y zonas' : 'Delivery areas' },
     { href: '/#preguntas', label: es ? 'Preguntas' : 'FAQ' },
+    { href: PRIVACY_ROUTE, label: es ? 'Aviso de privacidad' : 'Privacy notice' },
   ];
   // Páginas del club: su propia barra de anuncio y un botón que baja al armador.
   const clubT = makeT(lang);
@@ -576,6 +589,8 @@ export default function App() {
         <GiftPage lang={lang} onNavigate={goTo} subscriptionRoute={SOUPSCRIPTION_ROUTE} activationRoute={GIFT_ACTIVATION_ROUTE} />
       ) : isGiftActivationRoute ? (
         <GiftActivationPage lang={lang} products={products} resolveText={resolveText} />
+      ) : isPrivacyRoute ? (
+        <Suspense fallback={<div className="min-h-screen" />}><PrivacyPage lang={lang} /></Suspense>
       ) : isShopRoute ? (
         <main id="contenido">
           {/* Tienda completa: src/components/shop/ */}
@@ -702,6 +717,17 @@ export default function App() {
 
       {/* WhatsApp flotante (móvil): no en la ficha, que tiene su propia barra; se oculta mientras sale el aviso "Agregada" */}
       {!routeProduct && !isCartOpen && !toastStamp && <WhatsAppFloat lang={lang} raised={pricing.itemCount > 0} />}
+
+      {/* Pop-up de bienvenida (10% con código personal por correo): src/components/WelcomePopup.tsx */}
+      <Suspense fallback={null}>
+        <WelcomePopup
+          lang={lang}
+          blocked={isCartOpen || showPaymentSuccess || showMixWarning || isGiftActivationRoute || isPrivacyRoute || (isProductRoute && !routeProduct)}
+          privacyHref={PRIVACY_ROUTE}
+          shopHref={SHOP_ROUTE}
+          onNavigate={goTo}
+        />
+      </Suspense>
 
       {/* ── PAYMENT SUCCESS POPUP ─────────────────────────────────── */}
       {showPaymentSuccess && paymentSuccessType === 'payment' && (

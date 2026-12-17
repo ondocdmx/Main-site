@@ -1,0 +1,201 @@
+{
+  "_ayuda": "Aviso de privacidad (página /privacidad, src/components/PrivacyPage.tsx). BORRADOR: lo que está entre corchetes falta y lo debe revisar un abogado (LFPDPPP). En 'body', un texto es un párrafo y una lista es una lista de puntos. Al cambiarlo, actualiza 'updated'.",
+  "title": {
+    "es": "Aviso de privacidad",
+    "en": "Privacy notice"
+  },
+  "updated": {
+    "es": "Última actualización: [FECHA]",
+    "en": "Last updated: [DATE]"
+  },
+  "intro": {
+    "es": "Este aviso explica qué datos personales usa Ondo, para qué y cómo puedes ejercer tus derechos, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.",
+    "en": "This notice explains which personal data Ondo uses, why, and how you can exercise your rights, under Mexico's Federal Law on the Protection of Personal Data Held by Private Parties. The Spanish version prevails."
+  },
+  "sections": [
+    {
+      "heading": {
+        "es": "Quién es responsable de tus datos",
+        "en": "Who is responsible for your data"
+      },
+      "body": {
+        "es": [
+          "[RAZÓN SOCIAL O NOMBRE DEL RESPONSABLE] (\"Ondo\"), con domicilio en [DOMICILIO COMPLETO], es responsable del uso y la protección de tus datos personales. Para cualquier tema de privacidad, escríbenos a ondocdmx@gmail.com."
+        ],
+        "en": [
+          "[LEGAL NAME OF THE DATA CONTROLLER] (\"Ondo\"), with its address at [FULL ADDRESS], is responsible for the use and protection of your personal data. For any privacy matter, write to ondocdmx@gmail.com."
+        ]
+      }
+    },
+    {
+      "heading": {
+        "es": "Qué datos usamos",
+        "en": "What data we use"
+      },
+      "body": {
+        "es": [
+          "Según lo que hagas en el sitio, podemos usar:",
+          [
+            "Nombre, correo y teléfono.",
+            "Dirección de entrega y código postal.",
+            "Lo que pides: sopas, fechas y franjas de entrega, gustos y notas.",
+            "Si regalas sopa: el nombre y el mensaje para quien lo recibe; al activarlo, sus datos de contacto y entrega.",
+            "Los códigos postales que escribes en el sitio, para saber dónde nos buscan.",
+            "Datos de navegación (cookies y analítica, ver abajo)."
+          ],
+          "No pedimos datos personales sensibles. Los pagos los procesa Stripe: Ondo no recibe ni guarda el número completo de tu tarjeta."
+        ],
+        "en": [
+          "Depending on what you do on the site, we may use:",
+          [
+            "Name, email and phone.",
+            "Delivery address and postal code.",
+            "What you order: soups, delivery dates and time slots, preferences and notes.",
+            "If you give soup as a gift: the recipient's name and your message; when they activate it, their contact and delivery details.",
+            "The postal codes you type on the site, so we know where people look for us.",
+            "Browsing data (cookies and analytics, see below)."
+          ],
+          "We don't ask for sensitive personal data. Payments are processed by Stripe: Ondo never receives or stores your full card number."
+        ]
+      }
+    },
+    {
+      "heading": {
+        "es": "Para qué los usamos",
+        "en": "What we use them for"
+      },
+      "body": {
+        "es": [
+          "Finalidades necesarias para darte el servicio:",
+          [
+            "Procesar, cobrar y entregar tus pedidos, soupscripciones y regalos.",
+            "Contactarte sobre tus entregas, por correo, teléfono o WhatsApp.",
+            "Mandarte tu código de bienvenida si lo pides.",
+            "Atender dudas, aclaraciones y devoluciones.",
+            "[FACTURACIÓN, SI APLICA]."
+          ],
+          "Finalidades adicionales, que no son necesarias para el servicio:",
+          [
+            "Mandarte novedades y promociones de Ondo.",
+            "Hacer estadísticas para mejorar el sitio y planear nuevas zonas de entrega."
+          ],
+          "Si no quieres que usemos tus datos para las finalidades adicionales, escríbenos a ondocdmx@gmail.com. Negarte no afecta tus pedidos."
+        ],
+        "en": [
+          "Purposes needed to provide the service:",
+          [
+            "Processing, charging and delivering your orders, soupscriptions and gifts.",
+            "Contacting you about your deliveries, by email, phone or WhatsApp.",
+            "Sending you your welcome code if you ask for it.",
+            "Answering questions, clarifications and returns.",
+            "[INVOICING, IF APPLICABLE]."
+          ],
+          "Additional purposes, not needed for the service:",
+          [
+            "Sending you Ondo news and promotions.",
+            "Making statistics to improve the site and plan new delivery areas."
+          ],
+          "If you don't want us to use your data for the additional purposes, write to ondocdmx@gmail.com. Saying no doesn't affect your orders."
+        ]
+      }
+    },
+    {
+      "heading": {
+        "es": "Con quién los compartimos",
+        "en": "Who we share them with"
+      },
+      "body": {
+        "es": [
+          "No vendemos ni compartimos tus datos con terceros para sus propios fines sin tu consentimiento, salvo en los casos que permite la ley. Para operar usamos proveedores que tratan los datos solo por cuenta de Ondo:",
+          [
+            "Stripe (pagos).",
+            "Google (hojas de cálculo, correo y Google Analytics).",
+            "Vercel (hospedaje del sitio).",
+            "Meta (WhatsApp, si nos escribes por ahí).",
+            "[EMPRESA DE REPARTO, SI APLICA]."
+          ]
+        ],
+        "en": [
+          "We don't sell or share your data with third parties for their own purposes without your consent, except where the law allows it. To operate, we use providers that process data only on Ondo's behalf:",
+          [
+            "Stripe (payments).",
+            "Google (spreadsheets, email and Google Analytics).",
+            "Vercel (site hosting).",
+            "Meta (WhatsApp, if you message us there).",
+            "[DELIVERY COMPANY, IF APPLICABLE]."
+          ]
+        ]
+      }
+    },
+    {
+      "heading": {
+        "es": "Tus derechos (ARCO)",
+        "en": "Your rights (ARCO)"
+      },
+      "body": {
+        "es": [
+          "Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a su uso (derechos ARCO), y revocar tu consentimiento. Escríbenos a ondocdmx@gmail.com con:",
+          [
+            "Tu nombre y un medio para responderte.",
+            "Una identificación (o la de tu representante y el documento que lo acredite).",
+            "Qué datos y qué derecho quieres ejercer.",
+            "Cualquier dato que nos ayude a encontrarlos (por ejemplo, el correo con el que compraste)."
+          ],
+          "Te respondemos en un máximo de 20 días hábiles y, si procede, lo hacemos efectivo en los 15 días hábiles siguientes. [CONFIRMAR PLAZOS CON ABOGADO]"
+        ],
+        "en": [
+          "You can access, correct or delete your data or object to its use (ARCO rights), and revoke your consent. Write to ondocdmx@gmail.com with:",
+          [
+            "Your name and a way to reply to you.",
+            "An ID (or your representative's, with the document that proves it).",
+            "Which data and which right you want to exercise.",
+            "Anything that helps us find it (for example, the email you ordered with)."
+          ],
+          "We reply within 20 business days and, if it applies, we carry it out within the following 15 business days. [CONFIRM DEADLINES WITH A LAWYER]"
+        ]
+      }
+    },
+    {
+      "heading": {
+        "es": "Correos y promociones",
+        "en": "Emails and promotions"
+      },
+      "body": {
+        "es": [
+          "Puedes dejar de recibir promociones en cualquier momento escribiéndonos a ondocdmx@gmail.com. Los correos sobre tus pedidos y entregas los seguirás recibiendo mientras tengas un pedido activo."
+        ],
+        "en": [
+          "You can stop receiving promotions at any time by writing to ondocdmx@gmail.com. You'll keep getting emails about your orders and deliveries while you have an active order."
+        ]
+      }
+    },
+    {
+      "heading": {
+        "es": "Cookies y analítica",
+        "en": "Cookies and analytics"
+      },
+      "body": {
+        "es": [
+          "Usamos Google Analytics para saber cómo se usa el sitio (páginas vistas, de dónde llegas, qué agregas al carrito). Guardamos tu carrito y tu código postal en tu navegador para que no los pierdas. Puedes borrar o bloquear las cookies desde la configuración de tu navegador; el sitio sigue funcionando, aunque el carrito no se guardará entre visitas."
+        ],
+        "en": [
+          "We use Google Analytics to understand how the site is used (pages viewed, where you come from, what you add to the cart). We keep your cart and postal code in your browser so you don't lose them. You can delete or block cookies in your browser settings; the site keeps working, though your cart won't be saved between visits."
+        ]
+      }
+    },
+    {
+      "heading": {
+        "es": "Cambios a este aviso",
+        "en": "Changes to this notice"
+      },
+      "body": {
+        "es": [
+          "Si cambiamos este aviso, publicaremos la versión nueva en esta página con su fecha."
+        ],
+        "en": [
+          "If we change this notice, we'll publish the new version on this page with its date."
+        ]
+      }
+    }
+  ]
+}

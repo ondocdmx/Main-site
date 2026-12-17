@@ -94,7 +94,7 @@ export function customerRow(c: { name?: string; email?: string; phone?: string; 
   return { key, fields, fieldsIfNew: { Origen: c.origin, 'Primera vez': now.toISOString() } };
 }
 
-const clientesOp = (rows: (SheetRow | null)[]): SheetOp[] => {
+export const clientesOp = (rows: (SheetRow | null)[]): SheetOp[] => {
   const valid = rows.filter((r): r is SheetRow => !!r);
   return valid.length ? [{ type: 'upsert', sheet: CLIENTES, headers: CLIENTES_HEADERS, rows: valid }] : [];
 };

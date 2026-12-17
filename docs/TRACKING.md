@@ -23,6 +23,7 @@ Implementación completa en `src/analytics.ts`. Todos los eventos se envían a
 | `add_shipping_info` | En el carrito ya hay franja elegida y código postal dentro de zona (una vez por combinación) | ídem + `shipping_tier` (id de la franja) |
 | `begin_checkout` | Se inicia el pago en Stripe: carrito completo o plan de suscripción | ídem (+ `value` ya con descuento aplicado, sin envío) |
 | `purchase` | Al volver del pago con éxito (`?payment=success` / `?subscription=success`). En el carrito, solo si Stripe dice que está pagado (un OXXO sin pagar no cuenta) | + `transaction_id`, `checkout_type`, `utm{}`. En el carrito, `value` sale de Stripe (productos − descuento, incluye códigos como ONDOFIRST, sin envío) |
+| `welcome_popup_view` / `welcome_signup` | El pop-up de bienvenida aparece / alguien pide su código (`src/components/WelcomePopup.tsx`) | sin datos personales |
 
 ### Estructura de `items[]`
 

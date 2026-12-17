@@ -30,7 +30,7 @@ Part 3 is where we are going: it is NOT built. Never treat Part 3 as a descripti
 * Subscriptions are sold by price per soup, never by a savings percentage (decision 28 Oct 2026).
   The site says "desde $90 por sopa" (every 2 weeks, 10 soups: $5400 / 60 soups). If an `amount*`
   changes, update that copy too. The funnel calculates each plan's price per soup in `App.tsx`.
-  The site shows no discount percentages (ONDOFIRST is typed on Stripe's page).
+  The site shows no discount percentages, except the welcome pop-up's 10% (Omar, 17 Dec 2026).
 * All customer-facing Spanish must have correct accents (tú, más, métete, decides) and use "tú".
 * Mobile first: design and test at 390px width first, then desktop.
 * Accessibility: real <button>/<a> elements, labels on inputs, touch targets ≥ 44px, text contrast ≥ 4.5:1.
@@ -84,6 +84,17 @@ Where things live:
   free one. Shown in pesos ("Sopa de regalo −$125"), never as a %. The server creates an amount-off Stripe coupon
   (`api/_lib/catalog.ts`, id `ondo_free_soup_<cents>_<hash>`) that applies to individual soups only. Nudge from 8 to 10
   items: "Agrega X sopas más y una va por nuestra cuenta". `cartDiscount*` keys are gone.
+* Welcome pop-up (built 17 Dec 2026, on branch until Omar approves): `src/components/WelcomePopup.tsx` shows after
+  10 s or half a page (not on gift activation or /privacidad, not while the cart or a payment pop-up is open).
+  Closing it hides it for that visit (sessionStorage); asking for a code or coming back from any payment
+  (`session_id` in the URL) hides it for good (localStorage `ondo_welcome_done`). `api/welcome-code.ts` emails a
+  personal code `ONDOFIRST-XXXXX` (HMAC of the email, so one code per email; `api/_lib/welcome.ts`): Stripe promotion
+  code on coupon `ondo_bienvenida_10` (created by the server, 10%, once), 1 use, expires after `welcomeCodeDays` (30).
+  No code if the email already paid (completed Checkout Session) or its code was used/expired; same answer either
+  way, and the code is never shown on screen. Sheet tab "Bienvenida" + Clientes; the webhook marks it "usado".
+  Copy: settings.json → `welcomePopup`. The shared `ONDOFIRST` code is to be archived in live Stripe by Omar.
+* Privacy notice: `/privacidad` (`src/components/PrivacyPage.tsx`, text in `src/content/privacy.json`), linked in the
+  footer and the pop-up. DRAFT with visible placeholders ([RAZÓN SOCIAL…], [DOMICILIO…], [FECHA]); needs a lawyer.
 * Promo codes: when no volume discount applies, the cart checkout shows Stripe's promo-code field.
   The subscription checkout always shows it. ONDOFIRST exists in Stripe since 28 Oct 2026: customers type
   the promotion code `ONDOFIRST` (`promo_1UVPzV3Xzew6cmN1P0h1dkh7`); the coupon behind it is `ggW569cH`
@@ -192,10 +203,6 @@ Earmarked for the next session (owner, 17 Dec 2026; NOT built):
 * Veggie/vegan box: 3 vegan + 2 veggie (calabaza dahl, mega verde, gazpacho, coliflor, berenjena), $550.
   Exception: this box + 1 extra soup ships free. Its own page, and a carousel with the Ondo box and the gift.
   Needs a live Stripe Product and a plated photo.
-* Welcome pop-up: 10% for new visitors, by email, with a unique code per email (`ONDOFIRST-` + random letters
-  and digits) sent to that email. Applies to one-time orders and the first month of a soupscripción, never to
-  gifts. Omar approved showing this 10% (an exception to "no percentages on the site").
-* Aviso de privacidad under Mexican law (LFPDPPP): draft with placeholders, to be reviewed by a lawyer.
 * Later: automated customer emails, delivery reminders / "Tu próxima entrega" page, a renewal test, old-funnel
   subscribers. WhatsApp automation is skipped for now.
 
