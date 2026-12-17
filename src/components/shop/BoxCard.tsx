@@ -1,4 +1,4 @@
-// La caja: primera, verde oscuro, ocupa toda la fila. Su envío sale de boxShippingNote (la caja sola paga envío).
+// Una caja (Ondo box, caja veggie…), verde oscuro; va en el carrusel de cajas (BoxCarousel). Su envío sale de boxShippingNote (la caja sola paga envío).
 // `boxContents` (products.json, slugs) = las sopas de la caja: sus nombres van en una línea bajo el tagline.
 // `boxSwapNote` {es,en}: aviso temporal de un cambio en la caja (vacío o ausente = no se muestra).
 import React from 'react';
@@ -33,7 +33,7 @@ export default function BoxCard({ product, products = [], lang, resolveText, bad
   const shipping = boxShippingNote(toCents(product.price), lang);
 
   return (
-    <article className="col-span-full bg-brand-deep text-brand-cream rounded-2xl overflow-hidden grid md:grid-cols-2">
+    <article className="col-span-full w-full bg-brand-deep text-brand-cream rounded-2xl overflow-hidden grid md:grid-cols-2">
       <a href={href} onClick={open} className="relative block aspect-square md:aspect-auto md:min-h-[360px]" tabIndex={-1} aria-hidden="true">
         <SoupImage image={imagesFor(product.slug).plated} alt="" sizes="(min-width: 768px) 50vw, 100vw" className="absolute inset-0 w-full h-full" />
         {badge && (

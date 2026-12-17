@@ -7,6 +7,7 @@ export interface CatalogProduct {
   _id: string;
   slug: string;
   stripePriceId?: string;
+  stripeProductId?: string; // live, cuando no hay Price ID (ej. la caja veggie)
   stripeTestProductId?: string;
   isBox?: boolean;
 }
@@ -19,7 +20,7 @@ export const isLiveKeyOnPreview = () => process.env.VERCEL_ENV === 'preview' && 
 
 const productCache = new Map<string, Promise<string>>();
 
-// Live: el Product sale del Price ID que ya está en products.json (las ventas siguen sumando por sopa).
+// Live: el Product sale de `stripeProductId` o, si no hay, del Price ID de products.json (las ventas siguen sumando por sopa).
 // Test: Stripe en modo test tiene su propio catálogo; los IDs los escribe scripts/stripe-test-catalog.mjs.
 export function stripeProductId(stripe: Stripe, product: CatalogProduct): Promise<string> {
   if (isTestMode()) {
@@ -28,7 +29,8 @@ export function stripeProductId(stripe: Stripe, product: CatalogProduct): Promis
     }
     return Promise.resolve(product.stripeTestProductId);
   }
-  if (!product.stripePriceId) return Promise.reject(new Error(`Falta stripePriceId para ${product.slug}`));
+  if (product.stripeProductId) return Promise.resolve(product.stripeProductId);
+  if (!product.stripePriceId) return Promise.reject(new Error(`Falta stripePriceId o stripeProductId para ${product.slug}`));
   const key = product.stripePriceId;
   if (!productCache.has(key)) {
     const lookup = stripe.prices.retrieve(key).then(price =>

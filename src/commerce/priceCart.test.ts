@@ -111,6 +111,30 @@ describe('priceCart: envío gratis desde $725 (antes de descuentos)', () => {
   });
 });
 
+describe('priceCart: caja + 1 sopa = envío gratis (freeShippingBoxPlusSoup)', () => {
+  const vegBox: PricedProduct = { _id: 'vegbox', price: 550, isBox: true };
+  it('está encendida en settings.json', () => {
+    expect(COMMERCE.freeShippingBoxPlusSoup).toBe(true);
+  });
+  it('caja veggie sola ($550): paga envío y falta 1 sopa, no $175', () => {
+    const p = priceCart([{ product: vegBox, quantity: 1 }]);
+    expect(p).toMatchObject({ shipping: 5000, freeShippingReason: null, amountToFreeShipping: 12500 });
+    expect(cartNudge(p)).toEqual({ type: 'freeShipping', count: 1 });
+  });
+  it('caja veggie + 1 vegetariana ($675): envío gratis aunque no llegue a $725', () => {
+    expect(priceCart([{ product: vegBox, quantity: 1 }, soups(1)])).toMatchObject({
+      subtotal: 67500, shipping: 0, freeShippingReason: 'boxPlusSoup', amountToFreeShipping: 0,
+    });
+  });
+  it('dos cajas sin sopa: gratis por monto, no por la regla', () => {
+    expect(priceCart([{ product: vegBox, quantity: 2 }])).toMatchObject({ shipping: 0, freeShippingReason: 'minAmount' });
+  });
+  it('con la regla apagada, la caja veggie + 1 sopa paga envío', () => {
+    const off = { ...COMMERCE, freeShippingBoxPlusSoup: false };
+    expect(priceCart([{ product: vegBox, quantity: 1 }, soups(1)], {}, off)).toMatchObject({ shipping: 5000, amountToFreeShipping: 5000 });
+  });
+});
+
 describe('priceCart: ONDOFIRST (10%)', () => {
   it('3 sopas: 10% a las sopas, el envío se cobra completo', () => {
     expect(priceCart([soups(3)], { welcomeCode: 'ONDOFIRST' })).toMatchObject({

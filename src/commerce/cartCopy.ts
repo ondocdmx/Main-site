@@ -64,7 +64,8 @@ export function nudgeMessage(nudge: CartNudge, lang: Lang = 'es'): string {
 export function boxShippingNote(boxPriceCents: number, lang: Lang = 'es'): string {
   const gap = COMMERCE.freeShippingMinAmount - boxPriceCents;
   if (gap <= 0) return '';
-  const n = Math.ceil(gap / COMMERCE.cheapestSoupPrice);
+  // Caja + 1 sopa = envío gratis (freeShippingBoxPlusSoup); sin esa regla, las sopas que faltan para el mínimo.
+  const n = COMMERCE.freeShippingBoxPlusSoup ? 1 : Math.ceil(gap / COMMERCE.cheapestSoupPrice);
   return lang === 'es'
     ? `+ envío, o gratis si agregas ${n === 1 ? '1 sopa' : `${n} sopas`}`
     : `+ shipping, or free if you add ${n === 1 ? '1 soup' : `${n} soups`}`;

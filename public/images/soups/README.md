@@ -13,6 +13,7 @@ Sube aquí las fotos con este nombre exacto (minúsculas, sin espacios):
 
 ```
 ondo-box
+caja-veggie
 garbanzo-y-rabo
 estofado-ingles
 betabespelta

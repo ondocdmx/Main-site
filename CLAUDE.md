@@ -64,7 +64,8 @@ Where things live:
 * Soup prices: per product in `src/content/products.json`: `price` is what the cart shows AND charges (sent
   as `price_data` since Phase 1.3). `stripePriceId` (live) is only used to find the soup's Stripe Product, so
   sales roll up per soup; `stripeTestProductId` is the test-mode Product (`scripts/stripe-test-catalog.mjs`).
-  $125 vegetarian/vegan, $150 meat/fish, Ondo Box (5 soups) $600.
+  $125 vegetarian/vegan, $150 meat/fish, Ondo Box (5 soups) $600, Caja veggie (5 soups) $550.
+  A product with no `stripePriceId` (the Caja veggie) names its live Product directly in `stripeProductId`.
 * Pricing engine (Phase 1.1, 28 Oct 2026): `priceCart()` in `src/commerce/priceCart.ts` is the ONLY place
   that calculates the cart's subtotal, discount, shipping and total (in centavos). The cart UI and
   `api/create-cart-checkout.ts` both call it. `src/commerce/config.ts` reads the rules from the JSON files
@@ -72,8 +73,9 @@ Where things live:
   The browser sends only product `_id`s and quantities; the server looks up prices in products.json.
 * Shipping: `shippingPrice` ($50) in `settings.json`, sent to Stripe as a shipping option (no Price ID since Phase 1.2).
   Free when the cart subtotal before discounts reaches `freeShippingMinAmount` ($725, owner decision 28 Oct 2026):
-  6 veggie soups, 5 meat soups, or the box + 1 soup. The box alone pays shipping (owner, confirmed 30 Oct 2026);
-  its card and page say "+ envío, o gratis si agregas 1 sopa". The free-shipping zone is not checked on the server yet.
+  6 veggie soups, 5 meat soups. Any box + at least 1 individual soup also ships free (`freeShippingBoxPlusSoup`,
+  owner 17 Dec 2026, so the $550 Caja veggie + a $125 soup qualifies; `free_shipping_reason` `boxPlusSoup`).
+  A box alone pays shipping (owner, confirmed 30 Oct 2026); box cards and pages say "+ envío, o gratis si agregas 1 sopa". The free-shipping zone is not checked on the server yet.
   "Te falta poco" prompts (`cartNudge()` + `nudgeMessage()`): 1 soup from free shipping, or 1–3 soups from a free soup;
   shown above the grid and in the "Agregada" toast. The cart suggests up to 5 soups not yet in it (tap = +1) while it
   has fewer than 4 different soups, until it has 5 (`cartSuggestions()` in `src/components/shop/shopList.ts`).
@@ -172,6 +174,10 @@ Where things live:
   (`src/components/home/homeCopy.ts`); FAQ in `src/content/faq.json`; testimonials in `src/content/testimonials.json`
   (empty list = section hidden). Full catalog with filters: `/tienda` (`/sopas` and `/#shop` redirect there).
   No loading screen. Home photos: `public/images/home/` (`node scripts/build-home-images.mjs`).
+* Boxes (17 Dec 2026): Ondo box ($600) and Caja veggie ($550: calabaza dahl, mega verde, pro-gazpacho, coliflor
+  avellanada, berenjena y lenteja; `/sopas/caja-veggie`). Every `isBox` product shows in a carousel
+  (`src/components/shop/BoxCarousel.tsx`) with "Regala sopa" as the last card: home "Empieza aquí" and the top of
+  /tienda (unfiltered). Swipe on mobile, arrows on desktop.
 * The gift option ("Regala sopa"): the home card links to `/regala` (see the soupscription and gifts bullet above).
 
 Do not change how prominent subscriptions are on the site until Omar asks in a specific Phase 5 task.
@@ -200,9 +206,6 @@ Rules:
 
 Earmarked for the next session (owner, 17 Dec 2026; NOT built):
 
-* Veggie/vegan box: 3 vegan + 2 veggie (calabaza dahl, mega verde, gazpacho, coliflor, berenjena), $550.
-  Exception: this box + 1 extra soup ships free. Its own page, and a carousel with the Ondo box and the gift.
-  Needs a live Stripe Product and a plated photo.
 * Later: automated customer emails, delivery reminders / "Tu próxima entrega" page, a renewal test, old-funnel
   subscribers. WhatsApp automation is skipped for now.
 

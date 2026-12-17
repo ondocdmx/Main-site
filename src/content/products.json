@@ -55,6 +55,55 @@
     }
   },
   {
+    "_id": "066d8d05-8bb4-45d9-92a3-f63c3a8dce64",
+    "bgColor": null,
+    "boxContents": [
+      "calabaza-de-castilla-dahl",
+      "mega-verde",
+      "pro-gazpacho",
+      "coliflor-avellanada",
+      "berenjena-al-fuego"
+    ],
+    "description": {
+      "es": "Cinco sopas sin carne para llenar el congelador: tres veganas (Calabaza Dahl, Mega Verde y Pro-Gazpacho) y dos vegetarianas (Coliflor Avellanada y Berenjena y Lenteja).",
+      "en": "Five meat-free soups to stock the freezer: three vegan (Pumpkin Dahl, Mega Green and Pro-Gazpacho) and two vegetarian (Nutty Cauliflower and Eggplant n' Lentils)."
+    },
+    "descriptor": null,
+    "excludeFromFunnel": true,
+    "featuredRank": 0,
+    "hoverImage": null,
+    "image": null,
+    "images": [],
+    "ingredients": null,
+    "isBox": true,
+    "onlySubscriptions": false,
+    "platedImage": "/images/soups/web/caja-veggie-plated-400.webp",
+    "price": 550,
+    "purchaseType": "single",
+    "servings": {
+      "es": "5–10 porciones",
+      "en": "5–10 servings"
+    },
+    "size": {
+      "es": "5 × 500 ml",
+      "en": "5 × 500 ml"
+    },
+    "slug": "caja-veggie",
+    "soldOut": false,
+    "soupsInBox": 5,
+    "stripeProductId": "prod_VpCQE3rjFROzOo",
+    "stripeTestProductId": "prod_VpCXG08utOCYyO",
+    "tagline": {
+      "es": "Tres sopas veganas y dos vegetarianas, en una caja.",
+      "en": "Three vegan soups and two vegetarian, in one box."
+    },
+    "tags": null,
+    "title": {
+      "es": "Caja veggie · 5 sopas",
+      "en": "Veggie box · 5 soups"
+    }
+  },
+  {
     "_id": "676a3037-59e9-4789-9c82-ab643aafc7d9",
     "allergens": {
       "es": "Lácteos (yogurt)",

@@ -11,8 +11,8 @@ const all = products as any[];
 describe('shopList', () => {
   it('Todas: la caja aparte y las de solo suscriptores al final', () => {
     const r = shopList(all, filter('todas'), 'featured');
-    expect(r.box?.slug).toBe('ondo-box');
-    expect(r.items).toHaveLength(all.length - 1);
+    expect(r.boxes.map(b => b.slug)).toEqual(['ondo-box', 'caja-veggie']);
+    expect(r.items).toHaveLength(all.length - 2);
     expect(r.items.at(-1)?.onlySubscriptions).toBe(true);
   });
 
@@ -27,7 +27,7 @@ describe('shopList', () => {
 
   it('Proteína Animal = carne o pescado; con filtro no sale la caja', () => {
     const r = shopList(all, filter('proteina-animal'), 'featured');
-    expect(r.box).toBeNull();
+    expect(r.boxes).toEqual([]);
     expect(slugs(r)).toEqual(expect.arrayContaining(['garbanzo-y-rabo', 'chowder-bacalao']));
     expect(slugs(r)).not.toContain('mega-verde');
   });

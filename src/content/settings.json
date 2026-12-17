@@ -310,6 +310,7 @@
   "instagramUrl": "https://instagram.com/ondo_cdmx",
   "showInstagram": true,
   "freeShippingMinAmount": 725,
+  "freeShippingBoxPlusSoup": true,
   "welcomeCode": "ONDOFIRST",
   "welcomePercent": 10,
   "welcomeCodeDays": 30,

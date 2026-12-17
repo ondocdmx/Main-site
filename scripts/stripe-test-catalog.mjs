@@ -53,13 +53,14 @@ const out = [];
 for (const line of lines) {
   if (/^    "stripeTestProductId": /.test(line)) continue;
   out.push(line);
-  if (/^    "stripePriceId": /.test(line)) {
+  // Ancla: "stripePriceId" (sopas) o "stripeProductId" (productos nuevos que solo tienen el Product live, ej. la caja veggie).
+  if (/^    "stripePriceId": /.test(line) || (/^    "stripeProductId": /.test(line) && !products[i + 1]?.stripePriceId)) {
     i += 1;
     out.push(`    "stripeTestProductId": "${ids[i]}",`);
   }
 }
 if (i !== products.length - 1) {
-  console.error(`No se encontró "stripePriceId" en todas las sopas (${i + 1}/${products.length}). No se escribió nada.`);
+  console.error(`No se encontró "stripePriceId" o "stripeProductId" en todas las sopas (${i + 1}/${products.length}). No se escribió nada.`);
   process.exit(1);
 }
 JSON.parse(out.join('\n')); // sigue siendo JSON válido

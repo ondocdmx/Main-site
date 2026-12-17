@@ -17,11 +17,11 @@ type Product = {
 const hasAnyTag = (p: Product, tags: string[]) =>
   (p.tags || []).some(t => tags.includes(t?.slug?.current || ''));
 
-// La caja va aparte (tarjeta propia, primero) y solo sin filtro: mezcla sopas de todo tipo.
+// Las cajas van aparte (carrusel, primero) y solo sin filtro: mezclan sopas de todo tipo.
 // Las "solo suscriptores" siempre al final, ordenes como ordenes.
-export function shopList<P extends Product>(products: P[], filter: ShopFilter | undefined, sort: SortKey): { box: P | null; items: P[] } {
+export function shopList<P extends Product>(products: P[], filter: ShopFilter | undefined, sort: SortKey): { boxes: P[]; items: P[] } {
   const filterTags = filter?.tags || [];
-  const box = filterTags.length === 0 ? products.find(p => p.isBox) ?? null : null;
+  const boxes = filterTags.length === 0 ? products.filter(p => p.isBox && !p.soldOut) : [];
   const soups = products.filter(p => !p.isBox && (filterTags.length === 0 || hasAnyTag(p, filterTags)));
   const rank = (p: P) => p.featuredRank ?? products.indexOf(p);
   const compare = (a: P, b: P) =>
@@ -29,7 +29,7 @@ export function shopList<P extends Product>(products: P[], filter: ShopFilter | 
     : sort === 'priceDesc' ? b.price - a.price || rank(a) - rank(b)
     : rank(a) - rank(b);
   const items = [...soups].sort((a, b) => Number(!!a.onlySubscriptions) - Number(!!b.onlySubscriptions) || compare(a, b));
-  return { box, items };
+  return { boxes, items };
 }
 
 // Home, "Las favoritas": `limit` sopas de la lista ya ordenada. Si hay agotadas, sale exactamente UNA

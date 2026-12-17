@@ -16,7 +16,7 @@ export interface CartItem {
 
 // freeSoup = "Lleva 11, paga 10"; welcome = ONDOFIRST (10%). Nunca los dos.
 export type DiscountType = 'freeSoup' | 'welcome' | null;
-export type FreeShippingReason = 'minAmount' | null;
+export type FreeShippingReason = 'minAmount' | 'boxPlusSoup' | null;
 
 export interface PricedLine {
   productId: string;
@@ -38,7 +38,7 @@ export interface CartPricing {
   shipping: number;
   total: number;
   freeShippingReason: FreeShippingReason;
-  amountToFreeShipping: number; // centavos que faltan (subtotal antes de descuentos)
+  amountToFreeShipping: number; // centavos que faltan (subtotal antes de descuentos; con una caja sola, 1 sopa)
   freeSoups: number; // sopas de regalo en este carrito ("Lleva 11, paga 10")
   soupsToFreeSoup: number; // artículos que faltan para la siguiente sopa de regalo (0 = apagado)
 }
@@ -101,8 +101,15 @@ export function priceCart(
   const discountAmount = lines.reduce((n, l) => n + l.lineDiscount, 0);
 
   // Envío gratis por monto, contado ANTES de descuentos: usar ONDOFIRST no quita el envío gratis.
-  const freeShippingReason: FreeShippingReason = itemCount > 0 && subtotal >= config.freeShippingMinAmount ? 'minAmount' : null;
+  // Excepción (Omar, dic 2026): una caja + al menos 1 sopa individual va gratis aunque no llegue al mínimo.
+  const boxPlusSoup = config.freeShippingBoxPlusSoup && boxCount > 0 && soupCount > 0;
+  const freeShippingReason: FreeShippingReason = itemCount === 0 ? null
+    : subtotal >= config.freeShippingMinAmount ? 'minAmount' : boxPlusSoup ? 'boxPlusSoup' : null;
   const shipping = itemCount === 0 || freeShippingReason ? 0 : config.shippingFee;
+  const gap = Math.max(0, config.freeShippingMinAmount - subtotal);
+  // Con una caja sola, lo que falta es 1 sopa (la más barata), no el resto hasta el mínimo.
+  const amountToFreeShipping = freeShippingReason ? 0
+    : config.freeShippingBoxPlusSoup && boxCount > 0 ? Math.min(gap, config.cheapestSoupPrice) : gap;
 
   return {
     soupCount,
@@ -115,7 +122,7 @@ export function priceCart(
     shipping,
     total: subtotal - discountAmount + shipping,
     freeShippingReason,
-    amountToFreeShipping: Math.max(0, config.freeShippingMinAmount - subtotal),
+    amountToFreeShipping,
     freeSoups,
     soupsToFreeSoup: every > 0 ? every - (itemCount % every) : 0,
   };

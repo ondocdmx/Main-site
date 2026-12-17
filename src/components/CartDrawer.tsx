@@ -128,11 +128,15 @@ export default function CartDrawer({ isOpen, onClose, onBrowse, cart, pricing, l
   // Barra en dos tramos: hasta el envío gratis cuenta pesos; después cuenta artículos (la caja = 1) hacia la sopa de regalo.
   const every = COMMERCE.freeSoupEvery;
   const towardShipping = !pricing.freeShippingReason;
+  // Con una caja, la meta es "caja + 1 sopa" (freeShippingBoxPlusSoup), no los $725.
+  const boxGoal = COMMERCE.freeShippingBoxPlusSoup && pricing.itemCount > pricing.soupCount;
   const barFill = towardShipping
-    ? Math.min(pricing.subtotal / COMMERCE.freeShippingMinAmount, 1) * 100
+    ? Math.min(pricing.subtotal / (pricing.subtotal + pricing.amountToFreeShipping || 1), 1) * 100
     : every ? Math.min(pricing.itemCount / every, 1) * 100 : 100;
   const barGoal = towardShipping
-    ? `${formatMXN(COMMERCE.freeShippingMinAmount)} · ${es ? 'envío gratis' : 'free shipping'}`
+    ? boxGoal
+      ? (es ? 'Caja + 1 sopa · envío gratis' : 'Box + 1 soup · free shipping')
+      : `${formatMXN(COMMERCE.freeShippingMinAmount)} · ${es ? 'envío gratis' : 'free shipping'}`
     : every ? (es ? `Lleva ${every}, paga ${every - 1}` : `Buy ${every}, pay for ${every - 1}`) : '';
   const dateText = formatDeliveryDate(deliveryDate, lang);
 

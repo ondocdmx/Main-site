@@ -47,6 +47,18 @@
       }
     ]
   },
+  "caja-veggie": {
+    "plated": {
+      "src": "/images/soups/web/caja-veggie-plated-800.webp",
+      "srcset": "/images/soups/web/caja-veggie-plated-400.webp 400w, /images/soups/web/caja-veggie-plated-800.webp 800w, /images/soups/web/caja-veggie-plated-1200.webp 1200w",
+      "width": 1200,
+      "height": 1200,
+      "og": "/images/soups/web/caja-veggie-plated-og.jpg"
+    },
+    "pack": null,
+    "ingredients": null,
+    "gallery": []
+  },
   "garbanzo-y-rabo": {
     "plated": {
       "src": "/images/soups/web/garbanzo-y-rabo-plated-400.webp",

@@ -141,7 +141,7 @@ hero/pasos; < 300 KB). Al añadir fotos, optimizarlas igual.
 - `title`, `tagline`, `description`, `ingredients` → `{es, en}`.
 - `price` → lo que se muestra y se cobra (el carrito manda `price_data`). `stripePriceId` (live) sirve para
   encontrar el Product de Stripe de la sopa; `stripeTestProductId` es su copia en modo test
-  (`scripts/stripe-test-catalog.mjs`). Las suscripciones siguen con Price IDs.
+  (`scripts/stripe-test-catalog.mjs`). Sin `stripePriceId` (Caja veggie), `stripeProductId` es el Product live. Las suscripciones siguen con Price IDs.
 - `image`, `hoverImage`, `images[]` (galería de la ficha), `bgColor`, `tags[]`
   (copias de objetos de `tags.json`: `_id`, `name`, `slug`, `icon`, `color`).
 - Orden en la tienda = orden del array.
@@ -159,7 +159,9 @@ hero/pasos; < 300 KB). Al añadir fotos, optimizarlas igual.
   `npm run images` (corre solo antes de dev/build) genera las versiones webp cuadradas y
   `src/content/productImages.json`, que es lo que leen tienda y ficha. No editar ese JSON a mano.
 - Textos comunes de la ficha en `settings.json`: `productHeating`, `productStorage`, `boxBadge`.
-- `isBox` → la caja: cuenta como 1 artículo para "Lleva 11, paga 10", pero nunca es la de regalo. Sola paga envío.
+- `isBox` → caja (Ondo box, Caja veggie): cuenta como 1 artículo para "Lleva 11, paga 10", pero nunca es la de regalo.
+  Sola paga envío; caja + 1 sopa va gratis (`freeShippingBoxPlusSoup` en settings.json). `boxContents` = slugs de sus sopas.
+  Todas las cajas salen en el carrusel `BoxCarousel.tsx` (home y /tienda), con "Regala sopa" al final.
 - `soldOut` → overlay AGOTADO, bloquea compra.
 - `purchaseType` → single/subscription; el carrito no permite mezclar.
 

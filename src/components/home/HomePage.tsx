@@ -3,7 +3,8 @@
 // El catálogo completo con filtros vive en /tienda.
 import React from 'react';
 import { Coffee, MapPin, Snowflake, Truck } from 'lucide-react';
-import BoxCard from '../shop/BoxCard';
+import BoxCarousel from '../shop/BoxCarousel';
+import { shopList } from '../shop/shopList';
 import ShopSection from '../shop/ShopSection';
 import type { CardPrice } from '../shop/ProductCard';
 import type { ShopFilter } from '../shop/shopList';
@@ -67,7 +68,8 @@ export default function HomePage({
 }) {
   const es = lang === 'es';
   const go = (href: string) => (e: React.MouseEvent) => { e.preventDefault(); onNavigate(href); };
-  const box = products.find(p => p.isBox && !p.soldOut);
+  const boxes = shopList(products, undefined, 'featured').boxes;
+  const gift = { title: text('homeWay3Title'), text: text('homeWay3Desc'), cta: text('homeWay3Link'), href: '/regala', image: 'club-regalo', alt: '' };
   const quotes = testimonials.testimonios.filter(q => q.cita?.[lang] || q.cita?.es);
   const highlight = testimonials.destacado?.[lang] || testimonials.destacado?.es || '';
   const paragraphs = (key: string) => text(key).split(/\n\s*\n/).filter(Boolean);
@@ -125,21 +127,24 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* 5 · Empieza aquí: la caja */}
-      {box && (
+      {/* 5 · Empieza aquí: carrusel de cajas + regalo */}
+      {boxes.length > 0 && (
         <section id="empieza" className="bg-brand-cream px-4 md:px-6 pt-12 md:pt-20 scroll-mt-4 md:scroll-mt-8" aria-labelledby="empieza-title">
           <div className="max-w-7xl mx-auto">
             <h2 id="empieza-title" className="mb-4 font-body font-semibold text-[14px] tracking-[0.12em] uppercase text-brand-deep">{text('homeBoxKicker')}</h2>
-            <BoxCard
-              product={box}
+            <BoxCarousel
+              boxes={boxes}
               products={products}
               lang={lang}
               resolveText={resolveText}
               badge={boxBadge}
-              quantity={quantityOf(box._id)}
-              onAdd={() => onAdd(box)}
-              onRemove={() => onRemove(box)}
-              onOpen={() => onOpen(box, 0)}
+              quantityOf={quantityOf}
+              onAdd={onAdd}
+              onRemove={onRemove}
+              onOpen={onOpen}
+              gift={gift}
+              onNavigate={onNavigate}
+              label={text('homeBoxKicker')}
             />
           </div>
         </section>

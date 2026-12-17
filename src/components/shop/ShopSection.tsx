@@ -1,14 +1,14 @@
-// Tienda: chips de filtro (una fila con scroll lateral), "Ordenar", la caja primero y la rejilla de sopas.
+// Tienda: chips de filtro (una fila con scroll lateral), "Ordenar", el carrusel de cajas primero y la rejilla de sopas.
 // La home la usa recortada ("Las favoritas"): `limit` sopas, sin caja ni "Ordenar", con un enlace junto al título.
 import React, { useState } from 'react';
 import { Star } from 'lucide-react';
 import ProductCard, { type CardPrice } from './ProductCard';
-import BoxCard from './BoxCard';
+import BoxCarousel, { type GiftSlide } from './BoxCarousel';
 import { favoritesList, shopList, type ShopFilter, type SortKey } from './shopList';
 
 type Lang = 'es' | 'en';
 
-export default function ShopSection({ id = 'shop', products, filters, lang, resolveText, title, boxBadge, nudgeText, priceOf, quantityOf, onAdd, onRemove, onOpen, onOpenFunnel, limit, showBox = true, showSort = true, allAsIcon = false, action, headingLevel = 2, children }: {
+export default function ShopSection({ id = 'shop', products, filters, lang, resolveText, title, boxBadge, nudgeText, priceOf, quantityOf, onAdd, onRemove, onOpen, onOpenFunnel, limit, showBox = true, showSort = true, allAsIcon = false, action, headingLevel = 2, gift, onNavigate, children }: {
   id?: string;
   products: any[];
   filters: ShopFilter[];
@@ -29,17 +29,19 @@ export default function ShopSection({ id = 'shop', products, filters, lang, reso
   allAsIcon?: boolean; // el filtro "Todas" como estrella (home)
   action?: React.ReactNode; // junto al título (ej. "Ver las 13")
   headingLevel?: 1 | 2; // /tienda: h1
+  gift?: GiftSlide; // última tarjeta del carrusel de cajas
+  onNavigate?: (href: string) => void;
   children?: React.ReactNode; // lo que va debajo de la rejilla
 }) {
   const es = lang === 'es';
   const [filterId, setFilterId] = useState(filters[0]?.id || '');
   const [sort, setSort] = useState<SortKey>('featured');
   const list = shopList(products, filters.find(f => f.id === filterId), sort);
-  const box = showBox ? list.box : null;
+  const boxes = showBox ? list.boxes : [];
   const items = limit ? favoritesList(list.items, limit) : list.items;
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
-  // Índice para GA4 (select_item): la caja es el 0 cuando se ve.
-  const offset = box ? 1 : 0;
+  // Índice para GA4 (select_item): las cajas van primero cuando se ven.
+  const offset = boxes.length;
 
   return (
     <section className="py-12 md:py-20 px-4 md:px-6 bg-brand-cream scroll-mt-16 md:scroll-mt-28" id={id} aria-labelledby={`${id}-title`}>
@@ -91,17 +93,20 @@ export default function ShopSection({ id = 'shop', products, filters, lang, reso
         )}
 
         <div className={`grid grid-cols-2 md:grid-cols-3 ${limit ? '' : 'lg:grid-cols-4'} gap-3 md:gap-6`}>
-          {box && (
-            <BoxCard
-              product={box}
+          {boxes.length > 0 && (
+            <BoxCarousel
+              boxes={boxes}
               products={products}
               lang={lang}
               resolveText={resolveText}
               badge={boxBadge}
-              quantity={quantityOf(box._id)}
-              onAdd={() => onAdd(box)}
-              onRemove={() => onRemove(box)}
-              onOpen={() => onOpen(box, 0)}
+              quantityOf={quantityOf}
+              onAdd={onAdd}
+              onRemove={onRemove}
+              onOpen={onOpen}
+              gift={gift}
+              onNavigate={onNavigate || (() => {})}
+              label={es ? 'Cajas' : 'Boxes'}
             />
           )}
           {items.map((product, i) => (
@@ -120,7 +125,7 @@ export default function ShopSection({ id = 'shop', products, filters, lang, reso
             </React.Fragment>
           ))}
         </div>
-        {!box && items.length === 0 && (
+        {!boxes.length && items.length === 0 && (
           <p className="py-10 text-center font-body text-brand-ink/70">{es ? 'No hay sopas con este filtro por ahora.' : 'No soups with this filter right now.'}</p>
         )}
         {children}

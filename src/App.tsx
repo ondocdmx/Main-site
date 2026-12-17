@@ -601,6 +601,8 @@ export default function App() {
             resolveText={resolveText}
             title={getSettingText('shopTitle', { es: 'El menú', en: 'The menu' })}
             headingLevel={1}
+            gift={{ title: homeText('homeWay3Title'), text: homeText('homeWay3Desc'), cta: homeText('homeWay3Link'), href: GIFT_ROUTE, image: 'club-regalo', alt: '' }}
+            onNavigate={goTo}
             boxBadge={getSettingText('boxBadge', '')}
             nudgeText={nudgeText}
             priceOf={shopPriceOf}

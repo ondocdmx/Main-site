@@ -14,6 +14,7 @@ export interface DeliverySlot {
 export interface CommerceConfig {
   shippingFee: number;
   freeShippingMinAmount: number; // subtotal antes de descuentos
+  freeShippingBoxPlusSoup: boolean; // una caja + al menos 1 sopa individual = envío gratis, aunque no llegue al mínimo
   cheapestSoupPrice: number; // sopa individual más barata a la venta (para "agrega 1 sopa más")
   freeSoupEvery: number; // "Lleva 11, paga 10": cada cuántas sopas individuales una va gratis (0 = apagado)
   welcomeCode: string;
@@ -41,6 +42,7 @@ export const toCents = (pesos: number): number => Math.round(pesos * 100);
 export const COMMERCE: CommerceConfig = {
   shippingFee: toCents(settings.shippingPrice),
   freeShippingMinAmount: toCents(settings.freeShippingMinAmount),
+  freeShippingBoxPlusSoup: (settings as any).freeShippingBoxPlusSoup === true,
   cheapestSoupPrice: Math.min(...products
     .filter(p => !(p as any).isBox && !p.soldOut && !p.onlySubscriptions)
     .map(p => toCents(p.price))),

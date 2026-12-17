@@ -35,7 +35,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const cartItems: { product: (typeof productsContent)[number]; quantity: number }[] = [];
   for (const item of items as { id: string; quantity: number }[]) {
     const product = productsById.get(item?.id);
-    if (!product || product.soldOut || product.onlySubscriptions || !product.stripePriceId) {
+    if (!product || product.soldOut || product.onlySubscriptions || !((product as any).stripePriceId || (product as any).stripeProductId)) {
       res.status(400).json({ error: `Producto no disponible: ${item?.id}` });
       return;
     }
