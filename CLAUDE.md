@@ -141,7 +141,7 @@ Where things live:
   month on the day of purchase (owner, 17 Dec 2026; `recurring: month`, no Price IDs; none were sold
   under the old 4-week billing; 4-soup plans add a recurring "Envío" line; promo codes allowed).
   Gifts last 1 or 2 months (`giftOptions.months`, owner 18 Dec 2026; 3-month gifts already sold still activate).
-  Step 3 is a dropdown, "Ondo escoge" by default (Ondo confirms the order with the customer); "Yo escojo" opens the
+  Step 3 has two buttons like step 4, "Ondo escoge" selected by default (Ondo confirms the order with the customer); "Yo escojo" opens the
   list. The buyer picks the first delivery's soups (or "Ondo escoge"), checked on the server and saved as
   `first_soups` metadata; later deliveries are picked with Ondo over WhatsApp. Gift recipients pick only their first
   delivery at activation (`src/components/club/SoupPicker.tsx`, shared).

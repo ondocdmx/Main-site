@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Info, Minus, Plus, X } from 'lucide-react';
 import { imagesFor, productTags, SoupImage, TagChip } from '../shop/media';
-import type { Lang } from './ClubParts';
+import { Pills, type Lang } from './ClubParts';
 import { CLUB, makeT } from './clubCopy';
 
 const A = CLUB.activation;
@@ -17,7 +17,7 @@ export const pickableSoups = (products: any[]) => products.filter(p => !p.isBox 
 // Lo que se manda al servidor: [{ id, quantity }]
 export const pickItems = (p: Pick) => Object.entries(p.counts).map(([id, quantity]) => ({ id, quantity }));
 
-// select: un desplegable "Ondo escoge" / "Yo escojo" (soupscripción); si no, una casilla (activación del regalo).
+// select: botones "Ondo escoge" / "Yo escojo" (soupscripción); si no, una casilla (activación del regalo).
 export function SoupPicker({ lang, soups, resolveText, size, pick, onChange, select }: {
   lang: Lang; soups: any[]; resolveText: (v: any) => string; size: number; pick: Pick; onChange: (p: Pick) => void;
   select?: { label: string; ondo: string; me: string };
@@ -39,14 +39,12 @@ export function SoupPicker({ lang, soups, resolveText, size, pick, onChange, sel
   return (
     <>
       {select && (
-        <div className="mb-3 max-w-xs">
-          <label htmlFor="quien-escoge" className="block mb-1.5 font-body font-semibold text-[15px] text-brand-ink">{select.label}</label>
-          <select id="quien-escoge" value={p.ondo ? 'ondo' : 'me'} onChange={(e) => setOndo(i, e.target.value === 'ondo')}
-            className="w-full min-h-[48px] rounded-xl border border-brand-ink/25 bg-brand-card px-3 font-body font-semibold text-[16px] text-brand-ink focus-visible:outline-2 focus-visible:outline-brand-cta">
-            <option value="ondo">{select.ondo}</option>
-            <option value="me">{select.me}</option>
-          </select>
-        </div>
+        // Mismos botones que el paso "Qué te gusta"; "Ondo escoge" va marcado de entrada.
+        <fieldset className="mb-3">
+          <legend className="sr-only">{select.label}</legend>
+          <Pills name="quien-escoge" value={p.ondo ? 'ondo' : 'me'} onChange={(v) => setOndo(i, v === 'ondo')}
+            options={[{ value: 'ondo', label: select.ondo }, { value: 'me', label: select.me }]} />
+        </fieldset>
       )}
       <p aria-live="polite" className={`font-body font-semibold text-[15px] ${p.ondo || !left ? 'text-brand-deep' : 'text-brand-cta'}`}>
         {p.ondo || !left ? t(A.complete) : t(A.remaining, { n: String(left) })}
