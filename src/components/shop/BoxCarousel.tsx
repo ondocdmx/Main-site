@@ -1,11 +1,12 @@
 // Carrusel de cajas: las cajas de products.json (isBox, en su orden) y al final "Regala sopa" (/regala).
-// Móvil: se desliza con el dedo y asoma la siguiente tarjeta. Escritorio: flechas. Lo usan la home ("Empieza aquí")
+// Móvil: se desliza con el dedo y asoma la siguiente tarjeta. Escritorio: flechas. Avanza solo cada 4 s. Lo usan la home ("Empieza aquí")
 // y /tienda (arriba de la rejilla, solo sin filtro).
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import BoxCard from './BoxCard';
 
 type Lang = 'es' | 'en';
+const AUTOPLAY_MS = 4000;
 
 export type GiftSlide = { title: string; text: string; cta: string; href: string; image: string; alt: string };
 
@@ -49,13 +50,39 @@ export default function BoxCarousel({ boxes, products, lang, resolveText, badge,
     if (el && slide) el.scrollTo({ left: slide.offsetLeft - el.offsetLeft, behavior: 'smooth' });
   };
 
+  // Avanza solo cada 4 s (al final vuelve a la primera). Se pausa con el mouse encima o el foco dentro;
+  // se apaga para siempre si la persona lo mueve (dedo, rueda, flechas) y nunca corre con "reducir movimiento".
+  const root = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const [visible, setVisible] = useState(false);
+  const indexRef = useRef(0);
+  indexRef.current = index;
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.5 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (stopped || paused || !visible || count < 2) return;
+    const id = window.setInterval(() => go((indexRef.current + 1) % count), AUTOPLAY_MS);
+    return () => window.clearInterval(id);
+  }, [stopped, paused, visible, count]);
+  const stop = () => setStopped(true);
+
   if (count === 0) return null;
   const slide = 'shrink-0 snap-start w-[88%] md:w-[86%] lg:w-[80%] flex';
 
   return (
-    <div role="region" aria-roledescription={es ? 'carrusel' : 'carousel'} aria-label={label} className="col-span-full">
+    <div ref={root} role="region" aria-roledescription={es ? 'carrusel' : 'carousel'} aria-label={label} className="col-span-full"
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setPaused(false); }}>
       <div
         ref={track}
+        onTouchStart={stop} onWheel={(e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }} onPointerDown={stop}
         className="-mx-4 px-4 md:mx-0 md:px-0 flex gap-3 md:gap-5 overflow-x-auto snap-x snap-mandatory scroll-px-4 md:scroll-px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {boxes.map((box, i) => (
@@ -104,11 +131,11 @@ export default function BoxCarousel({ boxes, products, lang, resolveText, badge,
             ))}
           </div>
           <div className="hidden md:flex gap-2">
-            <button type="button" onClick={() => go(Math.max(0, index - 1))} disabled={index === 0} aria-label={es ? 'Anterior' : 'Previous'}
+            <button type="button" onClick={() => { stop(); go(Math.max(0, index - 1)); }} disabled={index === 0} aria-label={es ? 'Anterior' : 'Previous'}
               className="w-11 h-11 rounded-full border-2 border-brand-ink text-brand-ink flex items-center justify-center disabled:opacity-30">
               <ChevronLeft className="w-5 h-5" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => go(Math.min(count - 1, index + 1))} disabled={index === count - 1} aria-label={es ? 'Siguiente' : 'Next'}
+            <button type="button" onClick={() => { stop(); go(Math.min(count - 1, index + 1)); }} disabled={index === count - 1} aria-label={es ? 'Siguiente' : 'Next'}
               className="w-11 h-11 rounded-full border-2 border-brand-ink text-brand-ink flex items-center justify-center disabled:opacity-30">
               <ChevronRight className="w-5 h-5" aria-hidden="true" />
             </button>

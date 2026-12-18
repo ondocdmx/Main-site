@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { formatMXN } from '../../commerce/cartCopy';
 import { formatDeliveryDate, upcomingDeliveryDates } from '../../commerce/delivery';
-import { GIFT_OPTIONS, findPlan, priceGift, pricePlan, type Frequency } from '../../commerce/plans';
+import { GIFT_OPTIONS, PLANS, findPlan, priceGift, pricePlan, type Frequency } from '../../commerce/plans';
 import Faq, { type FaqItem } from '../home/Faq';
 import {
   BuilderStep, ChoiceCards, ClubHero, CrossSellBand, H2, HowItWorks, INPUT, LABEL, Pills, PostalField, PriceTable,
@@ -125,7 +125,12 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute, activati
             <div>
               <BuilderStep n={1} title={t(S.stepSoups)}>
                 <ChoiceCards name="sopas" columns={2} value={soups} onChange={setSoups}
-                  options={GIFT_OPTIONS.soups.map(n => ({ value: n, big: String(n), small: t(S.soupsLabel) }))} />
+                  options={GIFT_OPTIONS.soups.map(n => ({
+                    value: n, big: String(n), small: t(S.soupsLabel),
+                    // Mismo sello que la soupscripción: ese número de sopas va con envío gratis en todos los planes.
+                    badge: PLANS.filter(p => p.soups === n).every(p => p.shippingPerDelivery === 0)
+                      ? { text: t(CLUB.soupscription.freeBadge), label: t(CLUB.soupscription.freeBadgeLabel) } : undefined,
+                  }))} />
               </BuilderStep>
               <BuilderStep n={2} title={t(S.stepFrequency)}>
                 <ChoiceCards name="frecuencia" columns={2} value={frequency} onChange={setFrequency}
@@ -135,7 +140,7 @@ export default function GiftPage({ lang, onNavigate, subscriptionRoute, activati
                   ]} />
               </BuilderStep>
               <BuilderStep n={3} title={t(C.stepMonths)}>
-                <ChoiceCards name="meses" columns={3} value={months} onChange={setMonths}
+                <ChoiceCards name="meses" columns={GIFT_OPTIONS.months.length === 3 ? 3 : 2} value={months} onChange={setMonths}
                   options={GIFT_OPTIONS.months.map(m => ({ value: m, big: String(m), small: m === 1 ? t(C.monthOne) : t(C.monthMany) }))} />
               </BuilderStep>
               <BuilderStep n={4} title={t(C.stepRecipient)} as="div">

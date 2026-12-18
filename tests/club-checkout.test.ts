@@ -101,14 +101,14 @@ describe('api/create-subscription-checkout: sopas de la primera entrega', () => 
 
 describe('api/create-gift-checkout', () => {
   const first = () => upcomingDeliveryDates(5)[1];
-  const base = () => ({ frequency: 'quincenal', soups: 6, months: 3, recipientName: 'Carolina', recipientPhone: '55 1234 5678', postal: '06700', firstDelivery: first(), message: 'Te quiero', giverName: 'Ana' });
+  const base = () => ({ frequency: 'quincenal', soups: 6, months: 2, recipientName: 'Carolina', recipientPhone: '55 1234 5678', postal: '06700', firstDelivery: first(), message: 'Te quiero', giverName: 'Ana' });
 
   it('pago único de cobro del plan × meses, sin códigos de descuento', async () => {
     await call(gift, base());
     const p = params();
     expect(p.mode).toBe('payment');
     expect(p.allow_promotion_codes).toBeUndefined();
-    expect(p.line_items).toEqual([{ price_data: { currency: 'mxn', unit_amount: 403200, product: products.giftTest }, quantity: 1 }]);
+    expect(p.line_items).toEqual([{ price_data: { currency: 'mxn', unit_amount: 268800, product: products.giftTest }, quantity: 1 }]);
   });
 
   it('mensual 4 × 1 mes = $530 (envío incluido)', async () => {
@@ -121,8 +121,8 @@ describe('api/create-gift-checkout', () => {
     const m = params().payment_intent_data.metadata;
     expect(m.gift_code).toMatch(GIFT_CODE_RE);
     expect(params().metadata).toEqual(m);
-    expect(m).toMatchObject({ kind: 'gift', recipient_name: 'Carolina', recipient_phone: '5512345678', recipient_postal: '06700', giver_name: 'Ana', deliveries: '6', first_delivery: first() });
-    expect(m.delivery_dates.split(',')).toHaveLength(6);
+    expect(m).toMatchObject({ kind: 'gift', recipient_name: 'Carolina', recipient_phone: '5512345678', recipient_postal: '06700', giver_name: 'Ana', deliveries: '4', first_delivery: first() });
+    expect(m.delivery_dates.split(',')).toHaveLength(4);
   });
 
   it('cada regalo tiene su propio código', () => {
@@ -136,6 +136,7 @@ describe('api/create-gift-checkout', () => {
     expect((await call(gift, { ...base(), postal: '01000' })).statusCode).toBe(400);
     expect((await call(gift, { ...base(), recipientEmail: 'no-es-correo' })).statusCode).toBe(400);
     expect((await call(gift, { ...base(), soups: 8 })).statusCode).toBe(400);
+    expect((await call(gift, { ...base(), months: 3 })).statusCode).toBe(400); // desde dic 2026: 1 o 2 meses
     expect(create).not.toHaveBeenCalled();
   });
 

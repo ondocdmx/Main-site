@@ -561,8 +561,8 @@
     "en": "Give soup"
   },
   "homeWay3Desc": {
-    "es": "1, 2 o 3 meses de sopas apapachosas. Pago único y una tarjeta digital para dársela cuando quieras.",
-    "en": "1, 2 or 3 months of comforting soups. One-time payment and a digital card to give whenever you like."
+    "es": "1 o 2 meses de sopas apapachosas. Pago único y una tarjeta digital para dársela cuando quieras.",
+    "en": "1 or 2 months of comforting soups. One-time payment and a digital card to give whenever you like."
   },
   "homeWay3Link": {
     "es": "Arma tu regalo",
@@ -672,8 +672,7 @@
     ],
     "months": [
       1,
-      2,
-      3
+      2
     ],
     "firstDeliveryChoices": 5,
     "activationDays": 60,

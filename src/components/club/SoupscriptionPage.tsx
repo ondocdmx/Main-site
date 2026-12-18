@@ -11,7 +11,7 @@ import {
 import { CLUB, makeT } from './clubCopy';
 import ClubThanks, { returnedFromStripe } from './ClubThanks';
 import { openClubCheckout } from './clubCheckout';
-import { SoupPicker, emptyPick, pickDone, pickItems, pickTotal, pickableSoups, type Pick } from './SoupPicker';
+import { SoupPicker, pickDone, pickItems, pickTotal, pickableSoups, type Pick } from './SoupPicker';
 import { usePostalLog } from '../usePostalLog';
 
 const C = CLUB.soupscription;
@@ -30,8 +30,8 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute, activat
 }) {
   const t = makeT(lang);
   const [soups, setSoupsRaw] = useState(6);
-  // Sopas de la primera entrega (o que Ondo escoja). Las siguientes se escogen por WhatsApp.
-  const [pick, setPick] = useState<Pick>(emptyPick);
+  // Sopas de la primera entrega: "Ondo escoge" de entrada (Ondo confirma el pedido con el cliente); "Yo escojo" abre la lista.
+  const [pick, setPick] = useState<Pick>(() => ({ counts: {}, ondo: true }));
   const pickable = pickableSoups(products);
   // Si baja el tamaño por debajo de lo ya escogido, se vuelve a escoger.
   const setSoups = (n: number) => {
@@ -126,6 +126,7 @@ export default function SoupscriptionPage({ lang, onNavigate, giftRoute, activat
               <BuilderStep n={3} title={t(C.stepPick)} as="div">
                 <p className="mb-3 font-body text-[15px] text-brand-ink/85">{t(C.pickIntro, { sopas: String(soups) })}</p>
                 <SoupPicker lang={lang} soups={pickable} resolveText={resolveText} size={soups} pick={pick}
+                  select={{ label: t(C.pickModeLabel), ondo: t(C.pickModeOndo), me: t(C.pickModeMe) }}
                   onChange={(p) => { setPick(p); setNotice(''); }} />
               </BuilderStep>
               <BuilderStep n={4} title={t(C.stepTaste)}>

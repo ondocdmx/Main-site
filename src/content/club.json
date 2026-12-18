@@ -87,12 +87,15 @@
     "builderTitle": { "es": "Arma tu soupscripción", "en": "Build your soupscription" },
     "stepPick": { "es": "Escoge tus sopas de la primera entrega", "en": "Pick the soups for your first delivery" },
     "pickIntro": {
-      "es": "Escoge {sopas} sopas, o deja que Ondo escoja. Para las siguientes entregas te escribimos para escogerlas.",
-      "en": "Pick {sopas} soups, or let Ondo choose. For the next deliveries we message you to pick them."
+      "es": "Ondo escoge tus {sopas} sopas y te contactamos para confirmar tu pedido. Si prefieres, escógelas tú. Para las siguientes entregas te escribimos para escogerlas.",
+      "en": "Ondo picks your {sopas} soups and we contact you to confirm your order. If you prefer, pick them yourself. For the next deliveries we message you to pick them."
     },
+    "pickModeLabel": { "es": "¿Quién escoge las sopas?", "en": "Who picks the soups?" },
+    "pickModeOndo": { "es": "Ondo escoge", "en": "Ondo picks" },
+    "pickModeMe": { "es": "Yo escojo", "en": "I'll pick" },
     "pickFirst": {
-      "es": "Escoge tus {sopas} sopas de la primera entrega, o marca «Que Ondo escoja por mí».",
-      "en": "Pick your {sopas} soups for the first delivery, or tick “Let Ondo choose for me”."
+      "es": "Escoge tus {sopas} sopas de la primera entrega, o cambia a «Ondo escoge».",
+      "en": "Pick your {sopas} soups for the first delivery, or switch to “Ondo picks”."
     },
     "rowFirstSoups": { "es": "Sopas de la 1.ª entrega", "en": "First delivery soups" },
     "rowOndoChooses": { "es": "Ondo escoge", "en": "Ondo picks" },
@@ -194,8 +197,8 @@
     ],
     "bandTitle": { "es": "Regala sopa.", "en": "Give soup." },
     "bandText": {
-      "es": "1, 2 o 3 meses de sopas apapachosas. Desde {desdeRegalo}. Le mandas una tarjeta digital y escoge sus sopas en línea.",
-      "en": "1, 2 or 3 months of comforting soups. From {desdeRegalo}. You send a digital card and they pick their soups online."
+      "es": "1 o 2 meses de sopas apapachosas. Desde {desdeRegalo}. Le mandas una tarjeta digital y escoge sus sopas en línea.",
+      "en": "1 or 2 months of comforting soups. From {desdeRegalo}. You send a digital card and they pick their soups online."
     },
     "bandCta": { "es": "Regala sopa", "en": "Give soup" }
   },
@@ -227,8 +230,8 @@
     "kicker": { "es": "Club Ondo · Regala sopa", "en": "Club Ondo · Give soup" },
     "title": { "es": "Regala un buen apapacho, sopita tras sopita.", "en": "Give a big warm hug, one soup at a time." },
     "body": {
-      "es": "1, 2 o 3 meses de sopas congeladas. Tú eliges cuántas y cada cuándo. La persona activa su regalo y escoge sus sopas en línea. Pago único, no se renueva.",
-      "en": "1, 2 or 3 months of frozen soups. You choose how many and how often. They activate the gift and pick their soups online. One-time payment, it doesn't renew."
+      "es": "1 o 2 meses de sopas congeladas. Tú eliges cuántas y cada cuándo. La persona activa su regalo y escoge sus sopas en línea. Pago único, no se renueva.",
+      "en": "1 or 2 months of frozen soups. You choose how many and how often. They activate the gift and pick their soups online. One-time payment, it doesn't renew."
     },
     "ctaPrimary": { "es": "Arma tu regalo", "en": "Build your gift" },
     "badgeTop": { "es": "desde", "en": "from" },
@@ -239,8 +242,8 @@
       {
         "title": { "es": "Arma el regalo", "en": "Build the gift" },
         "desc": {
-          "es": "4 o 6 sopas por entrega, cada mes o cada quincena, por 1, 2 o 3 meses. Pagas una vez.",
-          "en": "4 or 6 soups per delivery, every month or every two weeks, for 1, 2 or 3 months. You pay once."
+          "es": "4 o 6 sopas por entrega, cada mes o cada quincena, por 1 o 2 meses. Pagas una vez.",
+          "en": "4 or 6 soups per delivery, every month or every two weeks, for 1 or 2 months. You pay once."
         }
       },
       {

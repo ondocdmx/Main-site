@@ -83,6 +83,18 @@ export function HowItWorks({ title, steps }: { title: string; steps: { title: st
   );
 }
 
+// Moto con líneas de velocidad detrás (envío gratis "en camino").
+export function MovingMoto({ className = '' }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-center ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 12 24" className="h-full w-auto -mr-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <path d="M3 8h7M1 12h9M4 16h6" />
+      </svg>
+      <Motorbike className="h-full w-auto" />
+    </span>
+  );
+}
+
 // ── Paso numerado del armador ──
 export function BuilderStep({ n, title, children, as = 'fieldset' }: { n: number; title: string; children: React.ReactNode; as?: 'fieldset' | 'div' }) {
   const heading = <span className="font-title font-bold text-[20px] text-brand-ink">{n}. {title}</span>;
@@ -118,7 +130,7 @@ export function ChoiceCards<T extends string | number>({ name, options, value, o
               {o.badge && (
                 // Moto + "gratis" arriba a la derecha (envío gratis con ese número de sopas).
                 <span className={`absolute top-2 right-2.5 flex flex-col items-center leading-none ${checked ? 'text-white' : 'text-brand-deep'}`}>
-                  <Motorbike className="w-6 h-6" aria-hidden="true" />
+                  <MovingMoto className="h-7" />
                   <span aria-hidden="true" className="mt-0.5 font-body font-bold text-[12px]">{o.badge.text}</span>
                   <span className="sr-only">{o.badge.label}</span>
                 </span>

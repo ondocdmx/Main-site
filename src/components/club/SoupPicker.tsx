@@ -17,8 +17,10 @@ export const pickableSoups = (products: any[]) => products.filter(p => !p.isBox 
 // Lo que se manda al servidor: [{ id, quantity }]
 export const pickItems = (p: Pick) => Object.entries(p.counts).map(([id, quantity]) => ({ id, quantity }));
 
-export function SoupPicker({ lang, soups, resolveText, size, pick, onChange }: {
+// select: un desplegable "Ondo escoge" / "Yo escojo" (soupscripción); si no, una casilla (activación del regalo).
+export function SoupPicker({ lang, soups, resolveText, size, pick, onChange, select }: {
   lang: Lang; soups: any[]; resolveText: (v: any) => string; size: number; pick: Pick; onChange: (p: Pick) => void;
+  select?: { label: string; ondo: string; me: string };
 }) {
   const t = makeT(lang);
   const [infoSoup, setInfoSoup] = useState<any>(null);
@@ -36,15 +38,27 @@ export function SoupPicker({ lang, soups, resolveText, size, pick, onChange }: {
   const i = 0;
   return (
     <>
+      {select && (
+        <div className="mb-3 max-w-xs">
+          <label htmlFor="quien-escoge" className="block mb-1.5 font-body font-semibold text-[15px] text-brand-ink">{select.label}</label>
+          <select id="quien-escoge" value={p.ondo ? 'ondo' : 'me'} onChange={(e) => setOndo(i, e.target.value === 'ondo')}
+            className="w-full min-h-[48px] rounded-xl border border-brand-ink/25 bg-brand-card px-3 font-body font-semibold text-[16px] text-brand-ink focus-visible:outline-2 focus-visible:outline-brand-cta">
+            <option value="ondo">{select.ondo}</option>
+            <option value="me">{select.me}</option>
+          </select>
+        </div>
+      )}
       <p aria-live="polite" className={`font-body font-semibold text-[15px] ${p.ondo || !left ? 'text-brand-deep' : 'text-brand-cta'}`}>
         {p.ondo || !left ? t(A.complete) : t(A.remaining, { n: String(left) })}
       </p>
-      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
-        <label className="min-h-[44px] inline-flex items-center gap-3 font-body text-[16px] text-brand-ink cursor-pointer">
-          <input type="checkbox" checked={p.ondo} onChange={(e) => setOndo(i, e.target.checked)} className="w-5 h-5 accent-brand-deep" />
-          {t(A.ondoChooses)}
-        </label>
-      </div>
+      {!select && (
+        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+          <label className="min-h-[44px] inline-flex items-center gap-3 font-body text-[16px] text-brand-ink cursor-pointer">
+            <input type="checkbox" checked={p.ondo} onChange={(e) => setOndo(i, e.target.checked)} className="w-5 h-5 accent-brand-deep" />
+            {t(A.ondoChooses)}
+          </label>
+        </div>
+      )}
       {!p.ondo && (
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {soups.map(soup => {

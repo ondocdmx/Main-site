@@ -1,7 +1,7 @@
 // Carrito (cajón lateral): sopas, barra de beneficios, entrega (día, franja, código postal), totales y pago.
 // Todo el dinero sale de priceCart() y las fechas de delivery.ts; aquí solo se pinta.
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Minus, Plus, X } from 'lucide-react';
+import { Check, Minus, Plus, Trash2, X } from 'lucide-react';
 import type { CartPricing } from '../commerce/priceCart';
 import { COMMERCE } from '../commerce/config';
 import { whatsappLink } from '../commerce/whatsapp';
@@ -224,6 +224,12 @@ export default function CartDrawer({ isOpen, onClose, onBrowse, cart, pricing, l
                           <Plus className="w-4 h-4" />
                         </button>
                       </div>
+                      {/* Bote de basura: quita la línea completa */}
+                      <button type="button" onClick={() => onChangeQuantity(product._id, -quantity)}
+                        aria-label={es ? `Quitar ${name} del carrito` : `Remove ${name} from cart`}
+                        className="mt-2 ml-2 align-top w-11 h-11 inline-flex items-center justify-center rounded-xl text-brand-ink/60 hover:text-brand-cta hover:bg-brand-cream">
+                        <Trash2 className="w-[18px] h-[18px]" aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
                 );
@@ -352,51 +358,51 @@ export default function CartDrawer({ isOpen, onClose, onBrowse, cart, pricing, l
               </section>
             </div>
 
-            {/* Totales + pago (fijos abajo) */}
-            <div className="border-t border-brand-ink/10 bg-brand-card px-4 pt-3 pb-4 shrink-0">
-              <dl className="font-body text-[15px]">
-                <div className="flex justify-between py-0.5"><dt>Subtotal</dt><dd>{formatMXN(pricing.subtotal)}</dd></div>
+            {/* Totales + pago (fijos abajo, compactos para que se vea que el carrito sigue hacia abajo) */}
+            <div className="border-t border-brand-ink/10 bg-brand-card px-4 pt-2 pb-3 shrink-0 shadow-[0_-6px_16px_-8px_rgba(31,46,20,0.18)]">
+              <dl className="font-body text-[14px]">
+                <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMXN(pricing.subtotal)}</dd></div>
                 {pricing.discountAmount > 0 && (
-                  <div className="flex justify-between py-0.5 text-brand-mid font-semibold">
+                  <div className="flex justify-between text-brand-mid font-semibold">
                     <dt>{pricing.discountType === 'freeSoup'
                       ? (es ? freeSoupLabel(pricing.freeSoups).replace(/^1 sopa/, 'Sopa') : freeSoupLabel(pricing.freeSoups, 'en').replace(/^1 free/, 'Free'))
                       : (es ? `Descuento ${pricing.discountPercent}%` : `${pricing.discountPercent}% discount`)}</dt>
                     <dd>−{formatMXN(pricing.discountAmount)}</dd>
                   </div>
                 )}
-                <div className="flex justify-between py-0.5"><dt>{es ? 'Envío' : 'Shipping'}</dt><dd>{pricing.shipping === 0 ? (es ? 'Gratis' : 'Free') : formatMXN(pricing.shipping)}</dd></div>
-                <div className="flex justify-between items-baseline border-t border-brand-ink/10 mt-1.5 pt-1.5">
-                  <dt className="font-title font-bold text-[20px]">Total</dt>
-                  <dd className="font-title font-bold text-[24px]">{formatMXN(pricing.total)}</dd>
+                <div className="flex justify-between"><dt>{es ? 'Envío' : 'Shipping'}</dt><dd>{pricing.shipping === 0 ? (es ? 'Gratis' : 'Free') : formatMXN(pricing.shipping)}</dd></div>
+                <div className="flex justify-between items-baseline border-t border-brand-ink/10 mt-1 pt-1">
+                  <dt className="font-title font-bold text-[17px]">Total</dt>
+                  <dd className="font-title font-bold text-[20px]">{formatMXN(pricing.total)}</dd>
                 </div>
               </dl>
-              <div className="min-h-[20px] mt-2 text-center font-body text-[13px] text-brand-ink/80" role="status">
+              <div className="mt-1 text-center font-body text-[13px] leading-snug text-brand-ink/80 empty:hidden" role="status">
                 {payError || (blocker && blocker !== 'outOfZone' ? (
                   // La entrega puede quedar abajo del todo: el aviso lleva hasta ella.
-                  <button type="button" onClick={goToDelivery} className="underline underline-offset-2">{blockerMessage(blocker, lang)}</button>
+                  <button type="button" onClick={goToDelivery} className="min-h-[32px] underline underline-offset-2">{blockerMessage(blocker, lang)}</button>
                 ) : blockerMessage(blocker, lang))}
               </div>
               <button
                 type="button"
                 onClick={pay}
                 disabled={!!blocker || isPaying}
-                className="mt-1 w-full h-14 rounded-xl bg-brand-cta text-white font-title font-bold text-[18px] transition-opacity disabled:opacity-45 disabled:cursor-not-allowed"
+                className="mt-1.5 w-full h-12 rounded-xl bg-brand-cta text-white font-title font-bold text-[17px] transition-opacity disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 {isPaying ? (es ? 'Abriendo el pago…' : 'Opening checkout…') : `${es ? 'Pagar' : 'Pay'} ${formatMXN(pricing.total)}`}
               </button>
-              <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3">
                 {[...COMMERCE.cartPaymentMethods, ...(COMMERCE.oxxoEnabled ? ['OXXO'] : [])].map(m => (
-                  <span key={m} className="px-2.5 py-1 rounded-lg border border-brand-ink/20 font-body text-[13px] font-semibold">{m}</span>
+                  <span key={m} className="px-2 py-0.5 rounded-md border border-brand-ink/20 font-body text-[12px] font-semibold">{m}</span>
                 ))}
+                <a
+                  href={whatsappLink(es ? 'Hola Ondo, tengo una duda con mi pedido.' : 'Hi Ondo, I have a question about my order.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] inline-flex items-center font-body font-semibold text-[13px] text-brand-deep underline"
+                >
+                  {es ? '¿Dudas? Escríbenos por WhatsApp' : 'Questions? Message us on WhatsApp'}
+                </a>
               </div>
-              <a
-                href={whatsappLink(es ? 'Hola Ondo, tengo una duda con mi pedido.' : 'Hi Ondo, I have a question about my order.')}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 block py-2 text-center font-body font-semibold text-[14px] text-brand-deep underline"
-              >
-                {es ? '¿Dudas? Escríbenos por WhatsApp' : 'Questions? Message us on WhatsApp'}
-              </a>
             </div>
           </>
         )}

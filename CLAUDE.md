@@ -108,7 +108,7 @@ Where things live:
   catch a returning customer with a new email; stricter enforcement is Phase 4.
 * Cart (Phase 1.2, `src/components/CartDrawer.tsx`): one screen with the soups, the benefits bar, the delivery
   block (date, slot, postal code) and "Pagar $X" straight to Stripe. Cart, slot and postal code are saved in
-  localStorage (`ondo_cart`, `ondo_cart_slot`, `ondo_cart_postal`). Cart thumbnails use `platedImage` (products.json).
+  localStorage (`ondo_cart`, `ondo_cart_slot`, `ondo_cart_postal`). Each line has −/+ and a trash button (removes the line). Cart thumbnails use `platedImage` (products.json).
 * Postal codes: `src/content/deliveryZones.json` → `allowedPostalCodes`, 28 codes (30 Oct 2026: 03120, which does not exist, and a duplicate 06030 removed; 03020 and 03100 added). Checked live in the cart
   (no pop-up before adding to cart any more) and again on the server. Out of zone: no checkout, a WhatsApp
   button, and an optional email; the postal code (and email) become a lead in Google Sheets. The subscription
@@ -140,7 +140,9 @@ Where things live:
   16 Dec 2026; live needs the setup in `docs/checkout.md` §3–§4): `/soupscripciones` → `api/create-subscription-checkout.ts` charges `subscriptionPlans` every
   month on the day of purchase (owner, 17 Dec 2026; `recurring: month`, no Price IDs; none were sold
   under the old 4-week billing; 4-soup plans add a recurring "Envío" line; promo codes allowed).
-  The buyer picks the first delivery's soups (or "Que Ondo escoja"), checked on the server and saved as
+  Gifts last 1 or 2 months (`giftOptions.months`, owner 18 Dec 2026; 3-month gifts already sold still activate).
+  Step 3 is a dropdown, "Ondo escoge" by default (Ondo confirms the order with the customer); "Yo escojo" opens the
+  list. The buyer picks the first delivery's soups (or "Ondo escoge"), checked on the server and saved as
   `first_soups` metadata; later deliveries are picked with Ondo over WhatsApp. Gift recipients pick only their first
   delivery at activation (`src/components/club/SoupPicker.tsx`, shared).
   `/regala` → `api/create-gift-checkout.ts`: one payment of plan × months, no promo codes, creates the gift code
@@ -177,7 +179,8 @@ Where things live:
 * Boxes (17 Dec 2026): Ondo box ($600) and Caja veggie ($550: calabaza dahl, mega verde, pro-gazpacho, coliflor
   avellanada, berenjena y lenteja; `/sopas/caja-veggie`). Every `isBox` product shows in a carousel
   (`src/components/shop/BoxCarousel.tsx`) with "Regala sopa" as the last card: home "Empieza aquí" and the top of
-  /tienda (unfiltered). Swipe on mobile, arrows on desktop.
+  /tienda (unfiltered). Swipe on mobile, arrows on desktop. It advances by itself every 4 s (pauses on hover/focus,
+  stops for good once the visitor moves it, never runs with reduced motion).
 * The gift option ("Regala sopa"): the home card links to `/regala` (see the soupscription and gifts bullet above).
 
 Do not change how prominent subscriptions are on the site until Omar asks in a specific Phase 5 task.
